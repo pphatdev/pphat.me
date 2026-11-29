@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { sendContactEmail } from '@/shared/libs/email-service';
-import { CONTACT_EMAIL } from '@/shared/libs/constants';
+import { BASE_URL } from '../lib/client';
 
 /*
  * Best-effort, per-isolate rate limit. Cloudflare runs many isolates, so this
@@ -20,6 +19,26 @@ const SPAM_RE = /viagra|casino|lottery|crypto|bitcoin|earn money|make money fast
 type Field = keyof typeof LIMITS;
 
 const SUCCESS = { success: true, message: 'Your message has been sent!' };
+const GENERIC_ERROR = 'An error occurred while sending your message. Please try again later.';
+
+/**
+ * Hand the message to the API, which saves it (admin Inbox), enforces the
+ * per-visitor daily limit and emails it through Resend. The visitor's IP is
+ * forwarded with ADMIN_PROXY_SECRET so the API trusts it; without the secret
+ * every visitor would share this server's IP (and its daily limit).
+ */
+async function forwardToApi(fields: Record<Field, string>, ip: string): Promise<Response> {
+    const secret = process.env.ADMIN_PROXY_SECRET;
+    if (!secret) console.warn('[contact] ADMIN_PROXY_SECRET is not set; the API will see the blog server IP, not the visitor');
+    return fetch(`${BASE_URL}/v1/api/contact`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            ...(secret ? { 'X-Admin-Proxy-Secret': secret, 'X-Admin-Client-IP': ip } : {}),
+        },
+        body: JSON.stringify(fields),
+    });
+}
 
 function clientIp(request: NextRequest): string {
     // `cf-connecting-ip` is set by Cloudflare and cannot be forged by the
@@ -91,7 +110,8 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Request too large' }, { status: 413 });
     }
 
-    if (isRateLimited(clientIp(request), Date.now())) {
+    const ip = clientIp(request);
+    if (isRateLimited(ip, Date.now())) {
         return NextResponse.json(
             { error: 'Too many requests. Please try again later.' },
             { status: 429, headers: { 'Retry-After': String(RATE_LIMIT_WINDOW / 1000) } }
@@ -120,21 +140,24 @@ export async function POST(request: NextRequest) {
             return NextResponse.json(SUCCESS);
         }
 
-        const success = await sendContactEmail({
-            to: CONTACT_EMAIL,
-            from: fields.email,
-            name: fields.name,
-            subject: fields.subject,
-            message: fields.message,
-        });
-        if (!success) throw new Error('Failed to send email');
+        const upstream = await forwardToApi(fields, ip);
+        if (upstream.ok) return NextResponse.json(SUCCESS);
 
-        return NextResponse.json(SUCCESS);
+        const detail = (await upstream.json().catch(() => ({}))) as { error?: unknown };
+        const apiError = typeof detail.error === 'string' ? detail.error : '';
+        // Daily limit reached: pass the API's message and Retry-After through.
+        if (upstream.status === 429) {
+            return NextResponse.json(
+                { error: apiError || 'Too many messages today. Please try again tomorrow.' },
+                { status: 429, headers: { 'Retry-After': upstream.headers.get('Retry-After') ?? '86400' } }
+            );
+        }
+        if (upstream.status === 400 || upstream.status === 422) {
+            return NextResponse.json({ error: apiError || 'Please check your message and try again.' }, { status: 400 });
+        }
+        throw new Error(`API contact failed: ${upstream.status} ${apiError}`);
     } catch (error) {
-        console.error('Error sending email:', error instanceof Error ? error.message : error);
-        return NextResponse.json(
-            { error: 'An error occurred while sending your message. Please try again later.' },
-            { status: 500 }
-        );
+        console.error('Error sending message:', error instanceof Error ? error.message : error);
+        return NextResponse.json({ error: GENERIC_ERROR }, { status: 500 });
     }
 }
