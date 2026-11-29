@@ -25,9 +25,28 @@ const walk = (dir) => {
 walk(ROOT);
 files.sort();
 
+// Every icon is inlined into the same HTML document, so ids are global there:
+// office/excel, powerpoint and word all used id="a" for their gradient, and
+// every url(#a) resolved to the first one on the page (Word and PowerPoint
+// drew in Excel's green). Prefix each file's ids with its path.
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const namespaceIds = (file, source) => {
+    const prefix = `brand-${file.replace(/\.[^.]+$/, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-`;
+    const ids = [...new Set([...source.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))];
+    let out = source;
+    for (const id of ids) {
+        const e = escapeRegExp(id);
+        out = out
+            .replace(new RegExp(`(\\sid=")${e}(")`, 'g'), `$1${prefix}${id}$2`)
+            .replace(new RegExp(`url\\(#${e}\\)`, 'g'), `url(#${prefix}${id})`)
+            .replace(new RegExp(`((?:xlink:)?href=")#${e}(")`, 'g'), `$1#${prefix}${id}$2`);
+    }
+    return out;
+};
+
 const svg = {};
 for (const file of files) {
-    if (file.toLowerCase().endsWith('.svg')) svg[file] = readFileSync(`${ROOT}/${file}`, 'utf8');
+    if (file.toLowerCase().endsWith('.svg')) svg[file] = namespaceIds(file, readFileSync(`${ROOT}/${file}`, 'utf8'));
 }
 
 const json = JSON.stringify({ files, svg }, null, 2) + '\n';
