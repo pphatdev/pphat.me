@@ -15,6 +15,25 @@ function escapeHtml(value: string): string {
 }
 
 /**
+ * Resend's reason for a rejected request (e.g. `validation_error: API key is
+ * invalid`, or an unverified sender domain), for the server log. Resend errors
+ * are JSON `{ statusCode, name, message }`; anything else is logged truncated.
+ * The key is never part of the response, so this is safe to log.
+ */
+async function resendErrorDetail(response: Response): Promise<string> {
+    const body = await response.text().catch(() => '');
+    try {
+        const parsed = JSON.parse(body) as { name?: unknown; message?: unknown };
+        const name = typeof parsed.name === 'string' ? parsed.name : '';
+        const message = typeof parsed.message === 'string' ? parsed.message : '';
+        if (name || message) return [name, message].filter(Boolean).join(': ').slice(0, 300);
+    } catch {
+        // not JSON
+    }
+    return body.slice(0, 300) || '(empty response)';
+}
+
+/**
  * Send a contact form email using Resend API
  * This function runs on the server-side only (in API routes or Server Actions)
  */
@@ -84,7 +103,7 @@ async function sendWithResend(data: EmailData): Promise<boolean> {
         });
 
         if (!response.ok) {
-            console.error('Resend API error: HTTP', response.status);
+            console.error('Resend API error:', response.status, await resendErrorDetail(response));
             return false;
         }
 
