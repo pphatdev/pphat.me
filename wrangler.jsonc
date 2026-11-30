@@ -6,6 +6,16 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-08-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "routes": [
+    // Every `wrangler deploy` re-applies these. Keep the "/*": a pattern
+    // without it only matches the homepage, and the rest of the site falls
+    // through to whatever the DNS record points at (the old Pages project).
+    // The hostnames still have Pages-managed DNS records, which is why these
+    // are routes rather than Worker custom domains.
+    { "pattern": "pphat.me/*", "zone_name": "pphat.me" },
+    { "pattern": "blog.pphat.me/*", "zone_name": "pphat.me" },
+    { "pattern": "leatsophat.com/*", "zone_name": "leatsophat.com" }
+  ],
   "assets": {
     // Static files (public/ and /_next/static) are served straight from here;
     // anything that doesn't match a file runs the worker.
