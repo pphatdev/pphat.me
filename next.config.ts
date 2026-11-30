@@ -30,10 +30,15 @@ const nextConfig: NextConfig = {
                 permanent: true,
             },
             {
-                // The RSS feed is served at /feed.xml; /blogs/rss.xml (next to
-                // /blogs/sitemap.xml) is where readers and old links expect it.
-                source: '/blogs/rss.xml',
-                destination: '/feed.xml',
+                // Feeds live at /blogs/{rss,atom}.xml and /projects/{rss,atom}.xml.
+                // /feed.xml was the original blog feed; keep old subscribers working.
+                source: '/:feed(feed|rss).xml',
+                destination: '/blogs/rss.xml',
+                permanent: true,
+            },
+            {
+                source: '/atom.xml',
+                destination: '/blogs/atom.xml',
                 permanent: true,
             },
             {
