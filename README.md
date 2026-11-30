@@ -92,6 +92,11 @@ The site is a Cloudflare Worker (`pphat-me` in [`wrangler.jsonc`](wrangler.jsonc
 
 `cf:build` regenerates the sitemaps, builds the worker into `.open-next/`, and writes `_headers` so static files get the same security headers as pages ([`scripts/cf-postbuild.mjs`](scripts/cf-postbuild.mjs)).
 
+Caching and images ([`open-next.config.ts`](open-next.config.ts), [`wrangler.jsonc`](wrangler.jsonc)):
+
+- **R2 incremental cache**: page and fetch results (`revalidate`) are stored in the R2 bucket `pphat-me-opennext-cache`, with hot entries in Cloudflare's regional cache; a memory queue refreshes them in the background through the `WORKER_SELF_REFERENCE` binding. Create the bucket once before the first deploy: `npx wrangler r2 bucket create pphat-me-opennext-cache` (R2 must be enabled on the account). `deploy` uploads the build-time prerendered pages into it.
+- **Images binding**: `next/image` resizes and converts images with Cloudflare Images (`IMAGES` binding).
+
 `NEXT_PUBLIC_*` values are baked in at build time, so set them as build variables. Server-only values (`NEXT_PPHAT_API_KEY`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `CONTACT_EMAIL`) are Worker secrets.
 
 ## Security

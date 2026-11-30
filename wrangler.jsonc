@@ -12,6 +12,27 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  "services": [
+    {
+      // Lets the revalidation queue call this worker (open-next.config.ts).
+      // Must match "name" above.
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "pphat-me"
+    }
+  ],
+  "r2_buckets": [
+    {
+      // OpenNext incremental cache. Create once:
+      //   npx wrangler r2 bucket create pphat-me-opennext-cache
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "pphat-me-opennext-cache"
+    }
+  ],
+  "images": {
+    // next/image optimization via Cloudflare Images
+    // (5,000 unique transformations/month included free).
+    "binding": "IMAGES"
+  },
   "observability": {
     // Worker logs in the dashboard (and `wrangler tail`).
     "enabled": true
