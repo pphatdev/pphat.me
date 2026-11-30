@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
 import { Metadata } from 'next';
 import { Suspense } from 'react';
-import { cacheLife } from 'next/cache';
 import { safeSegment, upstream } from '@/app/api/lib/client';
 import { authorAvatar, authorHref } from '@/shared/libs/author';
 import { SITE_NAME, SITE_OG_IMAGE } from '@/shared/seo/site';
