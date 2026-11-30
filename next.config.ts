@@ -74,26 +74,6 @@ const nextConfig: NextConfig = {
                 protocol: 'https',
                 hostname: 'pphat.me',
             },
-            {
-                protocol: 'https',
-                hostname: 'blog-api.pphatdev.workers.dev',
-            },
-            {
-                protocol: 'https',
-                hostname: 'pphat.top',
-            },
-            {
-                protocol: 'https',
-                hostname: 'api.pphat.top',
-            },
-            {
-                protocol: 'https',
-                hostname: 'avatar.vercel.sh',
-            },
-            {
-                protocol: 'https',
-                hostname: 'images.unsplash.com',
-            }
         ],
     },
 };
