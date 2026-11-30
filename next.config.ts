@@ -81,4 +81,9 @@ const nextConfig: NextConfig = {
 
 export default nextConfig;
 
-initOpenNextCloudflareForDev();
+// Gives `next dev` the Cloudflare bindings and .dev.vars. Only in dev: it
+// starts a local Workers runtime (miniflare), which added ~15-20 s to every
+// `next build` / `next start` and could fail CI builds with SQLITE_BUSY.
+if (process.env.NODE_ENV === 'development') {
+    initOpenNextCloudflareForDev();
+}
