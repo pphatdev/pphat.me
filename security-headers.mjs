@@ -2,8 +2,8 @@
 /**
  * Security headers, defined once and applied in two places:
  *  - next.config.ts `headers()` → responses rendered by the worker
- *  - scripts/pages-postbuild.mjs → `_headers` for static assets that
- *    Cloudflare Pages serves without running the worker
+ *  - scripts/cf-postbuild.mjs → `_headers` for static assets that
+ *    Workers static assets serves without running the worker
  *
  * CSP note: Next's bootstrap and the next-themes init script are inline and
  * this site does not use nonces, so `script-src` needs 'unsafe-inline'. The

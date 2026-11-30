@@ -45,7 +45,7 @@ Markdown is rendered with `rehype-raw` + `rehype-sanitize` (schema in `src/share
 
 ### `next.config.ts`
 
-- Security headers (CSP, HSTS, frame/sniff/referrer/permissions) are defined once in `security-headers.mjs`. They are applied by `headers()` here **and** written to `.open-next/assets/_headers` by `scripts/pages-postbuild.mjs`, because Pages serves static assets without running the worker. Update `security-headers.mjs` when adding a new script, font or frame source.
+- Security headers (CSP, HSTS, frame/sniff/referrer/permissions) are defined once in `security-headers.mjs`. They are applied by `headers()` here **and** written to `.open-next/assets/_headers` by `scripts/cf-postbuild.mjs`, because Workers static assets serves those files without running the worker. Update `security-headers.mjs` when adding a new script, font or frame source.
 - `images.remotePatterns` whitelists the external image hosts; add new hosts there before using `next/image`.
 
 ## Environment
