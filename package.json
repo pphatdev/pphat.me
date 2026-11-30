@@ -2,6 +2,7 @@
   "name": "pphat.me",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@10.11.1",
   "scripts": {
     "dev": "node scripts/generate-brands.mjs && node scripts/dev.mjs",
     "build": "node scripts/generate-brands.mjs && next build",
