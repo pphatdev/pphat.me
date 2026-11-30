@@ -1,0 +1,4 @@
+# Cloudflare Pages redirects for paths the Next.js worker never sees.
+# scripts/pages-postbuild.mjs excludes public/ dirs such as /blogs/* from the
+# worker in _routes.json, so next.config redirects() can't match under them.
+/blogs/rss.xml /feed.xml 301

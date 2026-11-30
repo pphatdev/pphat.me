@@ -30,13 +30,6 @@ const nextConfig: NextConfig = {
                 permanent: true,
             },
             {
-                // The RSS feed is served at /feed.xml; /blogs/rss.xml (next to
-                // /blogs/sitemap.xml) is where readers and old links expect it.
-                source: '/blogs/rss.xml',
-                destination: '/feed.xml',
-                permanent: true,
-            },
-            {
                 source: '/admin',
                 destination: 'https://admin.pphat.me',
                 permanent: true,
