@@ -30,13 +30,15 @@ const nextConfig: NextConfig = {
                 permanent: true,
             },
             {
-                // The RSS feed lives at /feed.xml; send the common guesses there.
-                // On Cloudflare Pages /blogs/* never reaches this worker (see
-                // _routes.json in scripts/pages-postbuild.mjs), so /blogs/rss.xml
-                // is also redirected in public/_redirects. This entry covers
-                // `next dev`.
-                source: '/:prefix(blogs)?/rss.xml',
-                destination: '/feed.xml',
+                // Feeds live at /blogs/{rss,atom}.xml and /projects/{rss,atom}.xml.
+                // /feed.xml was the original blog feed; keep old subscribers working.
+                source: '/:feed(feed|rss).xml',
+                destination: '/blogs/rss.xml',
+                permanent: true,
+            },
+            {
+                source: '/atom.xml',
+                destination: '/blogs/atom.xml',
                 permanent: true,
             },
             {
