@@ -71,7 +71,6 @@ See [`.env.example`](.env.example). The main ones:
 src/
   app/                 Routes (App Router) and API route handlers
     api/               Read-only proxies to the content API, plus the contact form endpoint
-  middleware.ts        Edge middleware (see AGENTS.md for why it isn't proxy.ts)
   shared/
     components/        UI, layout, background, and icon components
     data/              Static site content (profile, experience, FAQ, menus)

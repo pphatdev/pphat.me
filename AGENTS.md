@@ -22,9 +22,9 @@ Path alias: `@/*` → `./src/*`.
 
 ### Middleware (Cloudflare-pinned)
 
-Next.js 16 renamed Middleware → Proxy (`src/proxy.ts`), but `@opennextjs/cloudflare` does **not** support Node-runtime Proxy files, and Next 16's SWC forbids setting `runtime` on `proxy.ts`. Until OpenNext ships adapters-api support (see opennextjs-cloudflare#1213), this project must stay on **`src/middleware.ts`** with `export const runtime = 'experimental-edge'` and an exported `middleware()` function. Do not rename to `proxy.ts`.
+There is currently **no middleware**: the previous `src/middleware.ts` had no handlers and only added per-request overhead, so it was removed.
 
-`src/middleware.ts` currently has no handlers; `compose(...)` is kept for future ones. Handlers return `NextResponse` to short-circuit or `null` to fall through.
+If you need one again: Next.js 16 renamed Middleware → Proxy (`src/proxy.ts`), but `@opennextjs/cloudflare` does **not** support Node-runtime Proxy files, and Next 16's SWC forbids setting `runtime` on `proxy.ts`. Until OpenNext ships adapters-api support (see opennextjs-cloudflare#1213), use **`src/middleware.ts`** with `export const runtime = 'experimental-edge'` and an exported `middleware()` function, with a narrow `matcher`. Do not use `proxy.ts`.
 
 ### Authentication
 
