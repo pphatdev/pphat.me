@@ -60,8 +60,8 @@ See [`.env.example`](.env.example). The main ones:
 | `pnpm sitemap` | Regenerate the sitemaps in `public/` from the API |
 | `pnpm cf:build` | Full Cloudflare build: sitemaps, OpenNext worker into `.open-next/`, `_headers` |
 | `pnpm preview` | Build and run the worker locally with Wrangler (uses `.dev.vars`, see `.dev.vars.example`) |
-| `pnpm deploy` | Build and deploy the Worker from your machine |
-| `pnpm upload` | Build and upload a new Worker version without making it live |
+| `pnpm deploy` | Build and deploy the Worker from your machine (refuses if the bundle would contain secrets from `.env*`) |
+| `pnpm upload` | Build and upload a new Worker version without making it live (same secret check) |
 
 `dev` and `build` first run `scripts/generate-brands.mjs`. That script snapshots the icons in `public/assets/brands/` into `src/shared/data/brands.generated.json`, because Cloudflare Workers can't read the filesystem at request time.
 
@@ -87,8 +87,10 @@ docs/                  Postman collection for the content API
 The site is a Cloudflare Worker (`pphat-me` in [`wrangler.jsonc`](wrangler.jsonc)), built by [OpenNext](https://opennext.js.org/cloudflare). Workers Builds deploys it from this repository:
 
 - Build command: `npm run cf:build`
-- Deploy command: `npx opennextjs-cloudflare deploy` (production, from `master`)
-- Preview command for other branches: `npx opennextjs-cloudflare upload`
+- Deploy command: `node scripts/check-deploy-env.mjs && npx opennextjs-cloudflare deploy` (production, from `master`)
+- Preview command for other branches: `node scripts/check-deploy-env.mjs && npx opennextjs-cloudflare upload`
+
+**Never deploy with secrets in `.env*`.** OpenNext copies every `.env`, `.env.local`, `.env.<mode>` and `.env.<mode>.local` value into the worker bundle. [`scripts/check-deploy-env.mjs`](scripts/check-deploy-env.mjs) runs before every deploy/upload and refuses when the bundle would contain anything other than `NEXT_PUBLIC_*`. Keep secrets in Worker secrets (`npx wrangler secret put <NAME>`).
 
 `cf:build` regenerates the sitemaps, builds the worker into `.open-next/`, and writes `_headers` so static files get the same security headers as pages ([`scripts/cf-postbuild.mjs`](scripts/cf-postbuild.mjs)).
 

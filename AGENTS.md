@@ -51,3 +51,7 @@ Markdown is rendered with `rehype-raw` + `rehype-sanitize` (schema in `src/share
 ## Environment
 
 See `.env.example`. `NEXT_PUBLIC_APP_API` (upstream API base) is consumed by `api/lib/client.ts` and `shared/libs/content.ts`. `NEXT_PPHAT_API_KEY` is server-only; never prefix it with `NEXT_PUBLIC_`.
+
+### Deploying (Cloudflare Worker)
+
+OpenNext bundles every `.env*` file into the worker (`.open-next/cloudflare/next-env.mjs`). `scripts/check-deploy-env.mjs` runs before `deploy`/`upload` and refuses if that file has any key other than `NEXT_PUBLIC_*`. Do not bypass it; put secrets in Worker secrets (`wrangler secret put`), never in `.env*` on a machine that deploys.
