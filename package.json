@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/generate-brands.mjs && node scripts/dev.mjs",
-    "build": "node scripts/generate-brands.mjs && next build --webpack",
+    "build": "node scripts/generate-brands.mjs && next build",
     "start": "next start",
     "lint": "eslint",
     "sitemap": "node scripts/generate-sitemap.mjs",
