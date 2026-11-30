@@ -39,6 +39,9 @@ yarn-error.log*
 .open-next
 .cloudflare
 .wrangler
+# wrangler local vars for `npm run preview` (keep secrets out of git)
+.dev.vars*
+!.dev.vars.example
 
 # typescript
 *.tsbuildinfo

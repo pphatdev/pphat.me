@@ -8,9 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "sitemap": "node scripts/generate-sitemap.mjs",
-    "pages:build": "node scripts/generate-sitemap.mjs && opennextjs-cloudflare build && node scripts/pages-postbuild.mjs",
-    "pages:deploy": "npm run pages:build && wrangler pages deploy .open-next/assets",
-    "preview": "npm run pages:build && wrangler pages dev .open-next/assets",
+    "cf:build": "node scripts/generate-sitemap.mjs && opennextjs-cloudflare build && node scripts/cf-postbuild.mjs",
+    "preview": "npm run cf:build && opennextjs-cloudflare preview",
+    "deploy": "npm run cf:build && opennextjs-cloudflare deploy",
+    "upload": "npm run cf:build && opennextjs-cloudflare upload",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {

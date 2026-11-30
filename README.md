@@ -4,7 +4,7 @@
 
 Source code for **[pphat.me](https://pphat.me)**, the personal portfolio and blog of LEAT Sophat, a senior front-end developer and UI/UX designer.
 
-The site has an introduction, a tech stack, work experience, projects, and blog posts. Projects and posts come from a separate API at `api.pphat.me`. The site is built with Next.js and runs on Cloudflare Pages.
+The site has an introduction, a tech stack, work experience, projects, and blog posts. Projects and posts come from a separate API at `api.pphat.me`. The site is built with Next.js and runs on Cloudflare Workers.
 
 ## Pages
 
@@ -21,7 +21,7 @@ The site has an introduction, a tech stack, work experience, projects, and blog 
 - **Next.js 16** (App Router), **React 19**, **TypeScript** (strict)
 - **Tailwind CSS v4**, Radix UI, Framer Motion, `next-themes` (light/dark)
 - **react-markdown** with `remark-gfm`, `rehype-highlight`, and `rehype-sanitize` for article content
-- **Cloudflare Pages**, built with [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare)
+- **Cloudflare Workers** (with static assets), built and deployed with [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare)
 - **pnpm** for package management
 
 ## Getting started
@@ -58,9 +58,10 @@ See [`.env.example`](.env.example). The main ones:
 | `pnpm build` | Production Next.js build |
 | `pnpm lint` | Run ESLint |
 | `pnpm sitemap` | Regenerate the sitemaps in `public/` from the API |
-| `pnpm pages:build` | Full Cloudflare Pages build into `.open-next/assets` |
-| `pnpm preview` | Build for Pages and serve it locally with Wrangler |
-| `pnpm pages:deploy` | Build and deploy to Cloudflare Pages from your machine |
+| `pnpm cf:build` | Full Cloudflare build: sitemaps, OpenNext worker into `.open-next/`, `_headers` |
+| `pnpm preview` | Build and run the worker locally with Wrangler (uses `.dev.vars`, see `.dev.vars.example`) |
+| `pnpm deploy` | Build and deploy the Worker from your machine |
+| `pnpm upload` | Build and upload a new Worker version without making it live |
 
 `dev` and `build` first run `scripts/generate-brands.mjs`. That script snapshots the icons in `public/assets/brands/` into `src/shared/data/brands.generated.json`, because Cloudflare Workers can't read the filesystem at request time.
 
@@ -70,7 +71,6 @@ See [`.env.example`](.env.example). The main ones:
 src/
   app/                 Routes (App Router) and API route handlers
     api/               Read-only proxies to the content API, plus the contact form endpoint
-  middleware.ts        Edge middleware (see AGENTS.md for why it isn't proxy.ts)
   shared/
     components/        UI, layout, background, and icon components
     data/              Static site content (profile, experience, FAQ, menus)
@@ -78,25 +78,33 @@ src/
     libs/              API client, constants, email service, brand icons
     seo/  styles/  hooks/  interfaces/
 public/                Static assets, brand icons, generated sitemaps
-scripts/               Build helpers (sitemap, brand snapshot, Pages post-build, dev wrapper)
+scripts/               Build helpers (sitemap, brand snapshot, Cloudflare post-build, dev wrapper)
 docs/                  Postman collection for the content API
 ```
 
 ## Deployment
 
-Cloudflare Pages builds the site from this repository:
+The site is a Cloudflare Worker (`pphat-me` in [`wrangler.jsonc`](wrangler.jsonc)), built by [OpenNext](https://opennext.js.org/cloudflare). Workers Builds deploys it from this repository:
 
-- Pushes to `master` deploy to production at [pphat.me](https://pphat.me).
-- Pushes to other branches, such as `develop`, create preview deployments on `*.pphat.pages.dev`.
+- Build command: `npm run cf:build`
+- Deploy command: `npx opennextjs-cloudflare deploy` (production, from `master`)
+- Preview command for other branches: `npx opennextjs-cloudflare upload`
 
-The Pages build runs `npm run pages:build`. Pages then compiles `_worker.js` with its own built-in wrangler 3, and that step breaks the OpenNext worker if it touches it. So [`scripts/pages-postbuild.mjs`](scripts/pages-postbuild.mjs) bundles the worker with the project's wrangler 4 as `_worker.js/app.js`, behind a small loader the Pages compile step can't follow. The comments in that script explain the details. Keep this in mind before changing the build.
+`cf:build` regenerates the sitemaps, builds the worker into `.open-next/`, and writes `_headers` so static files get the same security headers as pages ([`scripts/cf-postbuild.mjs`](scripts/cf-postbuild.mjs)).
+
+Caching and images ([`open-next.config.ts`](open-next.config.ts), [`wrangler.jsonc`](wrangler.jsonc)):
+
+- **R2 incremental cache**: page and fetch results (`revalidate`) are stored in the R2 bucket `pphat-me-opennext-cache`, with hot entries in Cloudflare's regional cache; a memory queue refreshes them in the background through the `WORKER_SELF_REFERENCE` binding. Create the bucket once before the first deploy: `npx wrangler r2 bucket create pphat-me-opennext-cache` (R2 must be enabled on the account). `deploy` uploads the build-time prerendered pages into it.
+- **Images binding**: `next/image` resizes and converts images with Cloudflare Images (`IMAGES` binding).
+
+`NEXT_PUBLIC_*` values are baked in at build time, so set them as build variables. Server-only values (`NEXT_PPHAT_API_KEY`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `CONTACT_EMAIL`) are Worker secrets.
 
 ## Security
 
 - Every API proxy route is read-only and validates its URL path segments. The upstream API key is only used on the server.
 - Article HTML is sanitized before it is rendered.
 - The contact form validates and limits input, escapes it in the email, and is rate limited.
-- Security headers are defined in [`security-headers.mjs`](security-headers.mjs) and applied to both pages and static files.
+- Security headers are defined in [`security-headers.mjs`](security-headers.mjs) and applied to both pages and static files (via `_headers`).
 
 ## License
 

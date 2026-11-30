@@ -1,0 +1,4 @@
+# Copy to .dev.vars for `npm run preview` (runs the built worker locally with
+# wrangler). Server-side values from .env are also loaded; put overrides here.
+# NEXTJS_ENV picks which .env.<env> files Next loads in the worker.
+NEXTJS_ENV=development
