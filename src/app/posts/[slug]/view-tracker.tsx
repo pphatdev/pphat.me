@@ -1,14 +1,11 @@
 "use client";
 
-import { useEffect, useState } from 'react';
-import { Eye } from 'lucide-react';
+import { useEffect } from 'react';
 import { APP_API } from '@/shared/libs/constants';
 
 /** Time the post must be visible before it counts as a read. */
 const READ_THRESHOLD_MS = 5_000;
 const STORAGE_PREFIX = 'pphat:viewed:';
-
-const formatter = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 
 function alreadyCounted(slug: string): boolean {
     try {
@@ -27,14 +24,12 @@ function markCounted(slug: string): void {
 }
 
 /**
- * Shows the post's view count and records a view once the reader has had the
- * page visible for READ_THRESHOLD_MS (time in a background tab does not
- * count). Sent at most once per browser session; the API also dedupes per
- * reader per day and ignores bots, so refreshes don't inflate the number.
+ * Records a view once the reader has had the page visible for READ_THRESHOLD_MS
+ * (time in a background tab does not count). Renders nothing: the count is kept
+ * for stats but not shown on the post. Sent at most once per browser session;
+ * the API also dedupes per reader per day and ignores bots.
  */
-export function ViewCounter({ slug, initialViews }: { slug: string; initialViews: number }) {
-    const [views, setViews] = useState(initialViews);
-
+export function ViewTracker({ slug }: { slug: string }) {
     useEffect(() => {
         if (!APP_API || alreadyCounted(slug)) return;
 
@@ -48,16 +43,13 @@ export function ViewCounter({ slug, initialViews }: { slug: string; initialViews
             done = true;
             markCounted(slug);
             try {
-                const res = await fetch(
+                await fetch(
                     `${APP_API.replace(/\/$/, '')}/v1/api/articles/${encodeURIComponent(slug)}/stats/view`,
                     // keepalive: let the request finish even if the reader navigates away.
                     { method: 'POST', credentials: 'omit', keepalive: true },
                 );
-                if (!res.ok) return;
-                const data = (await res.json()) as { views?: unknown };
-                if (typeof data.views === 'number') setViews(data.views);
             } catch {
-                // Network errors are non-fatal: the count just isn't refreshed.
+                // Network errors are non-fatal: the view just isn't recorded.
             }
         };
 
@@ -85,15 +77,5 @@ export function ViewCounter({ slug, initialViews }: { slug: string; initialViews
         };
     }, [slug]);
 
-    return (
-        <div
-            className='flex items-center space-x-1 max-sm:text-xs text-sm text-foreground/50 whitespace-nowrap'
-            title={`${views.toLocaleString()} ${views === 1 ? 'view' : 'views'}`}
-        >
-            <Eye className='w-4 h-4 text-primary/70' />
-            <span>
-                {formatter.format(views)} {views === 1 ? 'view' : 'views'}
-            </span>
-        </div>
-    );
+    return null;
 }
