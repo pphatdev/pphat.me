@@ -7,7 +7,7 @@ import { notFound } from 'next/navigation';
 import { GridPattern } from '@/shared/components/background/grid-pattern';
 import { Button } from '@/shared/components/ui/button';
 import { ArrowLeftIcon, ArrowRightIcon, BookOpen, Calendar, Clock, ExternalLink } from 'lucide-react';
-import { ViewCounter } from './view-counter';
+import { ViewTracker } from './view-tracker';
 import { Reactions } from './reactions';
 import { Comments } from './comments';
 import { Credits } from './credits';
@@ -221,9 +221,11 @@ async function BlogContent({ params }: { params: Promise<{ slug: string }> }) {
                                     {data.stats.readingMins} min read
                                 </span>
                             )}
-                            <ViewCounter slug={data.slug} initialViews={data.stats?.views ?? 0} />
                         </div>
                     </header>
+
+                    {/* Records the read for stats; the count isn't shown on the post. */}
+                    <ViewTracker slug={data.slug} />
 
                     <div className='py-8'>
                         <div className='mx-auto border-b border-foreground/10 pb-10'>
