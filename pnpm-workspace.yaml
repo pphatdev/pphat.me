@@ -13,4 +13,9 @@ overrides:
   '@tailwindcss/typography>postcss-selector-parser': ^6.1.6
   # GHSA-6j4f-fj2g-mc7p and related: brace-expansion <1.1.21 via minimatch@3.
   'brace-expansion@<1.1.22': ^1.1.22
+  # Input sourcemap sourcesContent leak in terser <5.51.3: @node-minify/terser 10.x (via
+  # @opennextjs/aws) pins terser 5.46.0. Drop once OpenNext moves to @node-minify 11.
+  '@node-minify/terser>terser': ^5.51.3
+  # GHSA-37g9-w4hg-h9qr (ws <8.23.0, pong DoS): miniflare (via wrangler) pins ws 8.21.0. Dev only.
+  'miniflare>ws': ^8.23.0
   postcss: ^8.5.10
