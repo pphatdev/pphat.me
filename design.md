@@ -97,9 +97,9 @@ Server-safe building blocks in `src/shared/components/ui/tech.tsx` and `componen
 | `StackMarquee` | Scrolling rows of logo chips (the hero's stack rows); pause on hover. |
 
 A typical sheet: `relative border border-border bg-background` + `<Brackets />` + `<TitleStrip />`
-+ content, with readouts or actions in a strip along the foot. A drawing that fills a full-width
-band (the workflow graph) drops the frame and the background instead: keep the `TitleStrip` above
-and a dashed strip below, and let it sit on the page's own backdrop.
++ content, with readouts or actions in a strip along the foot. A drawing that sits in a band
+(the workflow graph) drops the frame, the background and the title strip instead: keep a dashed
+strip below, and let it sit on the page's own backdrop.
 
 **Recurring patterns**
 
@@ -128,12 +128,14 @@ and a dashed strip below, and let it sit on the page's own backdrop.
   `py-12 sm:py-16`, separated by `border-b border-border`, with `scroll-mt-24` for anchors.
 - **Home** (`src/app/(home)/page.tsx`), top to bottom:
   1. **Hero**: terminal, rotating words, stack marquees, over `TechField`.
-  2. **Workflow** (`workflow.tsx`, `workflow-tree.tsx`): "Me & My Agent" as a drawing
-     (`DWG AGT-001`), a draggable tree of six stages and the agent's seven context folders, with
-     no frame or background: just the title strip above and the agents row below. Its header
+  2. **Workflow** (`workflow.tsx`, `workflow-tree.tsx`), in a full-width band with the content
+     held to the 6xl column: "Me & My Agent" as a drawing (`DWG AGT-001`), a draggable tree of six stages and the agent's seven context folders, with
+     no frame, background or title strip: just the agents row below. Its header
      links out to my public agent skills on skills.pphat.me.
   3. **Agents & stack** (`stack.tsx`): a six-column hairline grid (agents first, in primary, then
-     design, frontend, backend, data, ship), logo + name rows, huge faint group number.
+     design, frontend, backend, data, ship), logo + name rows, huge faint group number. At
+     `2xl` two columns of the same logos drift up and down along the band's right edge, the
+     section's full height (pause on hover, still under reduced motion).
   4. **About me** (`about.tsx`, `profile.tsx`): `SideRulers edges="top" follow`, a sticky intro
      column, and the author sheet (`DWG AUT-001`): particle portrait, name, socials, summary, the
      "more about me" / "get in touch" actions, and a grid of tool logos linking to their sites.
@@ -175,7 +177,8 @@ that are live pulse or light in sequence; nothing bounces.
 | Kind | What |
 | --- | --- |
 | Page | `page-enter`: the sheet plots in top-down (clip, blur, settle) on route change; `scroll-smooth` on `<html>`. |
-| Shell | `nav-enter`, `dock-enter-right`: the rails slide in. They step aside (`html[data-docks="hidden"]`) for full-screen slides, and edge rulers take their place. |
+| Shell | `nav-enter`, `dock-enter-right`: the rails slide in. They step aside (`html[data-docks="hidden"]`, set by `DocksAway`) while the workflow section fills the whole screen (top at or above the viewport's top, bottom at or below its bottom), and edge rulers take their place. |
+| Build | The workflow header plays in first (`Reveal` + `.wf-head`, `--at` steps of 110ms): the label rule and each headline line are plotted left → right (`wf-wipe`), then the skills button rises in. Hidden only once JS marks it pending, so nothing is lost without JS. Then `wf-build` / `wf-build-line`: the first time the workflow canvas is a third in view, the flow builds itself along the work: 01, its link, 02, the writes rail, each folder in turn, the reads rail, then 03 → 06 with their links, 120ms apart (cards rise 12px and fade in, links fade). Instant under reduced motion. |
 | Ambient | `animate-pulse` status squares; `active-frame` (portrait frame breathes grey → accent while open to work); `node-light` / `flow-dash` on the workflow tree; `marquee`, `marquee-y` rows. |
 | Scroll-driven | `ContentRulers`, `SideRulers follow`, the scroll-to-top progress; `ScrollTrack` holds the experience roadmap at its start until the whole roadmap is in view, then slides it left as its top rises to 12% of the viewport height (`lg` only; under reduced motion it holds still and scrolls by hand). |
 | Text | `scroll-line` (overlong terminal lines slide to their end and back); `word-in` / `word-out` and `hint-drop` in the hero. |
