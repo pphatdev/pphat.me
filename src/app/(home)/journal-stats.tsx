@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Brackets } from "@/shared/components/tech/Brackets";
 
 const FIRST_YEAR = 2020;
@@ -20,7 +19,7 @@ function Meter({ value }: { value: number }) {
 
 /**
  * The journal's head: an A–D readout block (posts, projects, topics, years), each cell with a
- * tick-meter gauge, then the actions (styled like the hero's) in a bar along the foot.
+ * tick-meter gauge.
  */
 export function JournalStats({ totalPosts, totalProjects, topics }: {
     totalPosts: number;
@@ -58,22 +57,6 @@ export function JournalStats({ totalPosts, totalProjects, topics }: {
                     </div>
                 ))}
             </dl>
-
-            {/* actions: a bar across the block's full width */}
-            <div className="flex flex-wrap items-center gap-2 border-t border-dashed border-border px-4 py-3 font-mono text-xs sm:px-6">
-                <Link href="/about" className="inline-flex h-9 items-center gap-2 bg-foreground px-4 font-bold uppercase tracking-widest text-background transition-opacity hover:opacity-85">
-                    more about me <span aria-hidden="true">→</span>
-                </Link>
-                {/* hover: a foreground fill wipes in from the left and the text inverts to the background colour */}
-                <Link
-                    href="/contact"
-                    className="group relative inline-flex h-9 items-center gap-2 overflow-hidden border border-border px-4 uppercase tracking-widest text-muted-foreground transition-colors duration-300 hover:border-foreground hover:text-background focus-visible:border-foreground focus-visible:text-background"
-                >
-                    <span aria-hidden="true" className="absolute inset-0 origin-left scale-x-0 bg-foreground transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none" />
-                    <span className="relative">get in touch</span>
-                    <span aria-hidden="true" className="relative transition-transform duration-300 group-hover:translate-x-0.5">→</span>
-                </Link>
-            </div>
         </section>
     );
 }
