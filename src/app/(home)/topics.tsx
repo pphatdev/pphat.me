@@ -6,7 +6,7 @@ export type TopicGroup = [topic: string, posts: IArticle[]];
 
 const UNTAGGED = "general";
 /** Posts listed on the home page; the rest are on /posts. */
-const SHOWN = 6;
+const SHOWN = 5;
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
 /** Posts grouped by their first tag, largest group first (ties by name); untagged posts go last as `general`. */
@@ -43,17 +43,17 @@ function PostRow({ article }: { article: IArticle }) {
             <span aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5 bg-primary opacity-0 transition-opacity group-hover:opacity-100" />
             <Link
                 href={`/posts/${encodeURIComponent(article.slug)}`}
-                className="grid grid-cols-1 gap-3 px-4 py-5 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto] sm:gap-6 sm:px-6"
+                className="grid min-h-36 grid-cols-1 content-center gap-3 px-4 py-7 sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:gap-8 sm:px-8 sm:py-8"
             >
                 {date && (
                     <time dateTime={article.createdAt} className="flex items-baseline gap-2 font-mono uppercase sm:flex-col sm:items-start sm:gap-1">
-                        <span className="font-display text-2xl leading-none tabular-nums text-foreground sm:text-3xl">{date.day}</span>
+                        <span className="font-display text-3xl leading-none tabular-nums text-foreground sm:text-4xl">{date.day}</span>
                         <span className="text-[10px] tracking-widest text-muted-foreground">{date.month} {date.year}</span>
                     </time>
                 )}
-                <span className="flex min-w-0 flex-col gap-2">
-                    <span className="text-base font-bold leading-snug text-foreground group-hover:text-primary sm:text-lg">{article.title}</span>
-                    {article.description && <span className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{article.description}</span>}
+                <span className="flex min-w-0 flex-col gap-2.5">
+                    <span className="text-lg font-bold leading-snug text-foreground group-hover:text-primary sm:text-xl">{article.title}</span>
+                    {article.description && <span className="line-clamp-2 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">{article.description}</span>}
                     <span className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/80">
                         {topic && <span className="border border-border px-1.5">{topic}</span>}
                         {minutes !== undefined && <span className="tabular-nums">{minutes} min read</span>}
