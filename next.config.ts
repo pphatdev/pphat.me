@@ -7,6 +7,8 @@ const isDev = process.env.NODE_ENV !== 'production';
 const nextConfig: NextConfig = {
     allowedDevOrigins: ['127.0.0.1', '172.26.17.136'],
     poweredByHeader: false,
+    // dev only: the nav rail now sits in the bottom-left corner, so keep Next's indicator out of its way
+    devIndicators: { position: 'top-left' },
     async headers() {
         return [
             {
