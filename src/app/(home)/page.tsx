@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { openGraphBase, SITE_DESCRIPTION, SITE_TITLE } from "@/shared/seo/site";
 import { ContentRulers } from "@/shared/components/tech/ContentRulers";
 import { HeroSection } from "./hero";
-import { ProfileHeader } from "./profile";
+import { SectionAbout } from "./about";
 import { SectionWorkflow } from "./workflow";
 import { SectionStack } from "./stack";
 import { groupByTopic, SectionTopics } from "./topics";
@@ -55,10 +55,10 @@ export default async function Home() {
         <main className="relative flex-1">
             <HeroSection posts={posts.items} totalPosts={posts.total} role={role} agents={agents} stack={stackItems} />
             <SectionWorkflow agents={agents} />
+            <SectionStack agents={agents} />
+            <SectionAbout totalPosts={posts.total} totalProjects={projects.total} topics={groups.map(([topic]) => topic)} role={role} />
             <article className="relative mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
                 <ContentRulers />
-                <SectionStack agents={agents} />
-                <ProfileHeader totalPosts={posts.total} totalProjects={projects.total} topics={groups.map(([topic]) => topic)} role={role} />
                 <div id="journal" className="scroll-mt-20">
                     <SectionTopics groups={groups} posts={posts.items} total={posts.total} />
                 </div>
