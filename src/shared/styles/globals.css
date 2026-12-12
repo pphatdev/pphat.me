@@ -283,7 +283,7 @@
 }
 
 /* The right dock slides in from the right, mirroring the main rail */
-/* the side rails step aside while the workflow slides hold the screen (WorkflowSlides sets
+/* the side rails step aside while the workflow section holds the screen (DocksAway sets
    html[data-docks="hidden"]). `transform`, not `translate`: the rails' enter animations fill
    `translate`, which would win. Hidden rails also leave the tab order (visibility). */
 .dock-left,
@@ -311,8 +311,10 @@
     /* in just behind the rails going out */
     transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.15s, visibility 0s;
   }
+  /* .dock-left is a full-screen layer: -100% would fling it a whole screen in the same 0.5s.
+     Move it just past the rail (logo + rail, about 5rem), the same short trip as the right dock. */
   html[data-docks="hidden"] .dock-left {
-    transform: translateX(-100%);
+    transform: translateX(-6rem);
   }
   html[data-docks="hidden"] .dock-right {
     transform: translateX(calc(100% + 1.5rem));
@@ -321,6 +323,48 @@
   html[data-docks="hidden"] .dock-right {
     visibility: hidden;
     transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s 0.5s;
+  }
+}
+
+/* The workflow flow builds itself on first view (workflow-tree.tsx): cards rise in, links fade
+   in, each with its own delay. `translate`, not `transform`: the cards are placed by an inline
+   transform. Fill mode `both` keeps them hidden until their turn. */
+@keyframes wf-build {
+  from { opacity: 0; translate: 0 12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes wf-build-line {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.wf-build {
+  animation: wf-build 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.wf-build-line {
+  animation: wf-build-line 0.4s ease-out both;
+}
+/* The workflow header plays in first (Reveal, workflow.tsx): once the section is marked pending
+   its pieces wait hidden; when shown, each plays at its `--at` step. `.wf-wipe` pieces are
+   plotted left → right (a clip wipe), the rest rise in like the flow's cards. */
+@keyframes wf-wipe {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+[data-reveal="pending"] .wf-head {
+  opacity: 0;
+}
+[data-reveal="shown"] .wf-head {
+  animation: wf-build 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--at, 0) * 110ms);
+}
+[data-reveal="shown"] .wf-head.wf-wipe {
+  animation-name: wf-wipe;
+  animation-duration: 0.7s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wf-build,
+  .wf-build-line {
+    animation: none;
   }
 }
 

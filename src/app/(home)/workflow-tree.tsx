@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { WORKFLOW_DOCS, WORKFLOW_SKILLS_COUNT, WORKFLOW_STEPS, type WorkflowDoc, type WorkflowStep } from "./workflow-data";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
@@ -108,6 +108,38 @@ const EDGES: EdgeDef[] = [
     { id: "e-5-6", from: "step-5", to: "step-6", orientation: "horizontal" },
 ];
 
+/*
+ * The first time the canvas comes into view the flow builds itself, card by card along the way the
+ * work goes: 01, its link, 02, the writes rail, each folder in turn, the reads rail, then 03 → 06
+ * with the links between them. Values are steps of BUILD_STEP ms.
+ */
+const BUILD_STEP = 120;
+const BUILD_AT: Record<string, number> = {
+    "step-1": 0,
+    "e-1-2": 1,
+    "step-2": 2,
+    writes: 3,
+    ...Object.fromEntries(DOC_IDS.map((id, i) => [id, 4 + i])),
+    reads: 4 + DOC_IDS.length,
+    "step-3": 5 + DOC_IDS.length,
+    "e-3-4": 6 + DOC_IDS.length,
+    "step-4": 7 + DOC_IDS.length,
+    "e-4-5": 8 + DOC_IDS.length,
+    "step-5": 9 + DOC_IDS.length,
+    "e-5-6": 10 + DOC_IDS.length,
+    "step-6": 11 + DOC_IDS.length,
+};
+
+/** What a piece of the flow wears: hidden until the build starts, then its keyframe at its step. */
+interface Reveal {
+    className: string;
+    style?: CSSProperties;
+}
+const reveal = (built: boolean, key: string, kind: "card" | "line" = "card"): Reveal =>
+    built
+        ? { className: kind === "card" ? "wf-build" : "wf-build-line", style: { animationDelay: `${(BUILD_AT[key] ?? 0) * BUILD_STEP}ms` } }
+        : { className: "opacity-0" };
+
 const MIN_SCALE = 0.45;
 const MAX_SCALE = 1.6;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -165,6 +197,7 @@ function getWorldBounds(nodes: Record<NodeId, Rect>) {
  *  - Drag any stage or folder card to reposition it; connected orthogonal SVG edges follow live.
  *  - Drag the empty canvas to pan; use +/- / Fit / Reset controls (or Ctrl/Cmd + wheel) to zoom.
  *  - Normal wheel scrolling is never intercepted, so the page scrolls smoothly past the section.
+ *  - The first time it comes into view it builds itself card by card (BUILD_AT).
  */
 export function WorkflowTree() {
     const viewportRef = useRef<HTMLDivElement>(null);
@@ -177,6 +210,23 @@ export function WorkflowTree() {
     const [panning, setPanning] = useState(false);
     const [movedNodes, setMovedNodes] = useState<Set<NodeId>>(() => new Set());
     const [dirtyView, setDirtyView] = useState(false);
+    const [built, setBuilt] = useState(false);
+
+    // Build the flow once, when a third of the canvas is on screen (at once under reduced motion).
+    useEffect(() => {
+        const vp = viewportRef.current;
+        if (!vp) return;
+        const io = new IntersectionObserver(
+            ([entry]) => {
+                if (!entry.isIntersecting) return;
+                setBuilt(true);
+                io.disconnect();
+            },
+            { threshold: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 0.3 },
+        );
+        io.observe(vp);
+        return () => io.disconnect();
+    }, []);
 
     const dragRef = useRef<{
         kind: "node" | "pan";
@@ -435,7 +485,7 @@ export function WorkflowTree() {
                     </defs>
 
                     {/* Root origin stem above 01 Imagine UI */}
-                    <g>
+                    <g {...reveal(built, "step-1", "line")}>
                         <rect x={nodes["step-1"].x + nodes["step-1"].w / 2 - 2.5} y={nodes["step-1"].y - 16} width={5} height={5} className="fill-primary" />
                         <path
                             d={`M${nodes["step-1"].x + nodes["step-1"].w / 2} ${nodes["step-1"].y - 11} V${nodes["step-1"].y - 1}`}
@@ -446,7 +496,7 @@ export function WorkflowTree() {
 
                     {/* Single-pass writes manifold when step-2 & folders are in default alignment */}
                     {writesUntouched && (
-                        <g>
+                        <g {...reveal(built, "writes", "line")}>
                             <path d={`M${step2BotX} ${step2BotY} V${writesBaseRailY}`} fill="none" className="stroke-muted-foreground/50" />
                             <line x1={writesMinX} x2={writesMaxX} y1={writesBaseRailY} y2={writesBaseRailY} className="stroke-muted-foreground/50" />
                             <rect x={step2BotX - 2} y={step2BotY - 2} width={4} height={4} className="fill-muted-foreground/70" />
@@ -454,7 +504,7 @@ export function WorkflowTree() {
                             {DOC_IDS.map((id) => {
                                 const dx = nodes[id].x + nodes[id].w / 2;
                                 return (
-                                    <g key={`wb-${id}`}>
+                                    <g key={`wb-${id}`} {...reveal(built, id, "line")}>
                                         <path
                                             d={`M${dx} ${writesBaseRailY} V${nodes[id].y - 2}`}
                                             fill="none"
@@ -470,7 +520,7 @@ export function WorkflowTree() {
 
                     {/* Single-pass dashed emerald reads manifold when folders & step-3 are in default alignment */}
                     {readsUntouched && (
-                        <g>
+                        <g {...reveal(built, "reads", "line")}>
                             <line
                                 x1={readsMinX}
                                 x2={readsMaxX}
@@ -530,7 +580,7 @@ export function WorkflowTree() {
                         const primary = highlighted || !!edge.dashed;
                         const mainFlow = !edge.dashed && edge.from.startsWith("step-") && edge.to.startsWith("step-");
                         return (
-                            <g key={edge.id}>
+                            <g key={edge.id} {...reveal(built, edge.id, "line")}>
                                 <path
                                     d={usePath}
                                     fill="none"
@@ -573,6 +623,7 @@ export function WorkflowTree() {
                             rect={rect}
                             dragging={isDragging}
                             hovered={isHovered}
+                            reveal={reveal(built, id)}
                             nodeRef={(el) => {
                                 nodeRefs.current[id] = el;
                             }}
@@ -597,6 +648,7 @@ export function WorkflowTree() {
                             rect={rect}
                             dragging={isDragging}
                             hovered={isHovered}
+                            reveal={reveal(built, id)}
                             nodeRef={(el) => {
                                 nodeRefs.current[id] = el;
                             }}
@@ -677,6 +729,7 @@ function DraggableStageCard({
     rect,
     dragging,
     hovered,
+    reveal,
     nodeRef,
     onPointerDown,
     onMouseEnter,
@@ -686,6 +739,7 @@ function DraggableStageCard({
     rect: Rect;
     dragging: boolean;
     hovered: boolean;
+    reveal: Reveal;
     nodeRef: (el: HTMLDivElement | null) => void;
     onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
     onMouseEnter: () => void;
@@ -700,10 +754,11 @@ function DraggableStageCard({
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
             style={{
+                ...reveal.style,
                 width: rect.w,
                 transform: `translate3d(${rect.x}px, ${rect.y}px, 0)`,
             }}
-            className={`group absolute left-0 top-0 flex flex-col gap-2.5 border px-4 py-3.5 font-mono transition-colors ${
+            className={`group absolute left-0 top-0 flex flex-col gap-2.5 border px-4 py-3.5 font-mono transition-colors ${reveal.className} ${
                 step.index >= 3 ? "min-h-[96px]" : ""
             } ${
                 dragging ? "z-20 cursor-grabbing" : "z-10 cursor-grab"
@@ -749,6 +804,7 @@ function DraggableDocCard({
     rect,
     dragging,
     hovered,
+    reveal,
     nodeRef,
     onPointerDown,
     onMouseEnter,
@@ -759,6 +815,7 @@ function DraggableDocCard({
     rect: Rect;
     dragging: boolean;
     hovered: boolean;
+    reveal: Reveal;
     nodeRef: (el: HTMLDivElement | null) => void;
     onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
     onMouseEnter: () => void;
@@ -773,10 +830,11 @@ function DraggableDocCard({
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
             style={{
+                ...reveal.style,
                 width: rect.w,
                 transform: `translate3d(${rect.x}px, ${rect.y}px, 0)`,
             }}
-            className={`group absolute left-0 top-0 flex flex-col border p-3.5 font-mono transition-colors ${
+            className={`group absolute left-0 top-0 flex flex-col border p-3.5 font-mono transition-colors ${reveal.className} ${
                 dragging ? "z-20 cursor-grabbing" : "z-10 cursor-grab"
             } ${active ? "border-primary bg-card" : "border-border bg-background"}`}
         >
