@@ -2,6 +2,8 @@ import { getSkill } from "@/shared/libs/brands";
 import { GroupHeading } from "@/shared/components/ui/tech";
 import type { StackItem } from "@/shared/components/tech/StackMarquee";
 import { CellParticles } from "./cell-particles";
+import { Reveal } from "./reveal";
+import { at } from "./reveal-at";
 
 /** The stack by phase, after the workflow: [title, brand file] pairs (public/assets/brands/**). */
 const GROUPS: [label: string, note: string, tools: [title: string, file?: string][]][] = [
@@ -91,13 +93,13 @@ export function SectionStack({ agents }: { agents: StackItem[] }) {
                 ))}
             </div>
             <div className="dock:px-12 sm:dock:px-18">
-                <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-                    <GroupHeading id="stack-h" label="agents & stack" count={total} />
+                <Reveal className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+                    <GroupHeading id="stack-h" label="agents & stack" count={total} className="reveal reveal-wipe" />
                     <ol className="grid grid-cols-2 gap-px border border-border bg-border font-mono md:grid-cols-3 lg:grid-cols-6">
                         {groups.map(([label, note, items], i) => (
                             <li key={label} className="group relative isolate flex flex-col gap-5 overflow-hidden bg-background p-4 transition-colors hover:bg-muted/25">
                                 <CellParticles accent={i === 0} />
-                                <span className="flex items-center justify-between">
+                                <span className="reveal flex items-center justify-between" style={at(1 + i)}>
                                     <span aria-hidden="true" className={`flex size-7 items-center justify-center border text-[10px] tabular-nums ${i === 0 ? "border-primary text-primary" : "border-border text-muted-foreground"}`}>
                                         {pad2(i + 1)}
                                     </span>
@@ -109,12 +111,12 @@ export function SectionStack({ agents }: { agents: StackItem[] }) {
                                     {pad2(i + 1)}
                                 </span>
 
-                                <span className="relative flex flex-col gap-1">
+                                <span className="reveal relative flex flex-col gap-1" style={at(1 + i)}>
                                     <h3 className={`text-base font-bold uppercase tracking-widest ${i === 0 ? "text-primary" : "text-foreground"}`}>{label}</h3>
                                     <span className="text-[10px] uppercase tracking-widest text-muted-foreground/60">{note}</span>
                                 </span>
 
-                                <ul aria-label={`${label}`} className="relative flex flex-col gap-2.5">
+                                <ul aria-label={`${label}`} className="reveal relative flex flex-col gap-2.5" style={at(1.5 + i)}>
                                     {items.map((item) => (
                                         <li key={item.title} className="flex items-center gap-2.5 text-[12px] lowercase text-muted-foreground transition-colors hover:text-foreground">
                                             <Mark item={item} />
@@ -125,7 +127,7 @@ export function SectionStack({ agents }: { agents: StackItem[] }) {
                             </li>
                         ))}
                     </ol>
-                </div>
+                </Reveal>
             </div>
         </section>
     );

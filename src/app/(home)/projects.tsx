@@ -4,6 +4,8 @@ import { Project } from "@/shared/interfaces/projects";
 import { Brackets } from "@/shared/components/tech/Brackets";
 import { SideRulers } from "@/shared/components/tech/SideRulers";
 import { GroupHeading } from "@/shared/components/ui/tech";
+import { Reveal } from "./reveal";
+import { at } from "./reveal-at";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
@@ -17,7 +19,7 @@ function ProjectCell({ project, index, featured = false }: { project: Project; i
     return (
         <li className={`group relative flex bg-background ${featured ? "md:col-span-2 lg:row-span-2" : ""}`}>
             <span aria-hidden="true" className="absolute inset-y-0 left-0 z-10 w-0.5 bg-primary opacity-0 transition-opacity group-hover:opacity-100" />
-            <Link href={`/projects/${encodeURIComponent(project.slug)}`} className="flex w-full flex-col transition-colors hover:bg-muted/25">
+            <Link href={`/projects/${encodeURIComponent(project.slug)}`} style={at(4 + index)} className="reveal flex w-full flex-col transition-colors hover:bg-muted/25">
                 <span className={`relative block w-full overflow-hidden border-b border-border bg-muted ${featured ? "aspect-video lg:aspect-auto lg:flex-1" : "aspect-video"}`}>
                     {project.thumbnail ? (
                         <Image
@@ -68,22 +70,23 @@ export function SectionProjects({ projects, total }: { projects: Project[]; tota
         <section id="projects" aria-labelledby="projects-h" className="relative scroll-mt-24 border-y border-border dock:-mx-12 sm:dock:-mx-18">
             <SideRulers edges="top" />
             <div className="dock:px-12 sm:dock:px-18">
-                <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-12 sm:px-6 sm:py-16">
+                <Reveal className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-12 sm:px-6 sm:py-16">
                     <div className="flex flex-col gap-4">
-                        <GroupHeading id="projects-h" label="projects" count={total} className="mb-0" />
+                        <GroupHeading id="projects-h" label="projects" count={total} className="reveal reveal-wipe mb-0" />
                         <div className="flex flex-wrap items-end justify-between gap-4">
                             <div className="flex max-w-2xl flex-col gap-2">
-                                <p className="font-display text-[clamp(1.75rem,4.5vw,2.5rem)] uppercase leading-[1.05] text-foreground">
+                                <p className="reveal reveal-wipe font-display text-[clamp(1.75rem,4.5vw,2.5rem)] uppercase leading-[1.05] text-foreground" style={at(1)}>
                                     Things <span className="text-primary">I&apos;ve shipped.</span>
                                 </p>
-                                <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                                <p className="reveal text-sm leading-relaxed text-muted-foreground sm:text-base" style={at(2)}>
                                     Products, tools and sites I&apos;ve designed and built, from CLIs to client websites. Each one has a case study.
                                 </p>
                             </div>
                             {/* hover: a foreground fill wipes in from the left and the text inverts to the background colour */}
                             <Link
                                 href="/projects"
-                                className="group relative inline-flex h-9 items-center gap-2 overflow-hidden border border-border px-4 font-mono text-xs uppercase tracking-widest text-muted-foreground transition-colors duration-300 hover:border-foreground hover:text-background focus-visible:border-foreground focus-visible:text-background"
+                                style={at(3)}
+                                className="reveal group relative inline-flex h-9 items-center gap-2 overflow-hidden border border-border px-4 font-mono text-xs uppercase tracking-widest text-muted-foreground transition-colors duration-300 hover:border-foreground hover:text-background focus-visible:border-foreground focus-visible:text-background"
                             >
                                 <span aria-hidden="true" className="absolute inset-0 origin-left scale-x-0 bg-foreground transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none" />
                                 <span className="relative">all {pad2(total)} projects</span>
@@ -110,7 +113,7 @@ export function SectionProjects({ projects, total }: { projects: Project[]; tota
                             Projects are unavailable right now. <Link href="/projects" className="text-primary">Try the projects page →</Link>
                         </p>
                     )}
-                </div>
+                </Reveal>
             </div>
         </section>
     );
