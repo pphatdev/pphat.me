@@ -6,12 +6,20 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-08-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Production hostnames. These are routes rather than Worker custom domains.
+  // A route pattern can belong to only one Worker: remove these from the old
+  // `pphat-me` Worker (Settings → Domains & Routes) before deploying, or the
+  // deploy fails with code 10020.
   "routes": [
-    // are routes rather than Worker custom domains.
     { "pattern": "pphat.me/*", "zone_name": "pphat.me" },
     { "pattern": "blog.pphat.me/*", "zone_name": "pphat.me" },
     { "pattern": "leatsophat.com/*", "zone_name": "leatsophat.com" }
   ],
+  // Keep the workers.dev URL and per-version preview URLs
+  // (<version>-next.*.workers.dev) for non-production branch uploads.
+  // Wrangler turns both off when they are not set here.
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     // Static files (public/ and /_next/static) are served straight from here;
     // anything that doesn't match a file runs the worker.
