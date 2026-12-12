@@ -3,6 +3,9 @@ import type { StackItem } from "@/shared/components/tech/StackMarquee";
 import { WORKFLOW_DOCS, WORKFLOW_SKILLS_COUNT, WORKFLOW_STEPS } from "./workflow-data";
 import { WorkflowTree } from "./workflow-tree";
 
+/** The agent skills I publish, on skills.pphat.me. */
+const SKILLS_URL = "https://skills.pphat.me/authors/pphatdev";
+
 /**
  * The workflow, full width under the hero (outside the 6xl article): Me & My Agent Flow drawn as a
  * top-down tree (`01 Imagine UI` → `02 Create Agent Architecture` with its 7 context folders →
@@ -15,9 +18,22 @@ export function SectionWorkflow({ agents }: { agents: StackItem[] }) {
                 <div className="px-4 py-12 sm:px-6 sm:py-16 lg:px-10">
                     <div className="mb-5 flex flex-col gap-4">
                         <GroupHeading id="workflow-h" label="workflow · me & my agent" count={WORKFLOW_STEPS.length} className="mb-0" />
-                        <p className="font-display text-[clamp(1.75rem,4.5vw,3rem)] uppercase leading-[1.05] text-foreground">
-                            From idea<br />to production <span className="text-primary">with agents.</span>
-                        </p>
+                        <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+                            <p className="font-display text-[clamp(1.75rem,4.5vw,3rem)] uppercase leading-[1.05] text-foreground">
+                                From idea<br />to production <span className="text-primary">with agents.</span>
+                            </p>
+                            {/* hover: a foreground fill wipes in from the left and the text inverts to the background colour */}
+                            <a
+                                href={SKILLS_URL}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="group relative inline-flex h-9 shrink-0 items-center gap-2 self-start overflow-hidden border border-border px-4 font-mono text-xs uppercase tracking-widest text-muted-foreground transition-colors duration-300 hover:border-foreground hover:text-background focus-visible:border-foreground focus-visible:text-background md:self-auto"
+                            >
+                                <span aria-hidden="true" className="absolute inset-0 origin-left scale-x-0 bg-foreground transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none" />
+                                <span className="relative">checkout my public skills</span>
+                                <span aria-hidden="true" className="relative transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
+                            </a>
+                        </div>
                     </div>
 
                     <figure aria-labelledby="wf-tree-h" className="relative border border-border bg-background">
