@@ -179,7 +179,7 @@ that are live pulse or light in sequence; nothing bounces.
 | Ambient | `animate-pulse` status squares; `active-frame` (portrait frame breathes grey → accent while open to work); `node-light` / `flow-dash` on the workflow tree; `marquee`, `marquee-y` rows. |
 | Scroll-driven | `ContentRulers`, `SideRulers follow`, the scroll-to-top progress; `ScrollTrack` holds the experience roadmap at its start until the whole roadmap is in view, then slides it left as its top rises to 12% of the viewport height (`lg` only; under reduced motion it holds still and scrolls by hand). |
 | Text | `scroll-line` (overlong terminal lines slide to their end and back); `word-in` / `word-out` and `hint-drop` in the hero. |
-| Hover | Fills wipe in from the left with the text inverting; cells take `bg-muted/25`; list items go `muted-foreground` → `foreground`. |
+| Hover | Fills wipe in from the left with the text inverting; cells take `bg-muted/25`; list items go `muted-foreground` → `foreground`. The stack cells also light a particle field around the pointer (`cell-particles.tsx`): square dots on a 12px grid that drift out and twinkle, a few in the accent (more in the agents cell), and fade back as a trail; mouse and pen only, drawn only while something is lit. |
 | Portrait | `particle-portrait.tsx`: a canvas over the photo. Hover runs a particle brush that uncovers a second photo in colour around the pointer, leaving a fading trail; click / Enter / Space ripples the whole portrait over from the click point and back. It is a toggle button (`aria-pressed`). |
 
 **Reduced motion is required.** Every animation must stop or hold under

@@ -1,6 +1,7 @@
 import { getSkill } from "@/shared/libs/brands";
 import { GroupHeading } from "@/shared/components/ui/tech";
 import type { StackItem } from "@/shared/components/tech/StackMarquee";
+import { CellParticles } from "./cell-particles";
 
 /** The stack by phase, after the workflow: [title, brand file] pairs (public/assets/brands/**). */
 const GROUPS: [label: string, note: string, tools: [title: string, file?: string][]][] = [
@@ -25,7 +26,8 @@ function Mark({ item }: { item: StackItem }) {
 /**
  * Agents & stack: what the workflow runs on. One hairline cell per group (2 → 3 → 6 across):
  * the AI agents first, then the stack by phase (design → ship), each cell with its index, the
- * group number set huge and faint, and its tools as logo + name rows. Logos come from the
+ * group number set huge and faint, and its tools as logo + name rows. Hovering a cell lights a
+ * particle field behind it around the pointer (`CellParticles`). Logos come from the
  * build-time brands snapshot (trusted inline SVG, see libs/brands.ts).
  */
 export function SectionStack({ agents }: { agents: StackItem[] }) {
@@ -42,7 +44,8 @@ export function SectionStack({ agents }: { agents: StackItem[] }) {
                     <GroupHeading id="stack-h" label="agents & stack" count={total} />
                     <ol className="grid grid-cols-2 gap-px border border-border bg-border font-mono md:grid-cols-3 lg:grid-cols-6">
                         {groups.map(([label, note, items], i) => (
-                            <li key={label} className="group relative flex flex-col gap-5 overflow-hidden bg-background p-4 transition-colors hover:bg-muted/25">
+                            <li key={label} className="group relative isolate flex flex-col gap-5 overflow-hidden bg-background p-4 transition-colors hover:bg-muted/25">
+                                <CellParticles accent={i === 0} />
                                 <span className="flex items-center justify-between">
                                     <span aria-hidden="true" className={`flex size-7 items-center justify-center border text-[10px] tabular-nums ${i === 0 ? "border-primary text-primary" : "border-border text-muted-foreground"}`}>
                                         {pad2(i + 1)}
