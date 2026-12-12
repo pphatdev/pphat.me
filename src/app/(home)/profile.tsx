@@ -9,7 +9,7 @@ import { ParticlePortrait } from "./particle-portrait";
 /** The profile heading: given name first. */
 const DISPLAY_NAME = "Sophat LEAT";
 /** Looking for work: the status reads "open to work" and the portrait frame animates. */
-const OPEN_TO_WORK = true;
+export const OPEN_TO_WORK = true;
 /** Icons for the social links under the name (keyed by contact.json titles). */
 const SOCIAL_ICON: Record<string, Icon> = {
     GitHub: IconBrandGithub,
