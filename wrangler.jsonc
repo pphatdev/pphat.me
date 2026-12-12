@@ -6,7 +6,11 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-08-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  // Production hostnames. These are routes rather than Worker custom domains.
+  // Production hostnames. Every `wrangler deploy` re-applies these. Keep the
+  // "/*": a pattern without it only matches the homepage, and the rest of the
+  // site falls through to whatever the DNS record points at. The hostnames
+  // still have Pages-managed DNS records, which is why these are routes rather
+  // than Worker custom domains.
   // A route pattern can belong to only one Worker: remove these from the old
   // `pphat-me` Worker (Settings → Domains & Routes) before deploying, or the
   // deploy fails with code 10020.

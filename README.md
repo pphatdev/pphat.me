@@ -84,11 +84,14 @@ docs/                  Postman collection for the content API
 
 ## Deployment
 
-The site is a Cloudflare Worker (`pphat-me` in [`wrangler.jsonc`](wrangler.jsonc)), built by [OpenNext](https://opennext.js.org/cloudflare). Workers Builds deploys it from this repository:
+The site is a Cloudflare Worker (`next` in [`wrangler.jsonc`](wrangler.jsonc)), built by [OpenNext](https://opennext.js.org/cloudflare). It serves `pphat.me`, `blog.pphat.me` and `leatsophat.com` through Worker routes, plus its workers.dev URL. Workers Builds deploys it from this repository (Worker `next` → Settings → Build):
 
-- Build command: `npm run cf:build`
-- Deploy command: `node scripts/check-deploy-env.mjs && npx opennextjs-cloudflare deploy` (production, from `master`)
-- Preview command for other branches: `node scripts/check-deploy-env.mjs && npx opennextjs-cloudflare upload`
+- Build command: `pnpm run cf:build` (not `pnpm run build`: that only runs `next build`, and the deploy then fails with "Could not find compiled Open Next config")
+- Deploy command: `node scripts/check-deploy-env.mjs && pnpm exec opennextjs-cloudflare deploy` (production, from `master`)
+- Preview command for other branches: `node scripts/check-deploy-env.mjs && pnpm exec opennextjs-cloudflare upload`
+- Build secret: `NEXT_PPHAT_API_KEY` (Build → Variables and secrets). Runtime secrets are not available to the build, and without it the sitemaps and the prerendered home page come out empty.
+
+A route can belong to only one Worker. If a deploy fails with `code: 10020` ("A route with the same pattern already exists"), remove that route from the other Worker (Settings → Domains & Routes) and retry.
 
 **Never deploy with secrets in `.env*`.** OpenNext copies every `.env`, `.env.local`, `.env.<mode>` and `.env.<mode>.local` value into the worker bundle. [`scripts/check-deploy-env.mjs`](scripts/check-deploy-env.mjs) runs before every deploy/upload and refuses when the bundle would contain anything other than `NEXT_PUBLIC_*`. Keep secrets in Worker secrets (`npx wrangler secret put <NAME>`).
 
