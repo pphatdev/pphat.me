@@ -6,18 +6,10 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-08-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  // Production hostnames. Every `wrangler deploy` re-applies these. Keep the
-  // "/*": a pattern without it only matches the homepage, and the rest of the
-  // site falls through to whatever the DNS record points at. The hostnames
-  // still have Pages-managed DNS records, which is why these are routes rather
-  // than Worker custom domains.
-  // A route pattern can belong to only one Worker: remove these from the old
-  // `pphat-me` Worker (Settings → Domains & Routes) before deploying, or the
-  // deploy fails with code 10020.
+  // Staging/redesign custom domain. Production hostnames (pphat.me,
+  // blog.pphat.me, leatsophat.com) stay on the `pphat-me` Worker.
   "routes": [
-    { "pattern": "pphat.me/*", "zone_name": "pphat.me" },
-    { "pattern": "blog.pphat.me/*", "zone_name": "pphat.me" },
-    { "pattern": "leatsophat.com/*", "zone_name": "leatsophat.com" }
+    { "pattern": "next.pphat.me", "custom_domain": true }
   ],
   // Keep the workers.dev URL and per-version preview URLs
   // (<version>-next.*.workers.dev) for non-production branch uploads.
