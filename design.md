@@ -1,49 +1,118 @@
-# Project Theme & Design Scheme Analysis
+# Design
 
-This document provides a comprehensive analysis of the design system, theming, and stylistic choices for the `pphat.me` portfolio project.
+`pphat.me` is drawn like a **technical drawing / blueprint sheet**: square hairline frames, corner brackets,
+dashed title strips of labelled cells, numbered rulers, lettered readouts and mono labels, with one teal accent.
+This file is the reference for adding or restyling a page so it stays in that system.
 
-## 1. Tech Stack & Styling Architecture
-- **Framework:** Next.js (App Router), React 19
-- **Styling Engine:** Tailwind CSS v4 (configured via `@tailwindcss/postcss`)
-- **Theme Management:** `next-themes` (Dark/Light mode support via the `class` strategy)
-- **Component Primitives:** Radix UI (`@radix-ui/react-*`), Framer Motion, and Lucide React icons.
+## Stack
 
-## 2. Typography
-The project leverages `next/font/google` to load fonts optimally as CSS variables. These are then exposed to Tailwind.
-- **Sans-serif (Body & UI):** `Poppins`, `Roboto`, `Open Sans`, and `Kantumruy Pro` (which offers Khmer language support).
-- **Display / Stylistic Fonts:** `Aladin` and `Srisakdi`.
-- **Implementation:** The fonts are injected via the root layout (`<body className={cn(poppins.variable, kantumruyPro.variable, aladin.variable, ...)}>`).
+Next.js 16 (App Router) · React 19 · Tailwind v4 (`@tailwindcss/postcss`, tokens in `@theme inline` in
+`src/shared/styles/globals.css`) · `next-themes` (`class` strategy, light + dark) · Framer Motion · Radix.
+Icons: `@tabler/icons-react` (social, UI) and brand logos from the build-time snapshot in `src/shared/libs/brands.ts`.
 
-## 3. Color Palette
-Colors are managed through HSL variables in `src/shared/styles/globals.css` and exposed natively to Tailwind v4 via the `@theme inline` directive.
+## Typography
 
-### Base Colors
-- **Light Mode:**
-  - Background: `hsl(0 0% 100%)` (White)
-  - Foreground (Text): `hsl(240 10% 11%)` (Deep Slate / Off-Black)
-- **Dark Mode:**
-  - Background: `hsl(240 10% 11%)` (Deep Slate / Off-Black)
-  - Foreground (Text): `hsl(0 0% 100%)` (White)
+Loaded with `next/font` in `src/shared/libs/fonts.ts`, set as variables on `<body>` and mapped in `@theme inline`.
 
-### Brand & Intent Colors (Consistent across modes)
-- **Primary:** `hsl(163 96% 25%)` (A rich, deep Teal/Green). Used for primary actions and accents.
-- **Secondary:** `hsl(240 4.8% 95.9%)` (Light grayish white).
-- **Destructive:** `hsl(0 84.2% 60.2%)` (Vibrant Red) for errors or destructive actions.
-- **Accents/Muted:** Various slate shades (e.g., `hsl(240 5.9% 10%)`, `hsl(240 3.8% 46.1%)`) used for borders, muted text, and secondary backgrounds.
+| Token | Face | Use |
+| --- | --- | --- |
+| `font-sans` | Plus Jakarta Sans → Kantumruy Pro | Body copy, paragraphs |
+| `font-mono` | JetBrains Mono → Kantumruy Pro | Labels, readouts, tags, code, nav |
+| `font-display` | Bitcount Grid Double (dot matrix) → JetBrains Mono | Large uppercase headlines only (`text-4xl`+) |
 
-### Custom Gradients & Highlights
-- The CSS defines a series of vibrant colors (`--color-1` to `--color-5`): Red, Purple, Blue, Cyan, Green. All are configured at `100%` saturation and `63%` lightness. These are likely utilized for animated gradients, border glowing effects, or text gradients.
+Kantumruy Pro is the Khmer fallback in both stacks. Conventions:
 
-## 4. Visual Effects & Animations
-The design leans heavily into micro-interactions, motion, and dynamic backgrounds to create a "premium" feel.
-- **Backgrounds:** A custom `<GridPattern>` is rendered globally behind the content. It utilizes a radial gradient mask (`mask-[radial-gradient(...)]`) to fade out the grid around the edges, producing a modern, tech-focused depth effect.
-- **CSS Keyframes:** Custom animations are declared globally:
-  - `orbit`: Rotates elements around a central point (like a planetary system).
-  - `meteor`: Creates diagonal shooting star effects.
-  - `ripple`: Concentric expanding circles.
-  - `background-position-spin`: Continuously rotates background gradients.
-- **Particles & Carousels:** The inclusion of `@tsparticles/react` and `embla-carousel-react` points to dynamic, interactive sections (e.g., a hero section with particle nodes or a project showcase carousel).
-- **Smooth Scrolling:** Enforced at the document level via `scroll-smooth`.
+- **Labels** are mono, 9–11px, uppercase, wide tracking: use `LABEL` from `ui/tech.tsx`
+  (`font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground`). Prefix section labels with a
+  primary `//`.
+- **Headlines** are `font-display uppercase leading-[1.05]`, usually `text-[clamp(1.75rem,4.5vw,3rem)]`, with
+  the last phrase in `text-primary` ("From idea to production **with agents.**").
+- **Numbers** are `tabular-nums`, zero-padded to two digits (`01`, `09`).
 
-## 5. Summary
-The `pphat.me` design system is built to be modern, highly interactive, and visually striking. The high-contrast dark/light modes pair elegantly with the signature Teal (`#027d54` approx) primary color. The typography creates a distinct personality by mixing clean, geometric sans-serifs with expressive display fonts. The heavy emphasis on motion (Framer Motion, CSS animations, particles, and masking) ensures the portfolio feels alive and responsive.
+## Colour
+
+HSL triplets in `globals.css` (`:root` / `.dark`), used as `hsl(var(--x))` through Tailwind tokens.
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| `background` | `150 20% 99%` | `212 22% 6%` (blue-black) |
+| `foreground` | `200 20% 10%` | `210 20% 96%` |
+| `card` | `0 0% 100%` | `212 20% 9%` |
+| `muted` / `muted-foreground` | `160 14% 95%` / `200 8% 36%` | `212 16% 13%` / `212 10% 66%` |
+| `border` | `160 12% 88%` | `212 14% 18%` |
+| `primary` (the accent) | `162 88% 26%` | `158 64% 52%` |
+| `accent` | `156 55% 94%` | `160 40% 13%` |
+| `destructive` | `0 72% 46%` | `0 72% 60%` |
+
+Rules: one accent (primary teal-green) for the active item, live status and the emphasised words of a
+headline; everything else is foreground, `muted-foreground` and its opacities (`/60`, `/50`, `/10`) on
+`border` hairlines. Brand logos are the only other colour, and portraits stay grayscale until interacted with.
+
+## Shape and surfaces
+
+- **Square corners.** No rounded cards or buttons; `rounded-full` only for status dots.
+- **Hairlines.** 1px `border-border`; dashed (`border-dashed`) for internal dividers and title strips.
+  Grids of cells use `gap-px bg-border` on the parent so the gaps draw the lines.
+- **Surfaces.** `bg-background` on sections, `bg-background/70 backdrop-blur-sm` over the backdrop,
+  `bg-card` for tags and chips, `hover:bg-muted/25` on cells.
+- **Patterns** (`@utility` in `globals.css`): `bg-dot-grid` (20px dot grid) and `bg-hatch` (135° hatching) for
+  quiet fills such as a highlighted aside.
+
+## Sheet parts
+
+Server-safe building blocks in `src/shared/components/ui/tech.tsx` and `components/tech/`:
+
+| Part | What it is |
+| --- | --- |
+| `TitleStrip` | Dashed strip across a sheet's top: `dwg agt-001 · title … · rev …`, status square on the right. Scrolls sideways on narrow screens. |
+| `Brackets` | Four corner brackets around a frame (`size`, `inset`, optional `color`, e.g. `hsl(var(--primary))`). |
+| `GroupHeading` | Section heading: `// label ─────── 06`. |
+| `Readouts` | Lettered title block (A, B, C…) with a large display value and a note. |
+| `Tag` | Small bordered mono tag. |
+| `SideRulers` | Numbered rulers on a section's edges: static, `scroll` (drifting tape), or `follow` (tied to page scroll; top/bottom edges slide left as the page scrolls down). |
+| `ContentRulers` | Sticky rulers either side of the 6xl content column, driven by scroll (`xl` only). |
+| `TechField` | Hero backdrop: blueprint grid, pointer crosshair and readout, flashing cells, rulers. |
+| `StackMarquee` | Scrolling rows of logos (the hero's stack rows). |
+
+A typical sheet: `relative border border-border bg-background` + `<Brackets />` + `<TitleStrip />` + content,
+with readouts or actions in a strip along the foot.
+
+## Layout
+
+- **Shell:** `Header`, a left nav rail and `RightDock` (the rails dock on screens at least 42.5rem tall, the
+  `dock:` variant), footer with a `SideRulers edges="top" scroll`.
+- **Full-width bands** bleed past the rails with `dock:-mx-12 sm:dock:-mx-18` and pad back in with
+  `dock:px-12 sm:dock:px-18`; their content sits in `mx-auto max-w-6xl px-4 sm:px-6`, sections in
+  `py-12 sm:py-16`, separated by `border-b border-border`.
+- **Home** (`src/app/(home)/page.tsx`), top to bottom: hero (terminal, rotating words, stack marquee) →
+  workflow (draggable agent flow tree) → agents & stack (six-column grid, agents first in primary) →
+  about me (sticky intro column + author profile sheet, `SideRulers edges="top" follow`) → the 6xl article
+  column with `ContentRulers`: journal (stats + topics), projects, experience.
+
+## Motion
+
+Motion is functional and quiet: things that measure (rulers, readouts) move with scroll; things that are live
+pulse; nothing bounces.
+
+- **Ambient:** `animate-pulse` status squares, `active-frame` (portrait frame breathing grey → accent while
+  open to work), `node-light` / `flow-dash` on the workflow tree, `marquee` rows.
+- **Scroll-driven:** `ContentRulers`, `SideRulers follow`, the scroll-to-top progress.
+- **Hover:** fills wipe in from the left (`origin-left scale-x-0 → scale-x-100`) with the text inverting;
+  cells take `bg-muted/25`; list items go `muted-foreground` → `foreground`.
+- **Portrait** (`particle-portrait.tsx`): a canvas over the photo. Hover runs a particle brush that uncovers a
+  second photo in colour around the pointer, leaving a fading trail; click / Enter / Space ripples the whole
+  portrait over to it from the click point and back. It is a toggle button (`aria-pressed`).
+- **Page:** `page-enter` on route change; `scroll-smooth` on `<html>`.
+
+**Reduced motion is required.** Every animation must stop or hold under `prefers-reduced-motion: reduce`: CSS
+ones in the `@media (prefers-reduced-motion: reduce)` block at the end of `globals.css`, JS ones by checking
+`matchMedia` (rulers hold still, the portrait changes colour without particles flying, marquees stop).
+
+## Adding something new
+
+1. Build it from the sheet parts above before writing new chrome.
+2. Mono uppercase labels, display face only for big headlines, sans for reading.
+3. One accent, hairline borders, square corners.
+4. New animation: make it mean something (measure, live state, feedback) and add its reduced-motion rule.
+5. New external image, font or script host: add it to `images.remotePatterns` / `security-headers.mjs`
+   (see `AGENTS.md`).
