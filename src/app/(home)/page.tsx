@@ -7,7 +7,6 @@ import { SectionWorkflow } from "./workflow";
 import { SectionStack } from "./stack";
 import { groupByTopic, SectionTopics } from "./topics";
 import { SectionProjects } from "./projects";
-import { JournalStats } from "./journal-stats";
 import { SectionExperience } from "./experience";
 import { experiencesData } from "./experience-data";
 import { getSkill } from "@/shared/libs/brands";
@@ -61,7 +60,6 @@ export default async function Home() {
             <article className="relative mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
                 <ContentRulers />
                 <div id="journal" className="scroll-mt-20">
-                    <JournalStats totalPosts={posts.total} totalProjects={projects.total} topics={groups.map(([topic]) => topic)} />
                     <SectionTopics groups={groups} posts={posts.items} total={posts.total} />
                 </div>
                 <SectionProjects projects={projects.items} total={projects.total} />

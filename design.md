@@ -59,7 +59,7 @@ HSL triplets in `globals.css` (`:root` / `.dark`), used as `hsl(var(--x))` throu
 Rules:
 
 - **One accent.** `primary` marks the live thing: the `//` kicker, the active step, the status
-  square, lit meter cells, the emphasised words of a headline. Don't add a second hue.
+  square, the hover bar on a list row, the emphasised words of a headline. Don't add a second hue.
 - **Hierarchy by opacity**, not new greys: `muted-foreground` and its opacities (`/60` labels,
   `/50`–`/30` indexes and ruler numbers, `/10` huge background numerals) on `border` hairlines.
 - Brand logos are the only other colour; portraits stay grayscale until interacted with.
@@ -103,10 +103,17 @@ A typical sheet: `relative border border-border bg-background` + `<Brackets />` 
 
 - **Index box**: a `size-7` bordered square with a zero-padded number; the active one in
   `border-primary text-primary`.
-- **Tick meter**: a row of 20 `h-1.5` cells, the first *n* in `bg-primary/80`, the rest `bg-border`.
-- **Buttons** (mono, uppercase, `tracking-widest`, `h-9`): primary is `bg-foreground
-  text-background`, hover dims; secondary is bordered, and on hover a foreground fill wipes in
-  from the left (`origin-left scale-x-0 → scale-x-100`) with the text inverting.
+- **Buttons** (mono, uppercase, `tracking-widest`, `h-9`):
+  - primary: `bg-foreground text-background`, hover dims (`hover:opacity-85`);
+  - secondary: bordered, `group relative overflow-hidden`. On hover and keyboard focus, an
+    absolutely placed `bg-foreground` span wipes in from the left (`origin-left scale-x-0 →
+    scale-x-100`, 300ms), the border and text invert to `foreground` / `background` (the label
+    and arrow are `relative` so they sit over the fill), and the arrow nudges: `→` right for an
+    internal link, `↗` up-right for an external one. Under reduced motion the fill appears
+    without the wipe. Used for "get in touch", "all posts" and "checkout my public skills".
+- **Section header**: `GroupHeading`, then a display headline (last phrase in `text-primary`)
+  with a one-line intro on the left and a secondary button on the right, wrapping below on
+  narrow screens. The workflow and journal sections use it.
 - **Logo cell**: trusted inline SVG with its faint badge hidden (`[&_[opacity='0.1']]:hidden`),
   a monogram square when there's no logo.
 
@@ -120,15 +127,17 @@ A typical sheet: `relative border border-border bg-background` + `<Brackets />` 
 - **Home** (`src/app/(home)/page.tsx`), top to bottom:
   1. **Hero**: terminal, rotating words, stack marquees, over `TechField`.
   2. **Workflow** (`workflow.tsx`, `workflow-tree.tsx`): "Me & My Agent" as a drawing
-     (`DWG AGT-001`), a draggable tree of six stages and the agent's seven context folders.
+     (`DWG AGT-001`), a draggable tree of six stages and the agent's seven context folders. Its
+     header links out to my public agent skills on skills.pphat.me.
   3. **Agents & stack** (`stack.tsx`): a six-column hairline grid (agents first, in primary, then
      design, frontend, backend, data, ship), logo + name rows, huge faint group number.
   4. **About me** (`about.tsx`, `profile.tsx`): `SideRulers edges="top" follow`, a sticky intro
-     column, and the author sheet (`DWG AUT-001`): particle portrait, name, socials, summary, and
-     a grid of tool logos linking to their sites.
-  5. The 6xl article column with `ContentRulers`: **journal** (`journal-stats.tsx`: A–D readouts
-     with tick meters and the about/contact actions; `topics.tsx`: the by-topic index bar and
-     posts grouped by topic), then **projects** and **experience**.
+     column, and the author sheet (`DWG AUT-001`): particle portrait, name, socials, summary, the
+     "more about me" / "get in touch" actions, and a grid of tool logos linking to their sites.
+  5. The 6xl article column with `ContentRulers`: **journal** (`topics.tsx`: the section header
+     "Blogs from the build." with an "all posts" button, topic chips that search `/posts`, and
+     the latest six posts as dated entries in one framed list: a big day and month/year on the
+     left, then title, two-line summary, topic and reading time), then **projects** and **experience**.
 
 ## 7. Assets
 
