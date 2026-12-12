@@ -36,39 +36,43 @@ export function SectionStack({ agents }: { agents: StackItem[] }) {
     const total = groups.reduce((n, [, , items]) => n + items.length, 0);
 
     return (
-        <section id="stack" aria-labelledby="stack-h" className="scroll-mt-24 pb-16">
-            <GroupHeading id="stack-h" label="agents & stack" count={total} />
-            <ol className="grid grid-cols-2 gap-px border border-border bg-border font-mono md:grid-cols-3 lg:grid-cols-6">
-                {groups.map(([label, note, items], i) => (
-                    <li key={label} className="group relative flex flex-col gap-5 overflow-hidden bg-background p-4 transition-colors hover:bg-muted/25">
-                        <span className="flex items-center justify-between">
-                            <span aria-hidden="true" className={`flex size-7 items-center justify-center border text-[10px] tabular-nums ${i === 0 ? "border-primary text-primary" : "border-border text-muted-foreground"}`}>
-                                {pad2(i + 1)}
-                            </span>
-                            <span className="text-[10px] tabular-nums text-muted-foreground/60">{pad2(items.length)}</span>
-                        </span>
+        <section id="stack" aria-labelledby="stack-h" className="relative scroll-mt-24 border-b border-border dock:-mx-12 sm:dock:-mx-18">
+            <div className="dock:px-12 sm:dock:px-18">
+                <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+                    <GroupHeading id="stack-h" label="agents & stack" count={total} />
+                    <ol className="grid grid-cols-2 gap-px border border-border bg-border font-mono md:grid-cols-3 lg:grid-cols-6">
+                        {groups.map(([label, note, items], i) => (
+                            <li key={label} className="group relative flex flex-col gap-5 overflow-hidden bg-background p-4 transition-colors hover:bg-muted/25">
+                                <span className="flex items-center justify-between">
+                                    <span aria-hidden="true" className={`flex size-7 items-center justify-center border text-[10px] tabular-nums ${i === 0 ? "border-primary text-primary" : "border-border text-muted-foreground"}`}>
+                                        {pad2(i + 1)}
+                                    </span>
+                                    <span className="text-[10px] tabular-nums text-muted-foreground/60">{pad2(items.length)}</span>
+                                </span>
 
-                        {/* the group number, huge and faint behind the list */}
-                        <span aria-hidden="true" className="pointer-events-none absolute -bottom-2 -right-1 select-none font-display text-7xl leading-none text-muted-foreground/10 transition-colors group-hover:text-muted-foreground/20">
-                            {pad2(i + 1)}
-                        </span>
+                                {/* the group number, huge and faint behind the list */}
+                                <span aria-hidden="true" className="pointer-events-none absolute -bottom-2 -right-1 select-none font-display text-7xl leading-none text-muted-foreground/10 transition-colors group-hover:text-muted-foreground/20">
+                                    {pad2(i + 1)}
+                                </span>
 
-                        <span className="relative flex flex-col gap-1">
-                            <h3 className={`text-base font-bold uppercase tracking-widest ${i === 0 ? "text-primary" : "text-foreground"}`}>{label}</h3>
-                            <span className="text-[10px] uppercase tracking-widest text-muted-foreground/60">{note}</span>
-                        </span>
+                                <span className="relative flex flex-col gap-1">
+                                    <h3 className={`text-base font-bold uppercase tracking-widest ${i === 0 ? "text-primary" : "text-foreground"}`}>{label}</h3>
+                                    <span className="text-[10px] uppercase tracking-widest text-muted-foreground/60">{note}</span>
+                                </span>
 
-                        <ul aria-label={`${label}`} className="relative flex flex-col gap-2.5">
-                            {items.map((item) => (
-                                <li key={item.title} className="flex items-center gap-2.5 text-[12px] lowercase text-muted-foreground transition-colors hover:text-foreground">
-                                    <Mark item={item} />
-                                    <span className="truncate">{item.title}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    </li>
-                ))}
-            </ol>
+                                <ul aria-label={`${label}`} className="relative flex flex-col gap-2.5">
+                                    {items.map((item) => (
+                                        <li key={item.title} className="flex items-center gap-2.5 text-[12px] lowercase text-muted-foreground transition-colors hover:text-foreground">
+                                            <Mark item={item} />
+                                            <span className="truncate">{item.title}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </li>
+                        ))}
+                    </ol>
+                </div>
+            </div>
         </section>
     );
 }

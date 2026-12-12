@@ -322,6 +322,47 @@
 }
 
 /* The right dock slides in from the right, mirroring the main rail */
+/* the side rails step aside while the workflow slides hold the screen (WorkflowSlides sets
+   html[data-docks="hidden"]). `transform`, not `translate`: the rails' enter animations fill
+   `translate`, which would win. Hidden rails also leave the tab order (visibility). */
+.dock-left,
+.dock-right {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
+}
+/* their stand-ins: rulers at the screen edges, out of sight until the rails leave */
+.dock-ruler-left,
+.dock-ruler-right {
+  pointer-events: none;
+  visibility: hidden;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s 0.5s;
+}
+.dock-ruler-left {
+  transform: translateX(calc(-100% - 1.5rem));
+}
+.dock-ruler-right {
+  transform: translateX(calc(100% + 1.5rem));
+}
+@media (min-height: 42.5rem) {
+  html[data-docks="hidden"] .dock-ruler-left,
+  html[data-docks="hidden"] .dock-ruler-right {
+    transform: none;
+    visibility: visible;
+    /* in just behind the rails going out */
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.15s, visibility 0s;
+  }
+  html[data-docks="hidden"] .dock-left {
+    transform: translateX(-100%);
+  }
+  html[data-docks="hidden"] .dock-right {
+    transform: translateX(calc(100% + 1.5rem));
+  }
+  html[data-docks="hidden"] .dock-left,
+  html[data-docks="hidden"] .dock-right {
+    visibility: hidden;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s 0.5s;
+  }
+}
+
 @keyframes dock-enter-right {
   from { translate: 160px 0; opacity: 0; }
   to { translate: 0 0; opacity: 1; }
@@ -441,6 +482,12 @@
   }
   .node-light {
     animation: none;
+  }
+  .dock-left,
+  .dock-right,
+  .dock-ruler-left,
+  .dock-ruler-right {
+    transition: none !important;
   }
   .flow-dash {
     display: none;
