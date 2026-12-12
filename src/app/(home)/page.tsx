@@ -62,7 +62,11 @@ export default async function Home() {
                 <div id="journal" className="scroll-mt-20">
                     <SectionTopics groups={groups} posts={posts.items} total={posts.total} />
                 </div>
-                <SectionProjects projects={projects.items} total={projects.total} />
+            </article>
+            <SectionProjects projects={projects.items} total={projects.total} />
+            {/* top padding is small: SectionExperience brings its own pt-10 */}
+            <article className="relative mx-auto w-full max-w-6xl px-4 pb-12 pt-2 sm:px-6 sm:pb-16 sm:pt-6">
+                <ContentRulers />
                 <SectionExperience experiences={experiencesData} />
             </article>
         </main>
