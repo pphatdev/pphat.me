@@ -205,6 +205,3 @@ These come from the previous design. Don't use them in new sheet-style work.
 - the `border-beam` and `ripple` animations (`background/border-beam.tsx`,
   `background/ripple.tsx`) and the `--color-1` … `--color-5` rainbow variables
   (`background/rainbow-effects.tsx`).
-
-**Unused** and safe to remove: `ui/grid-pattern`, and the `animate-orbit`, `animate-meteor`
-and `animate-background-position-spin` utilities with their keyframes.

@@ -77,37 +77,8 @@
   --color-sidebar-border: hsl(var(--sidebar-border));
   --color-sidebar-ring: hsl(var(--sidebar-ring));
 
-  --animate-background-position-spin: background-position-spin 3000ms infinite alternate;
-  --animate-orbit: orbit var(--duration, 10s) linear infinite;
-  --animate-meteor: meteor var(--duration, 5s) linear infinite;
   --animate-ripple: ripple var(--duration, 2s) ease calc(var(--i, 0) * 0.2s) infinite;
   --animate-border-beam: border-beam calc(var(--duration)*1s) infinite linear;
-
-  @keyframes orbit {
-    0% {
-      transform: rotate(calc(var(--angle) * 1deg)) translateY(calc(var(--radius) * 1px)) rotate(calc(var(--angle) * -1deg));
-    }
-
-    100% {
-      transform: rotate(calc(var(--angle) * 1deg + 360deg)) translateY(calc(var(--radius) * 1px)) rotate(calc((var(--angle) * -1deg) - 360deg));
-    }
-  }
-
-  @keyframes meteor {
-    0% {
-      transform: rotate(var(--angle)) translateX(0);
-      opacity: 1;
-    }
-
-    70% {
-      opacity: 1;
-    }
-
-    100% {
-      transform: rotate(var(--angle)) translateX(-500px);
-      opacity: 0;
-    }
-  }
 
   @keyframes ripple {
 
@@ -124,16 +95,6 @@
   @keyframes border-beam {
     100% {
       offset-distance: 100%;
-    }
-  }
-
-  @keyframes background-position-spin {
-    0% {
-      background-position: top center;
-    }
-
-    100% {
-      background-position: bottom center;
     }
   }
 
