@@ -64,9 +64,9 @@ export default async function Home() {
                 </div>
             </article>
             <SectionProjects projects={projects.items} total={projects.total} />
-            {/* top padding is small: SectionExperience brings its own pt-10 */}
+            {/* top padding is small: SectionExperience brings its own pt-10. No rulers here: the
+                roadmap breaks out past the column into their space. */}
             <article className="relative mx-auto w-full max-w-6xl px-4 pb-12 pt-2 sm:px-6 sm:pb-16 sm:pt-6">
-                <ContentRulers />
                 <SectionExperience experiences={experiencesData} />
             </article>
         </main>

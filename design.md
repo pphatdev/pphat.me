@@ -97,7 +97,9 @@ Server-safe building blocks in `src/shared/components/ui/tech.tsx` and `componen
 | `StackMarquee` | Scrolling rows of logo chips (the hero's stack rows); pause on hover. |
 
 A typical sheet: `relative border border-border bg-background` + `<Brackets />` + `<TitleStrip />`
-+ content, with readouts or actions in a strip along the foot.
++ content, with readouts or actions in a strip along the foot. A drawing that fills a full-width
+band (the workflow graph) drops the frame and the background instead: keep the `TitleStrip` above
+and a dashed strip below, and let it sit on the page's own backdrop.
 
 **Recurring patterns**
 
@@ -127,21 +129,33 @@ A typical sheet: `relative border border-border bg-background` + `<Brackets />` 
 - **Home** (`src/app/(home)/page.tsx`), top to bottom:
   1. **Hero**: terminal, rotating words, stack marquees, over `TechField`.
   2. **Workflow** (`workflow.tsx`, `workflow-tree.tsx`): "Me & My Agent" as a drawing
-     (`DWG AGT-001`), a draggable tree of six stages and the agent's seven context folders. Its
-     header links out to my public agent skills on skills.pphat.me.
+     (`DWG AGT-001`), a draggable tree of six stages and the agent's seven context folders, with
+     no frame or background: just the title strip above and the agents row below. Its header
+     links out to my public agent skills on skills.pphat.me.
   3. **Agents & stack** (`stack.tsx`): a six-column hairline grid (agents first, in primary, then
      design, frontend, backend, data, ship), logo + name rows, huge faint group number.
   4. **About me** (`about.tsx`, `profile.tsx`): `SideRulers edges="top" follow`, a sticky intro
      column, and the author sheet (`DWG AUT-001`): particle portrait, name, socials, summary, the
      "more about me" / "get in touch" actions, and a grid of tool logos linking to their sites.
-  5. The 6xl article column with `ContentRulers`: **journal** (`topics.tsx`: the section header
+  5. **Journal** (`topics.tsx`), in a 6xl column with `ContentRulers`: the section header
      "Blogs from the build." with an "all posts" button, topic chips that search `/posts`, and
      the latest five posts as dated entries in one framed list: a big day and month/year on the
-     left, then title, two-line summary, topic and reading time); **projects** (`projects.tsx`:
-     the section header "Things I've shipped." with an "all projects" button, then a hairline
-     grid of screenshot cards, greyscale and dimmed until hovered, the first one featured across
-     2 × 2 cells, each with tags, title, a two-line summary and a "case study" link); then
-     **experience**.
+     left, then title, two-line summary, topic and reading time.
+  6. **Projects** (`projects.tsx`), its own full-width band with a top ruler: the section header
+     "Things I've shipped." with an "all projects" button, then a hairline grid of screenshot
+     cards, greyscale and dimmed until hovered, the first one featured across 2 × 2 cells, each
+     with tags, title, a two-line summary and a "case study" link.
+  7. **Experience** (`experience.tsx`, also on `/about`), in a 6xl column without rulers: the
+     header "The road so far.", then an unframed roadmap that breaks out past the column
+     (`lg:-mx-8 xl:-mx-16 2xl:-mx-32`): each role a milestone on one track, oldest first and
+     evenly spaced (order, not scale). A stop is one box (accent border while current) holding its
+     start year (with `now` while current), a small node on the track (lit in the accent while
+     current), then title, company, dates and duration, and its stack as a row of up to five logo
+     tiles (name as tooltip and for screen readers) and `+N`. While `OPEN_TO_WORK` (in
+     `profile.tsx`) is on, the track runs dashed to a last "next" stop (dashed accent box) linking
+     to `/contact`. Vertical (track down the left) below `lg`. At `lg` the stops are a fixed
+     18rem, so the track is wider than the column, and `ScrollTrack` (`scroll-track.tsx`) slides
+     it left as the page scrolls down; its edges fade it out (mask).
 
 ## 7. Assets
 
@@ -163,7 +177,7 @@ that are live pulse or light in sequence; nothing bounces.
 | Page | `page-enter`: the sheet plots in top-down (clip, blur, settle) on route change; `scroll-smooth` on `<html>`. |
 | Shell | `nav-enter`, `dock-enter-right`: the rails slide in. They step aside (`html[data-docks="hidden"]`) for full-screen slides, and edge rulers take their place. |
 | Ambient | `animate-pulse` status squares; `active-frame` (portrait frame breathes grey → accent while open to work); `node-light` / `flow-dash` on the workflow tree; `marquee`, `marquee-y` rows. |
-| Scroll-driven | `ContentRulers`, `SideRulers follow`, the scroll-to-top progress. |
+| Scroll-driven | `ContentRulers`, `SideRulers follow`, the scroll-to-top progress; `ScrollTrack` holds the experience roadmap at its start until the whole roadmap is in view, then slides it left as its top rises to 12% of the viewport height (`lg` only; under reduced motion it holds still and scrolls by hand). |
 | Text | `scroll-line` (overlong terminal lines slide to their end and back); `word-in` / `word-out` and `hint-drop` in the hero. |
 | Hover | Fills wipe in from the left with the text inverting; cells take `bg-muted/25`; list items go `muted-foreground` → `foreground`. |
 | Portrait | `particle-portrait.tsx`: a canvas over the photo. Hover runs a particle brush that uncovers a second photo in colour around the pointer, leaving a fading trail; click / Enter / Space ripples the whole portrait over from the click point and back. It is a toggle button (`aria-pressed`). |
