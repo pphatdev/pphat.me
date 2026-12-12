@@ -1,3 +1,4 @@
+import { SideRulers } from "@/shared/components/tech/SideRulers";
 import { GroupHeading, LABEL } from "@/shared/components/ui/tech";
 import { ProfileHeader, type CurrentRole } from "./profile";
 
@@ -13,6 +14,7 @@ export function SectionAbout({ totalPosts, totalProjects, topics, role }: {
 }) {
     return (
         <section aria-labelledby="about-h" className="relative border-b border-border dock:-mx-12 sm:dock:-mx-18">
+            <SideRulers edges="top" follow />
             <div className="dock:px-12 sm:dock:px-18">
                 <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:gap-10">
                     <header className="flex flex-col gap-5 lg:sticky lg:top-24 lg:self-start">

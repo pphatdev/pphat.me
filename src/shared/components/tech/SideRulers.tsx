@@ -26,8 +26,8 @@ const LABEL = "hidden md:block absolute font-mono text-[9px] leading-none text-m
  * upward (like the right ruler on the hero backdrop), or downward with `reverse`; the top
  * edge drifts left → right, or right → left with `reverse`.
  * It holds still under reduced motion.
- * `follow` (left/right only) ties the ruler to the page instead: it moves up as the page
- * scrolls down, its labels reading the page's scroll position in px.
+ * `follow` ties the ruler to the page instead, its labels reading the page's scroll position
+ * in px: a left/right ruler moves up as the page scrolls down, a top/bottom one moves left.
  */
 export function SideRulers({
     edges = "sides",
@@ -40,18 +40,20 @@ export function SideRulers({
     reverse?: boolean;
     follow?: boolean;
 }) {
-    if (follow && (edges === "left" || edges === "right")) return <PageRuler side={edges} />;
+    if (follow && edges !== "sides" && edges !== "ends") return <PageRuler side={edges} />;
     if (scroll && edges === "right") return <ScrollingRuler reverse={reverse} />;
     if (scroll && edges === "top") return <ScrollingRuler horizontal reverse={reverse} />;
     return <StaticRulers edges={edges} />;
 }
 
 /**
- * A ruler that moves with the page: down the `side` edge, sliding up as the page scrolls down,
- * each label the page offset (px) of its tick. Only the tape moves (a transform per frame);
- * the labels re-render once per major tick passed.
+ * A ruler that moves with the page, each label the page offset (px) of its tick: down a
+ * left/right edge it slides up as the page scrolls down; along a top/bottom edge it slides
+ * left. Only the tape moves (a transform per frame); the labels re-render once per major
+ * tick passed.
  */
-function PageRuler({ side }: { side: "left" | "right" }) {
+function PageRuler({ side }: { side: "left" | "right" | "top" | "bottom" }) {
+    const horizontal = side === "top" || side === "bottom";
     const ref = useRef<HTMLDivElement>(null);
     const tape = useRef<HTMLDivElement>(null);
     const [length, setLength] = useState(0);
@@ -60,7 +62,7 @@ function PageRuler({ side }: { side: "left" | "right" }) {
     useEffect(() => {
         const el = ref.current;
         if (!el) return;
-        const ro = new ResizeObserver(() => setLength(el.offsetHeight));
+        const ro = new ResizeObserver(() => setLength(horizontal ? el.offsetWidth : el.offsetHeight));
         ro.observe(el);
         let frame = 0;
         const update = () => {
@@ -68,7 +70,7 @@ function PageRuler({ side }: { side: "left" | "right" }) {
             const y = window.scrollY;
             const b = Math.floor(y / MAJOR) * MAJOR;
             setBase(b);
-            if (tape.current) tape.current.style.transform = `translateY(${-(y - b)}px)`;
+            if (tape.current) tape.current.style.transform = `${horizontal ? "translateX" : "translateY"}(${-(y - b)}px)`;
         };
         const onScroll = () => {
             if (!frame) frame = requestAnimationFrame(update);
@@ -80,11 +82,32 @@ function PageRuler({ side }: { side: "left" | "right" }) {
             ro.disconnect();
             window.removeEventListener("scroll", onScroll);
         };
-    }, []);
+    }, [horizontal]);
 
     // the tape is one major longer than the edge, so it never runs out as it slides
     const marks: number[] = [];
     for (let p = 0; p < length + MAJOR; p += MAJOR) marks.push(p);
+
+    if (horizontal) {
+        const edge = side === "top" ? "top-0" : "bottom-0";
+        const at = side === "top" ? "top-3.5" : "bottom-3.5";
+        return (
+            <div ref={ref} aria-hidden className="absolute inset-0 pointer-events-none select-none">
+                <div className="absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_40px,black_calc(100%-40px),transparent)]">
+                    <div ref={tape} className="absolute inset-y-0 left-0 will-change-transform" style={{ width: length + MAJOR }}>
+                        <span className={`absolute ${edge} inset-x-0`} style={ticks("right", 5, GAP)} />
+                        <span className={`absolute ${edge} inset-x-0`} style={ticks("right", 10, MAJOR)} />
+                        {marks.map((x) => (
+                            <span key={x} className={`${LABEL} ${at} -translate-x-1/2`} style={{ left: x }}>
+                                {String(base + x).padStart(4, "0")}
+                            </span>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
     const edge = side === "left" ? "left-0" : "right-0";
     const at = side === "left" ? "left-3.5" : "right-3.5";
 
