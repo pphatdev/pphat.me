@@ -1,180 +1,187 @@
 # pphat.me — Design System
 
-The site is drawn as a **technical drawing / blueprint HUD**, after skills.pphat.me's author
-sheet: square hairline frames, corner brackets, dashed title strips, lettered readouts,
-numbered rulers, mono labels and a dot-matrix display face. One green accent on a neutral
-ground; dark is the primary theme, light mirrors it.
+`pphat.me` is drawn like a **technical drawing / blueprint sheet**, after skills.pphat.me's author
+sheet: square hairline frames, corner brackets, dashed title strips of labelled cells, numbered
+rulers, lettered readouts, mono labels and a dot-matrix display face, with one teal-green accent.
+Dark is the primary theme; light mirrors it.
 
-Read this before adding or restyling UI. Match the primitives below instead of inventing new
-ones.
+Read this before adding or restyling a page. Build from the sheet parts below instead of inventing
+new chrome.
 
 ## 1. Stack
 
-- **Next.js** (App Router), **React 19**, deployed on Cloudflare Workers (no `fs` at request
+- **Next.js 16** (App Router), **React 19**, deployed on Cloudflare Workers (no `fs` at request
   time: brand logos are snapshotted at build, see §7).
-- **Tailwind CSS v4** via `@tailwindcss/postcss`; tokens in `src/shared/styles/globals.css`
-  (`@theme inline`), plus `@tailwindcss/typography` for post bodies.
-- **next-themes**, `class` strategy (`.dark`).
-- Icons: `@tabler/icons-react` (socials, UI) and inline brand SVGs. Radix primitives for
-  dialogs, menus, tooltips.
+- **Tailwind CSS v4** via `@tailwindcss/postcss`; tokens in `@theme inline` in
+  `src/shared/styles/globals.css`, plus `@tailwindcss/typography` for post bodies.
+- **next-themes**, `class` strategy (`.dark`), light + dark.
+- Radix primitives for dialogs, menus, tooltips. Icons: `@tabler/icons-react` (socials, UI) and
+  brand logos from the build-time snapshot in `src/shared/libs/brands.ts`.
 
 ## 2. Typography
 
-Fonts load with `next/font/google` (`src/shared/libs/fonts.ts`) as CSS variables on `<body>`.
+Loaded with `next/font/google` in `src/shared/libs/fonts.ts`, set as variables on `<body>` and
+mapped in `@theme inline`.
 
-| Role | Token / class | Face | Use |
-| --- | --- | --- | --- |
-| Display | `font-display` | **Bitcount Grid Double** (dot matrix), falls back to JetBrains Mono | Large uppercase only (`text-3xl`+): headlines, readout values, huge faint index numbers |
-| Mono | `font-mono` | **JetBrains Mono** (+ Kantumruy Pro for Khmer) | Labels, title strips, readouts, tags, lists, buttons, code |
-| Sans | `font-sans` | **Plus Jakarta Sans** (+ Kantumruy Pro) | Body copy and summaries |
+| Token | Face | Use |
+| --- | --- | --- |
+| `font-display` | **Bitcount Grid Double** (dot matrix) → JetBrains Mono | Large uppercase only: headlines (`text-4xl`+), readout values (`text-3xl`), huge faint index numbers |
+| `font-mono` | **JetBrains Mono** → Kantumruy Pro | Labels, title strips, readouts, tags, lists, buttons, nav, code |
+| `font-sans` | **Plus Jakarta Sans** → Kantumruy Pro | Body copy, paragraphs |
 
-Conventions:
+Kantumruy Pro is the Khmer fallback in both text stacks. Conventions:
 
-- **Label**: `LABEL` from `ui/tech.tsx`, `font-mono text-[11px] uppercase tracking-[0.2em]
-  text-muted-foreground`. Section kickers read `// label`, with the `//` in `text-primary`.
-- Micro labels (title-strip cells, readout `dt`): `text-[9px]`–`text-[10px] uppercase
-  tracking-widest`.
-- Headlines: `font-display uppercase leading-[1.05]`, the last phrase in `text-primary`
-  ("From idea / to production **with agents.**").
-- Numbers are zero-padded (`01`, `06`) and `tabular-nums`.
+- **Labels**: `LABEL` from `ui/tech.tsx` (`font-mono text-[11px] uppercase tracking-[0.2em]
+  text-muted-foreground`). Section kickers read `// label`, the `//` in `text-primary`. Micro labels
+  (title-strip cells, readout `dt`) are `text-[9px]`–`text-[10px] uppercase tracking-widest`.
+- **Headlines**: `font-display uppercase leading-[1.05]`, usually
+  `text-[clamp(1.75rem,4.5vw,3rem)]`, the last phrase in `text-primary`
+  ("From idea to production **with agents.**").
+- **Numbers**: `tabular-nums`, zero-padded to two digits (`01`, `09`).
 - List items and names inside mono UI are lowercase (`claude code`, `next.js`).
 
-## 3. Color
+## 3. Colour
 
-HSL channels in `globals.css` (`:root` / `.dark`), used as `hsl(var(--x))` and exposed as
-Tailwind colors.
+HSL triplets in `globals.css` (`:root` / `.dark`), used as `hsl(var(--x))` through Tailwind tokens.
 
 | Token | Light | Dark |
 | --- | --- | --- |
-| `background` | `150 20% 99%` | `212 22% 6%` |
+| `background` | `150 20% 99%` | `212 22% 6%` (blue-black) |
 | `foreground` | `200 20% 10%` | `210 20% 96%` |
 | `card` | `0 0% 100%` | `212 20% 9%` |
-| `muted` | `160 14% 95%` | `212 16% 13%` |
-| `muted-foreground` | `200 8% 36%` | `212 10% 66%` |
+| `muted` / `muted-foreground` | `160 14% 95%` / `200 8% 36%` | `212 16% 13%` / `212 10% 66%` |
 | `border` | `160 12% 88%` | `212 14% 18%` |
-| `primary` (accent) | `162 88% 26%` | `158 64% 52%` |
+| `primary` (the accent) | `162 88% 26%` | `158 64% 52%` |
 | `accent` (tint) | `156 55% 94%` | `160 40% 13%` |
 | `destructive` | `0 72% 46%` | `0 72% 60%` |
 | `success` / `warning` | `152 76% 36%` / `38 92% 40%` | `152 60% 50%` / `38 92% 56%` |
 
+Rules:
+
 - **One accent.** `primary` marks the live thing: the `//` kicker, the active step, the status
-  square, lit meter cells, the highlighted headline phrase. Don't add a second hue.
-- **Hierarchy by opacity**, not new greys: `text-muted-foreground/60` for labels,
-  `/50`–`/30` for indexes and ruler numbers, `/10` for huge background numerals.
+  square, lit meter cells, the emphasised words of a headline. Don't add a second hue.
+- **Hierarchy by opacity**, not new greys: `muted-foreground` and its opacities (`/60` labels,
+  `/50`–`/30` indexes and ruler numbers, `/10` huge background numerals) on `border` hairlines.
+- Brand logos are the only other colour; portraits stay grayscale until interacted with.
 - **Code / terminal surfaces** (`code`, `code-header`, `code-border`, `code-foreground`,
   `code-muted`, `code-accent`) stay dark in both themes.
 - Selection is `primary / 0.2`; focus rings use `ring`.
 
-## 4. Surfaces & layout
+## 4. Shape and surfaces
 
-- **Frames are square**, 1px `border-border`. No rounded corners, shadows or gradient washes.
-- **Hairline grids**: `gap-px` on a `bg-border` parent with `bg-background` cells draws the
-  1px dividers (stack grid, topic groups, profile logo grid). Close a short last row with a
-  hatched filler cell rather than leaving a hole.
-- **Dashed** borders (`border-dashed`) separate parts *within* a frame (title strip, footer
-  bar, portrait column); solid borders bound the frame itself.
-- Fills: `bg-hatch` (diagonal hatching, for empty/filler/"now" cells) and `bg-dot-grid`
-  (20px dots). Frames over the backdrop use `bg-background/70 backdrop-blur-sm`.
-- Content column: `mx-auto max-w-6xl px-4 sm:px-6`. Full-bleed sections cancel the dock
-  padding with `dock:-mx-12 sm:dock:-mx-18`, then restore it inside.
-- Sections: `py-12 sm:py-16`, `border-b border-border`, `scroll-mt-24` for anchor links.
-- `dock` variant = `@media (min-height: 42.5rem)`: the side rails only appear on screens tall
-  enough for them.
+- **Square corners.** No rounded cards or buttons, no shadows or gradient washes;
+  `rounded-full` only for status dots.
+- **Hairlines.** 1px `border-border` bounds a frame; dashed (`border-dashed`) for internal dividers
+  and title strips. Grids of cells use `gap-px bg-border` on the parent with `bg-background` cells,
+  so the gaps draw the lines. Close a short last row with a hatched filler cell, not a hole.
+- **Surfaces.** `bg-background` on sections, `bg-background/70 backdrop-blur-sm` over the backdrop,
+  `bg-card` for tags and chips, `hover:bg-muted/25` on cells.
+- **Patterns** (`@utility` in `globals.css`): `bg-dot-grid` (20px dots) and `bg-hatch` (135°
+  hatching) for quiet fills: filler cells, a highlighted aside, the "now" role.
 
-## 5. Primitives
+## 5. Sheet parts
 
-Use these before writing new markup.
+Server-safe building blocks in `src/shared/components/ui/tech.tsx` and `components/tech/`:
 
-**`src/shared/components/ui/tech.tsx`** (server-safe)
+| Part | What it is |
+| --- | --- |
+| `TitleStrip` | Dashed strip across a sheet's top: `dwg agt-001 · title … · rev …`, status square on the right. Scrolls sideways on narrow screens. |
+| `Brackets` | Four corner brackets around a `relative` frame (`size`, `inset`, optional `color`, e.g. `hsl(var(--primary))`). |
+| `GroupHeading` | Section heading: `// label ─────── 06`. |
+| `Readouts` | Lettered title block (A, B, C…) with a large display value and a note. |
+| `Tag` | Small bordered mono tag. |
+| `LABEL` | The label class string. |
+| `SideRulers` | Numbered rulers on a section's edges (tick every 24px, labelled major every 96px): static, `scroll` (drifting tape), or `follow` (tied to page scroll; top/bottom edges slide left as the page scrolls down). |
+| `ContentRulers` | Sticky rulers either side of the 6xl content column, driven by scroll (`xl` only). |
+| `TechField` | Hero backdrop: blueprint grid, pointer crosshair and readout, flashing cells, rulers. |
+| `StackMarquee` | Scrolling rows of logo chips (the hero's stack rows); pause on hover. |
 
-- `TitleStrip` — the dashed strip across a sheet's top: labelled cells
-  (`dwg AGT-001 · title … · rev …`) and a pulsing status square on the right. Scrolls
-  sideways on narrow screens.
-- `Readouts` — lettered (A, B, C…) title-block cells with a display value and a small note.
-- `GroupHeading` — `// label ─────── 03`.
-- `Tag` — small bordered mono chip.
-- `LABEL` — the label class string.
-
-**`src/shared/components/tech/`**
-
-- `Brackets` — corner brackets for any `relative` frame (`size`, `inset`, optional `color`).
-- `SideRulers` — numbered rulers (tick every 24px, labelled major every 96px) on any edge;
-  `scroll` runs it like a tape, `follow` ties it to page scroll.
-- `ContentRulers` — rulers just outside the content column.
-- `TechField` — the hero's blueprint-grid backdrop (pointer crosshair, flashing cells, rulers).
-- `StackMarquee` — scrolling logo chips; pauses on hover.
-- `ThemeToggle`, `RightDock`, `Header`, `PostTicker`, `BrandMark`.
+A typical sheet: `relative border border-border bg-background` + `<Brackets />` + `<TitleStrip />`
++ content, with readouts or actions in a strip along the foot.
 
 **Recurring patterns**
 
-- Index boxes: a `size-7` bordered square with a zero-padded number; the active one in
+- **Index box**: a `size-7` bordered square with a zero-padded number; the active one in
   `border-primary text-primary`.
-- Tick meter: a row of 20 `h-1.5` cells, the first *n* in `bg-primary/80`, the rest `bg-border`.
-- Buttons (mono, uppercase, `tracking-widest`, `h-9`):
-  - primary: `bg-foreground text-background`, hover dims;
-  - secondary: bordered; on hover a foreground fill wipes in from the left and the text
-    inverts.
-- Logo cells: trusted inline SVG with its faint badge hidden
-  (`[&_[opacity='0.1']]:hidden`), monogram square when there's no logo.
+- **Tick meter**: a row of 20 `h-1.5` cells, the first *n* in `bg-primary/80`, the rest `bg-border`.
+- **Buttons** (mono, uppercase, `tracking-widest`, `h-9`): primary is `bg-foreground
+  text-background`, hover dims; secondary is bordered, and on hover a foreground fill wipes in
+  from the left (`origin-left scale-x-0 → scale-x-100`) with the text inverting.
+- **Logo cell**: trusted inline SVG with its faint badge hidden (`[&_[opacity='0.1']]:hidden`),
+  a monogram square when there's no logo.
 
-## 6. Home page
+## 6. Layout
 
-In order (`src/app/(home)/page.tsx`):
-
-1. **Hero**: headline with rotating words, a terminal, stack marquees, over `TechField`.
-2. **Workflow** (`workflow.tsx`, `workflow-tree.tsx`): "Me & My Agent" as a drawing
-   (`DWG AGT-001`), six stages and the agent's seven context folders.
-3. **Agents & stack** (`stack.tsx`): six hairline cells (agents, design, frontend, backend,
-   data, ship), logo + name rows, huge faint group number.
-4. **About me** (`about.tsx`, `profile.tsx`): top ruler; sticky heading on the left; the
-   author card (`DWG AUT-001`) with the particle portrait, name, socials, summary, and a grid
-   of tool logos linking to their sites.
-5. **Journal** (`journal-stats.tsx`, `topics.tsx`): A–D readouts with tick meters and the
-   about/contact actions, then the by-topic index bar and posts grouped by topic.
-6. **Projects**, then **Experience**.
+- **Shell:** `Header`, a left nav rail and `RightDock`. The rails dock on screens at least 42.5rem
+  tall (the `dock:` variant). The footer carries a `SideRulers edges="top" scroll`.
+- **Full-width bands** bleed past the rails with `dock:-mx-12 sm:dock:-mx-18` and pad back in with
+  `dock:px-12 sm:dock:px-18`. Their content sits in `mx-auto max-w-6xl px-4 sm:px-6`; sections are
+  `py-12 sm:py-16`, separated by `border-b border-border`, with `scroll-mt-24` for anchors.
+- **Home** (`src/app/(home)/page.tsx`), top to bottom:
+  1. **Hero**: terminal, rotating words, stack marquees, over `TechField`.
+  2. **Workflow** (`workflow.tsx`, `workflow-tree.tsx`): "Me & My Agent" as a drawing
+     (`DWG AGT-001`), a draggable tree of six stages and the agent's seven context folders.
+  3. **Agents & stack** (`stack.tsx`): a six-column hairline grid (agents first, in primary, then
+     design, frontend, backend, data, ship), logo + name rows, huge faint group number.
+  4. **About me** (`about.tsx`, `profile.tsx`): `SideRulers edges="top" follow`, a sticky intro
+     column, and the author sheet (`DWG AUT-001`): particle portrait, name, socials, summary, and
+     a grid of tool logos linking to their sites.
+  5. The 6xl article column with `ContentRulers`: **journal** (`journal-stats.tsx`: A–D readouts
+     with tick meters and the about/contact actions; `topics.tsx`: the by-topic index bar and
+     posts grouped by topic), then **projects** and **experience**.
 
 ## 7. Assets
 
-- Brand logos live in `public/assets/brands/{stacks,design,deploy,ai,provider,office}/`.
-  They're single-colour (`currentColor`) glyphs centred in a 48px viewBox on a faint
-  `opacity="0.1"` badge, with a short pop-in animation.
-- `scripts/generate-brands.mjs` snapshots them into `src/shared/data/brands.generated.json`
-  (it runs before `dev` and `build`). Look them up with `getSkill(title, file?)` from
-  `src/shared/libs/brands.ts`. After adding a logo, rerun the script.
+- Brand logos live in `public/assets/brands/{stacks,design,deploy,ai,provider,office}/`:
+  single-colour (`currentColor`) glyphs centred in a 48px viewBox on a faint `opacity="0.1"`
+  badge, with a short pop-in animation.
+- `scripts/generate-brands.mjs` snapshots them into `src/shared/data/brands.generated.json` (it
+  runs before `dev` and `build`). Look them up with `getSkill(title, file?)`. After adding a logo,
+  rerun the script.
 - New logos: Simple Icons (CC0) where available, fitted into the badge format above.
 
 ## 8. Motion
 
-Motion is quiet and mechanical: things plot in, slide along rails, or light in sequence.
+Motion is functional and quiet: things that measure (rulers, readouts) move with scroll; things
+that are live pulse or light in sequence; nothing bounces.
 
-| Name | Where |
+| Kind | What |
 | --- | --- |
-| `page-enter` | Page load: the sheet plots in top-down (clip, blur, settle). |
-| `nav-enter`, `dock-enter-right` | Side rails slide in; they step aside (`html[data-docks="hidden"]`) for full-screen slides and rulers take their place. |
-| `marquee`, `marquee-y` | Logo rows; pause on hover. |
-| `scroll-line` | Overlong terminal lines slide to their end and back. |
-| `word-in` / `word-out`, `hint-drop` | Hero rotating words and the terminal prompt hint. |
-| `active-frame` | Portrait frame breathes grey → accent while "open to work". |
-| `node-light`, `flow-dash` | Workflow tree: nodes light in turn; dots run along the edges. |
-| Particle portrait | `particle-portrait.tsx`: the pointer breaks the grey photo into square particles that settle as a second, colour image; a click (or Enter / Space) ripples the whole portrait over. Under reduced motion the particles change colour in place. |
+| Page | `page-enter`: the sheet plots in top-down (clip, blur, settle) on route change; `scroll-smooth` on `<html>`. |
+| Shell | `nav-enter`, `dock-enter-right`: the rails slide in. They step aside (`html[data-docks="hidden"]`) for full-screen slides, and edge rulers take their place. |
+| Ambient | `animate-pulse` status squares; `active-frame` (portrait frame breathes grey → accent while open to work); `node-light` / `flow-dash` on the workflow tree; `marquee`, `marquee-y` rows. |
+| Scroll-driven | `ContentRulers`, `SideRulers follow`, the scroll-to-top progress. |
+| Text | `scroll-line` (overlong terminal lines slide to their end and back); `word-in` / `word-out` and `hint-drop` in the hero. |
+| Hover | Fills wipe in from the left with the text inverting; cells take `bg-muted/25`; list items go `muted-foreground` → `foreground`. |
+| Portrait | `particle-portrait.tsx`: a canvas over the photo. Hover runs a particle brush that uncovers a second photo in colour around the pointer, leaving a fading trail; click / Enter / Space ripples the whole portrait over from the click point and back. It is a toggle button (`aria-pressed`). |
 
-Rules:
+**Reduced motion is required.** Every animation must stop or hold under
+`prefers-reduced-motion: reduce`: CSS ones in the `@media (prefers-reduced-motion: reduce)` block
+at the end of `globals.css`, JS ones by checking `matchMedia`. Rulers hold still, marquees and
+scrolling lines become scrollable, the portrait frame holds on the accent, `TechField` goes static,
+and the portrait's particles change colour without flying.
 
-- **Every animation needs a `prefers-reduced-motion` fallback.** Marquees and scrolling lines
-  become scrollable, the frame holds on the accent, `TechField` goes static, the portrait's
-  particles stop flying.
-- Run canvas / rAF loops only while on screen and the tab is visible (as `TechField` does).
-- Easing: `cubic-bezier(0.16, 1, 0.3, 1)` for entrances.
+Run canvas / rAF loops only while on screen and the tab is visible (as `TechField` does). Easing
+for entrances: `cubic-bezier(0.16, 1, 0.3, 1)`.
 
 ## 9. Accessibility
 
-- Text meets 4.5:1 in both themes. Faint numerals and rulers are decorative and
-  `aria-hidden`.
-- Use real links and buttons. External links get `target="_blank" rel="noopener noreferrer"`.
+- Text meets 4.5:1 in both themes. Faint numerals and rulers are decorative and `aria-hidden`.
+- Real links and buttons. External links get `target="_blank" rel="noopener noreferrer"`.
 - Sections carry `aria-labelledby`; lists of logos and agents carry `aria-label`.
-- Icon-only controls get an `aria-label`. Decorative SVGs get `aria-hidden`.
+- Icon-only controls get an `aria-label`; decorative SVGs get `aria-hidden`.
 
-## 10. Legacy
+## 10. Adding something new
+
+1. Build it from the sheet parts above before writing new chrome.
+2. Mono uppercase labels, display face only for big headlines and values, sans for reading.
+3. One accent, hairline borders, square corners.
+4. New animation: make it mean something (measure, live state, feedback) and add its
+   reduced-motion rule.
+5. New external image, font or script host: add it to `images.remotePatterns` /
+   `security-headers.mjs` (see `AGENTS.md`).
+
+## 11. Legacy
 
 These come from the previous design. Don't use them in new sheet-style work.
 
