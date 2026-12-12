@@ -3,7 +3,7 @@ import Link from "next/link";
 import { IconBrandFacebook, IconBrandGithub, IconBrandLinkedin, IconBrandX, IconMail, type Icon } from "@tabler/icons-react";
 import { appName, contactData } from "@/shared/data";
 import { Brackets } from "@/shared/components/tech/Brackets";
-import { LABEL, Tag, TitleStrip } from "@/shared/components/ui/tech";
+import { LABEL, TitleStrip } from "@/shared/components/ui/tech";
 
 const FIRST_YEAR = 2020;
 /** The profile heading: given name first. */
@@ -18,9 +18,6 @@ const SOCIAL_ICON: Record<string, Icon> = {
     X: IconBrandX,
     Email: IconMail,
 };
-const FOCUS = ["react", "next.js", "typescript", "laravel", "figma"];
-/** Phnom Penh, for the portrait's coordinate readout. */
-const COORDS = "11.56°n · 104.92°e";
 /** Cells in each readout's tick meter; values past it fill the meter. */
 const METER = 20;
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -46,8 +43,8 @@ function Meter({ value }: { value: number }) {
 
 /**
  * The author card under the home hero, drawn like skills.pphat.me's author profile sheet:
- * a dashed title strip; fig. 2, a bracketed portrait over a coordinate and status readout;
- * the identity (the name, every social profile, summary, focus tags);
+ * a dashed title strip; fig. 2, a bracketed portrait;
+ * the identity (the name, every social profile, summary);
  * then an A–D readout block, each
  * cell with a tick-meter gauge; then the actions (styled like the hero's) in a bar along the foot.
  */
@@ -82,7 +79,7 @@ export function ProfileHeader({ totalPosts, totalProjects, topics, role }: {
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)]">
-                {/* fig. 2: portrait, with its coordinate + status readout filling the column */}
+                {/* fig. 2: portrait */}
                 <div className="flex flex-col gap-4 p-6 pb-0 sm:border-r sm:border-dashed sm:border-border sm:p-8">
                     <figure className="flex flex-col gap-2">
                         {/* open to work: the frame and its brackets breathe from grey to the accent (`active-frame`, globals.css) */}
@@ -101,26 +98,6 @@ export function ProfileHeader({ totalPosts, totalProjects, topics, role }: {
                         </span>
                         <figcaption className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/60">fig. 2 · portrait</figcaption>
                     </figure>
-                    <dl className="hidden w-44 flex-col border-t border-dashed border-border pt-3 font-mono text-[10px] sm:flex">
-                        <div className="flex justify-between gap-2 py-0.5">
-                            <dt className="uppercase tracking-widest text-muted-foreground/60">loc</dt>
-                            <dd className="tabular-nums text-muted-foreground">{COORDS}</dd>
-                        </div>
-                        <div className="flex justify-between gap-2 py-0.5">
-                            <dt className="uppercase tracking-widest text-muted-foreground/60">status</dt>
-                            {OPEN_TO_WORK ? (
-                                <dd className="flex items-center gap-1.5 text-primary">
-                                    <span aria-hidden="true" className="relative inline-flex size-1.5">
-                                        <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-75 motion-reduce:animate-none" />
-                                        <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
-                                    </span>
-                                    open to work
-                                </dd>
-                            ) : (
-                                <dd className="text-muted-foreground">not available</dd>
-                            )}
-                        </div>
-                    </dl>
                 </div>
 
                 {/* identity */}
@@ -161,11 +138,6 @@ export function ProfileHeader({ totalPosts, totalProjects, topics, role }: {
                         Senior front-end developer and UI/UX designer in Phnom Penh, writing about React, Next.js, TypeScript and the craft of
                         shipping interfaces.{totalPosts ? ` ${plural(totalPosts, "post")} in the journal${topics.length ? ` across ${plural(topics.length, "topic")}` : ""}.` : ""}
                     </p>
-                    <ul aria-label="Focus" className="flex flex-wrap gap-1.5">
-                        {FOCUS.map((f) => (
-                            <li key={f}><Tag className="bg-card">{f}</Tag></li>
-                        ))}
-                    </ul>
                 </div>
 
             </div>
