@@ -409,7 +409,7 @@ export function WorkflowTree() {
             onPointerCancel={onPointerUp}
             role="region"
             aria-label="Interactive draggable workflow flow canvas"
-            className={`relative h-[580px] w-full overflow-hidden bg-background select-none touch-none sm:h-[660px] lg:h-[720px] ${
+            className={`relative h-[580px] w-full overflow-hidden select-none touch-none sm:h-[660px] lg:h-[720px] ${
                 panning ? "cursor-grabbing" : "cursor-grab"
             }`}
         >
