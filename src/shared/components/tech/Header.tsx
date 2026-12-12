@@ -263,7 +263,7 @@ export default function Header() {
     const edge = layout !== "top" ? "bottom-0 dock:top-0 dock:bottom-auto" : "bottom-0";
 
     return (
-        <div className="fixed inset-0 z-50 pointer-events-none animate-[nav-enter_0.8s_cubic-bezier(0.16,1,0.3,1)_0.15s_both] motion-reduce:animate-none">
+        <div className="dock-left fixed inset-0 z-50 pointer-events-none animate-[nav-enter_0.8s_cubic-bezier(0.16,1,0.3,1)_0.15s_both] motion-reduce:animate-none">
             {/* First load: the menu slides in from the left (screen space, so it works for the rail and the bar). */}
             <header
                 className={`fixed z-50 pointer-events-auto left-[round(50%,1px)] top-3 sm:top-4 -translate-x-1/2 ${side === "right" ? "origin-bottom-right" : "origin-top-left"} motion-reduce:transition-none! ${PLACE[mode]}`}

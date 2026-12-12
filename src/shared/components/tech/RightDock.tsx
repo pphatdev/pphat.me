@@ -20,7 +20,7 @@ const LINKS = [
 export default function RightDock() {
     const pathname = usePathname();
     return (
-        <div className="hidden dock:block fixed z-40 right-0 top-6 w-12 sm:right-6 pointer-events-none animate-[dock-enter-right_0.8s_cubic-bezier(0.16,1,0.3,1)_0.25s_both] motion-reduce:animate-none">
+        <div className="dock-right hidden dock:block fixed z-40 right-0 top-6 w-12 sm:right-6 pointer-events-none animate-[dock-enter-right_0.8s_cubic-bezier(0.16,1,0.3,1)_0.25s_both] motion-reduce:animate-none">
             {/* turned 90° about its top-left corner from x = 48px, so it hangs down inside this 48px column */}
             <nav aria-label="Secondary" className="absolute left-12 top-0 origin-top-left rotate-90 flex items-center h-12 whitespace-nowrap font-mono pointer-events-auto">
                 {/* the hairline runs off both ends, as on the left rail */}
