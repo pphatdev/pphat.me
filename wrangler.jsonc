@@ -2,20 +2,15 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // Cloudflare Worker built by OpenNext (https://opennext.js.org/cloudflare).
   // Build: `npm run cf:build`. Deploy: `npm run deploy`.
-  "name": "pphat-me",
+  "name": "next",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-08-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "routes": [
-    // Every `wrangler deploy` re-applies these. Keep the "/*": a pattern
-    // without it only matches the homepage, and the rest of the site falls
-    // through to whatever the DNS record points at (the old Pages project).
-    // The hostnames still have Pages-managed DNS records, which is why these
-    // are routes rather than Worker custom domains.
-    { "pattern": "pphat.me/*", "zone_name": "pphat.me" },
-    { "pattern": "blog.pphat.me/*", "zone_name": "pphat.me" },
-    { "pattern": "leatsophat.com/*", "zone_name": "leatsophat.com" }
-  ],
+  // No routes: pphat.me, blog.pphat.me and leatsophat.com stay on the
+  // production worker (pphat-me). This project is served on workers.dev
+  // and per-version preview URLs (<version>-next.*.workers.dev).
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     // Static files (public/ and /_next/static) are served straight from here;
     // anything that doesn't match a file runs the worker.
@@ -27,7 +22,7 @@
       // Lets the revalidation queue call this worker (open-next.config.ts).
       // Must match "name" above.
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "pphat-me"
+      "service": "next"
     }
   ],
   "r2_buckets": [
