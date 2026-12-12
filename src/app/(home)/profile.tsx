@@ -1,9 +1,9 @@
-import Image from "next/image";
 import { IconBrandFacebook, IconBrandGithub, IconBrandLinkedin, IconBrandX, IconMail, type Icon } from "@tabler/icons-react";
 import { appName, contactData } from "@/shared/data";
 import { Brackets } from "@/shared/components/tech/Brackets";
 import { LABEL, TitleStrip } from "@/shared/components/ui/tech";
 import { getSkill } from "@/shared/libs/brands";
+import { ParticlePortrait } from "./particle-portrait";
 
 /** The profile heading: given name first. */
 const DISPLAY_NAME = "Sophat LEAT";
@@ -73,13 +73,12 @@ export function ProfileHeader({ totalPosts, topics, role }: {
                     <figure className="flex flex-col gap-2">
                         {/* open to work: the frame and its brackets breathe from grey to the accent (`active-frame`, globals.css) */}
                         <span className={`relative block size-32 sm:size-44 ${OPEN_TO_WORK ? "active-frame" : "text-border"}`}>
-                            <Image
-                                src="/assets/gallery/WEBP/IMG_1915.webp"
+                            {/* hover: a particle brush uncovers a second photo; click: the whole portrait ripples over to it */}
+                            <ParticlePortrait
+                                from="/assets/gallery/WEBP/IMG_1915.webp"
+                                to="/assets/avatars/krate-1-square.webp"
                                 alt={`Portrait of ${appName}`}
-                                width={176}
-                                height={176}
-                                priority
-                                className="size-full object-cover grayscale transition-[filter] duration-500 hover:grayscale-0"
+                                size={176}
                             />
                             {/* the frame is its own span: next/image sets `color: transparent` on the img, so a border-current there would vanish */}
                             <span aria-hidden="true" className="pointer-events-none absolute inset-0 border border-current" />
