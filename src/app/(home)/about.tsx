@@ -6,9 +6,8 @@ import { ProfileHeader, type CurrentRole } from "./profile";
  * About me, its own full-width band after agents & stack, on plain paper with a hatched rail:
  * a sticky intro column (heading, headline, the current role) beside the author profile sheet.
  */
-export function SectionAbout({ totalPosts, totalProjects, topics, role }: {
+export function SectionAbout({ totalPosts, topics, role }: {
     totalPosts: number;
-    totalProjects: number;
     topics: string[];
     role?: CurrentRole;
 }) {
@@ -31,7 +30,7 @@ export function SectionAbout({ totalPosts, totalProjects, topics, role }: {
                         )}
                     </header>
 
-                    <ProfileHeader totalPosts={totalPosts} totalProjects={totalProjects} topics={topics} role={role} />
+                    <ProfileHeader totalPosts={totalPosts} topics={topics} role={role} />
                 </div>
             </div>
         </section>
