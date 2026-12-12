@@ -42,19 +42,6 @@ declare module 'next/link' {
     export default Link;
 }
 
-declare module 'next/font/google' {
-    export const Aladin: any;
-    export const Kantumruy_Pro: any;
-    export const Noto_Color_Emoji: any;
-    export const Open_Sans: any;
-    export const Poppins: any;
-    export const Srisakdi: any;
-    export const Fira_Code: any;
-    export const Inter: any;
-    const fontFactory: any;
-    export default fontFactory;
-}
-
 declare module 'next/navigation' {
     export function usePathname(): string;
     export function useRouter(): any;
