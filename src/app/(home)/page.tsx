@@ -54,9 +54,9 @@ export default async function Home() {
     return (
         <main className="relative flex-1">
             <HeroSection posts={posts.items} totalPosts={posts.total} role={role} agents={agents} stack={stackItems} />
+            <SectionWorkflow agents={agents} />
             <article className="relative mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
                 <ContentRulers />
-                <SectionWorkflow agents={agents} />
                 <SectionStack agents={agents} />
                 <ProfileHeader totalPosts={posts.total} totalProjects={projects.total} topics={groups.map(([topic]) => topic)} role={role} />
                 <div id="journal" className="scroll-mt-20">

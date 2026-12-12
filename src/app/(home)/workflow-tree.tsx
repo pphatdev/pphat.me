@@ -1,1049 +1,811 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import {
-    WORKFLOW_DOCS,
-    WORKFLOW_LOOPS,
-    WORKFLOW_SKILLS_COUNT,
-    WORKFLOW_STEPS,
-    WORKFLOW_SUMMARY,
-    type WorkflowDoc,
-    type WorkflowLoop,
-    type WorkflowStep,
-} from "./workflow-data";
-
-type NodeId = WorkflowStep["id"] | WorkflowDoc["id"] | WorkflowLoop["id"];
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { WORKFLOW_DOCS, WORKFLOW_SKILLS_COUNT, WORKFLOW_STEPS, type WorkflowDoc, type WorkflowStep } from "./workflow-data";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
-// ---- Top-down tree geometry (viewBox 0 0 1220 826) ----
-const W = 1220;
-const H = 826;
-const DOC_START_X = 24;
-const DOC_GAP = 8;
+type NodeId =
+    | "step-1"
+    | "step-2"
+    | "step-3"
+    | "step-4"
+    | "step-5"
+    | "step-6"
+    | "doc-project"
+    | "doc-development"
+    | "doc-operations"
+    | "doc-rules"
+    | "doc-skills"
+    | "doc-test"
+    | "doc-tasks";
 
-interface DocBox {
-    doc: WorkflowDoc;
-    index: number;
+interface Rect {
     x: number;
     y: number;
     w: number;
     h: number;
-    midX: number;
-    bottom: number;
 }
 
-const DOC_Y = 228;
-const DOC_HEADER_H = 56;
-const DOC_ROW_H = 15;
-const DOC_PAD_BOTTOM = 12;
-
-const DOC_BOXES: DocBox[] = (() => {
-    let cursor = DOC_START_X;
-    return WORKFLOW_DOCS.map((doc, index) => {
-        const rows = doc.twoCol ? Math.ceil(doc.items.length / 2) : doc.items.length;
-        const h = DOC_HEADER_H + rows * DOC_ROW_H + DOC_PAD_BOTTOM;
-        const x = cursor;
-        cursor += doc.width + DOC_GAP;
-        return { doc, index, x, y: DOC_Y, w: doc.width, h, midX: x + doc.width / 2, bottom: DOC_Y + h };
-    });
-})();
-
-const CANOPY_LEFT = DOC_BOXES[0].x;
-const CANOPY_RIGHT = DOC_BOXES[DOC_BOXES.length - 1].x + DOC_BOXES[DOC_BOXES.length - 1].w;
-const CX = (CANOPY_LEFT + CANOPY_RIGHT) / 2; // 596 — exact center of the 7-folder canopy
-
-const WRITES_RAIL_Y = 202;
-const READS_RAIL_Y = 412;
-
-interface StepBox {
-    step: WorkflowStep;
-    x: number;
-    y: number;
-    w: number;
-    h: number;
-    midX: number;
-    midY: number;
-    right: number;
-    bottom: number;
+interface EdgeDef {
+    id: string;
+    from: NodeId;
+    to: NodeId;
+    orientation: "vertical" | "horizontal";
+    dashed?: boolean;
+    /** Optional fixed bend Y so sibling tree branches share one crisp manifold rail when untouched. */
+    railY?: number;
 }
 
-function makeBox(step: WorkflowStep, centerX: number, y: number, w: number, h = 56): StepBox {
-    const x = Math.round(centerX - w / 2);
-    return { step, x, y, w, h, midX: x + w / 2, midY: y + h / 2, right: x + w, bottom: y + h };
-}
-
-const STEP_MAP: Record<WorkflowStep["id"], StepBox> = {
-    imagine: makeBox(WORKFLOW_STEPS[0], CX, 24, 264),
-    architecture: makeBox(WORKFLOW_STEPS[1], CX, 118, 280),
-    implement: makeBox(WORKFLOW_STEPS[2], CX, 450, 272),
-    review: makeBox(WORKFLOW_STEPS[3], CX, 544, 264),
-    staging: makeBox(WORKFLOW_STEPS[4], 820, 646, 252),
-    ship: makeBox(WORKFLOW_STEPS[5], 1018, 748, 248),
+const DOC_WIDTHS: Record<string, number> = {
+    project: 176,
+    development: 176,
+    operations: 172,
+    rules: 160,
+    skills: 340,
+    test: 160,
+    tasks: 172,
 };
 
-const STEP_LIST: StepBox[] = WORKFLOW_STEPS.map((s) => STEP_MAP[s.id]);
+const DOC_GAP = 16;
+const DOC_Y = 264;
 
-// Gate fork Y positions (22px below each gate card)
-const REVIEW_FORK_Y = STEP_MAP.review.bottom + 22; // 622
-const STAGING_FORK_Y = STEP_MAP.staging.bottom + 22; // 724
+// Default world coordinates (independent of container width; ~1452 × 634 world)
+const INITIAL_NODES: Record<NodeId, Rect> = (() => {
+    const docPositions: Record<string, Rect> = {};
+    let cursor = 0;
+    for (const doc of WORKFLOW_DOCS) {
+        const w = DOC_WIDTHS[doc.name] ?? 172;
+        const rows = doc.twoCol ? Math.ceil(doc.items.length / 2) : doc.items.length;
+        const h = 86 + rows * 21;
+        docPositions[`doc-${doc.name}`] = { x: cursor, y: DOC_Y, w, h };
+        cursor += w + DOC_GAP;
+    }
+    const worldW = cursor - DOC_GAP; // 1452
+    const cx = worldW / 2; // 726
 
-// Loop branch cards & outer return rails
-const CHANGES_BOX = { x: 210, y: 646, w: 156, h: 44, midX: 288, midY: 668 };
-const FIX_BOX = { x: 470, y: 748, w: 156, h: 44, midX: 548, midY: 770 };
-const DOCS_TAG = { x: 894, y: 135, w: 156, h: 22, midX: 972, midY: 146 };
+    const execW = 260;
+    const execGap = 60;
+    const execTotal = execW * 4 + execGap * 3; // 1220
+    const execStartX = Math.round(cx - execTotal / 2); // 116
+    const execY = 548;
 
-const LEFT_RETURN_X = DOC_BOXES[0].midX; // 93 — aligns vertically with project/ stem
-const RIGHT_RETURN_X = 1196;
+    return {
+        "step-1": { x: Math.round(cx - 170), y: 20, w: 340, h: 78 },
+        "step-2": { x: Math.round(cx - 190), y: 138, w: 380, h: 78 },
+        ...(docPositions as Record<`doc-${string}`, Rect>),
+        "step-3": { x: execStartX, y: execY, w: execW, h: 96 },
+        "step-4": { x: execStartX + (execW + execGap), y: execY, w: execW, h: 96 },
+        "step-5": { x: execStartX + (execW + execGap) * 2, y: execY, w: execW, h: 96 },
+        "step-6": { x: execStartX + (execW + execGap) * 3, y: execY, w: execW, h: 96 },
+    } as Record<NodeId, Rect>;
+})();
 
-/** How long each main-path step stays lit in the idle cycle. */
-const STEP_MS = 900;
+const DOC_IDS = WORKFLOW_DOCS.map((d) => `doc-${d.name}` as NodeId);
 
-interface HighlightSet {
-    nodes: Set<NodeId>;
-    edges: Set<string>;
+const WRITES_RAIL_Y = 240;
+const READS_RAIL_Y = 512;
+
+const EDGES: EdgeDef[] = [
+    { id: "e-1-2", from: "step-1", to: "step-2", orientation: "vertical" },
+    ...DOC_IDS.map((docId) => ({
+        id: `e-2-${docId}`,
+        from: "step-2" as NodeId,
+        to: docId,
+        orientation: "vertical" as const,
+        railY: WRITES_RAIL_Y,
+    })),
+    ...DOC_IDS.map((docId) => ({
+        id: `e-${docId}-3`,
+        from: docId,
+        to: "step-3" as NodeId,
+        orientation: "vertical" as const,
+        dashed: true,
+        railY: READS_RAIL_Y,
+    })),
+    { id: "e-3-4", from: "step-3", to: "step-4", orientation: "horizontal" },
+    { id: "e-4-5", from: "step-4", to: "step-5", orientation: "horizontal" },
+    { id: "e-5-6", from: "step-5", to: "step-6", orientation: "horizontal" },
+];
+
+const MIN_SCALE = 0.45;
+const MAX_SCALE = 1.6;
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/** Builds a clean right-angle orthogonal path between live node ports. */
+function buildEdgePath(from: Rect, to: Rect, edge: EdgeDef, useDefaultRail: boolean): { d: string; sx: number; sy: number } {
+    if (edge.orientation === "horizontal") {
+        const sx = from.x + from.w;
+        const sy = from.y + from.h / 2;
+        const tx = to.x - 2;
+        const ty = to.y + to.h / 2;
+
+        if (tx >= sx + 16) {
+            const mx = (sx + tx) / 2;
+            return { d: `M${sx} ${sy} H${mx} V${ty} H${tx}`, sx, sy };
+        }
+        const my = (sy + ty) / 2;
+        return { d: `M${sx} ${sy} H${sx + 20} V${my} H${tx - 20} V${ty} H${tx}`, sx, sy };
+    }
+
+    const sx = from.x + from.w / 2;
+    const sy = from.y + from.h;
+    const tx = to.x + to.w / 2;
+    const ty = to.y - 2;
+
+    if (ty >= sy + 20) {
+        const midY =
+            useDefaultRail && edge.railY !== undefined && edge.railY > sy + 8 && edge.railY < ty - 8
+                ? edge.railY
+                : (sy + ty) / 2;
+        return { d: `M${sx} ${sy} V${midY} H${tx} V${ty}`, sx, sy };
+    }
+    const mx = (sx + tx) / 2;
+    return { d: `M${sx} ${sy} V${sy + 18} H${mx} V${ty - 18} H${tx} V${ty}`, sx, sy };
 }
 
-const ALL_DOC_IDS = WORKFLOW_DOCS.map((d) => d.id);
-
-function getHighlight(active: NodeId | null): HighlightSet | null {
-    if (!active) return null;
-    const nodes = new Set<NodeId>([active]);
-    const edges = new Set<string>();
-
-    if (active === "imagine") {
-        nodes.add("architecture");
-        edges.add("imagine-arch");
-    } else if (active === "architecture") {
-        nodes.add("imagine");
-        nodes.add("ship");
-        nodes.add("update-docs");
-        ALL_DOC_IDS.forEach((id) => {
-            nodes.add(id);
-            edges.add(`write-${id}`);
-        });
-        edges.add("imagine-arch");
-        edges.add("writes-trunk");
-        edges.add("loop-docs");
-    } else if (active.startsWith("doc-")) {
-        nodes.add("architecture");
-        nodes.add("implement");
-        edges.add("writes-trunk");
-        edges.add(`write-${active}`);
-        edges.add(`read-${active}`);
-        edges.add("reads-trunk");
-    } else if (active === "implement") {
-        nodes.add("review");
-        nodes.add("changes");
-        nodes.add("fix");
-        ALL_DOC_IDS.forEach((id) => {
-            nodes.add(id);
-            edges.add(`read-${id}`);
-        });
-        edges.add("reads-trunk");
-        edges.add("impl-review");
-        edges.add("loop-changes");
-        edges.add("loop-fix");
-    } else if (active === "review") {
-        nodes.add("implement");
-        nodes.add("staging");
-        nodes.add("changes");
-        edges.add("impl-review");
-        edges.add("review-staging");
-        edges.add("loop-changes");
-    } else if (active === "staging") {
-        nodes.add("review");
-        nodes.add("ship");
-        nodes.add("fix");
-        nodes.add("implement");
-        edges.add("review-staging");
-        edges.add("staging-ship");
-        edges.add("loop-fix");
-    } else if (active === "ship") {
-        nodes.add("staging");
-        nodes.add("architecture");
-        nodes.add("update-docs");
-        edges.add("staging-ship");
-        edges.add("loop-docs");
-    } else if (active === "changes") {
-        nodes.add("review");
-        nodes.add("implement");
-        edges.add("loop-changes");
-    } else if (active === "fix") {
-        nodes.add("staging");
-        nodes.add("implement");
-        edges.add("loop-fix");
-    } else if (active === "update-docs") {
-        nodes.add("ship");
-        nodes.add("architecture");
-        edges.add("loop-docs");
+/** Bounding box of all current nodes in world space. */
+function getWorldBounds(nodes: Record<NodeId, Rect>) {
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const r of Object.values(nodes)) {
+        if (r.x < minX) minX = r.x;
+        if (r.y < minY) minY = r.y;
+        if (r.x + r.w > maxX) maxX = r.x + r.w;
+        if (r.y + r.h > maxY) maxY = r.y + r.h;
     }
-
-    return { nodes, edges };
-}
-
-function getInspector(active: NodeId | null): { code: string; title: string; meta: string; note: string } | null {
-    if (!active) return null;
-    const step = WORKFLOW_STEPS.find((s) => s.id === active);
-    if (step) {
-        return {
-            code: step.terminal ? "✓ 06" : pad2(step.index),
-            title: step.label,
-            meta: `${step.actor}${step.gate ? " · gate" : ""}`,
-            note: step.note,
-        };
-    }
-    const docIdx = WORKFLOW_DOCS.findIndex((d) => d.id === active);
-    if (docIdx >= 0) {
-        const doc = WORKFLOW_DOCS[docIdx];
-        const count = doc.name === "skills" ? `${WORKFLOW_SKILLS_COUNT}+ skills` : `${doc.items.length} docs`;
-        return {
-            code: `dir ${pad2(docIdx + 1)}`,
-            title: `${doc.name}/`,
-            meta: `${doc.role} · ${count}`,
-            note: `Written in 02 agent architecture, read before every task in 03 implement tasks.`,
-        };
-    }
-    const loop = WORKFLOW_LOOPS.find((l) => l.id === active);
-    if (loop) {
-        const fromStep = WORKFLOW_STEPS.find((s) => s.id === loop.from)!;
-        const toStep = WORKFLOW_STEPS.find((s) => s.id === loop.to)!;
-        return {
-            code: "↺ loop",
-            title: loop.label,
-            meta: `${pad2(fromStep.index)} ${fromStep.label} → ${pad2(toStep.index)} ${toStep.label}`,
-            note: loop.note,
-        };
-    }
-    return null;
+    return { minX, minY, maxX, maxY, w: maxX - minX, h: maxY - minY };
 }
 
 /**
- * Interactive top-down schematic tree of the workflow (`01 imagine ui` → `02 agent architecture` →
- * 7 context folders → `03 implement tasks` → `04 review` ◇ → `05 staging` ◇ → `06 ship`), with
- * decision-gate feedback loops (`changes`, `fix`, `update docs`). Desktop/tablet gets the full
- * SVG blueprint tree; phones get a matching vertical schematic tree with expandable context dirs.
+ * Interactive draggable & pannable flow canvas for Me & My Agent Flow.
+ * The graph uses its own natural world coordinates (not tied to container width):
+ *  - Drag any stage or folder card to reposition it; connected orthogonal SVG edges follow live.
+ *  - Drag the empty canvas to pan; use +/- / Fit / Reset controls (or Ctrl/Cmd + wheel) to zoom.
+ *  - Normal wheel scrolling is never intercepted, so the page scrolls smoothly past the section.
  */
 export function WorkflowTree() {
-    const [hovered, setHovered] = useState<NodeId | null>(null);
-    const [pinned, setPinned] = useState<NodeId | null>(null);
-    const [openDirs, setOpenDirs] = useState<Record<string, boolean>>({});
+    const viewportRef = useRef<HTMLDivElement>(null);
+    const nodeRefs = useRef<Partial<Record<NodeId, HTMLDivElement | null>>>({});
 
-    const active = hovered ?? pinned;
-    const hl = useMemo(() => getHighlight(active), [active]);
-    const info = useMemo(() => getInspector(active), [active]);
+    const [nodes, setNodes] = useState<Record<NodeId, Rect>>(INITIAL_NODES);
+    const [view, setView] = useState({ x: 32, y: 20, scale: 1 });
+    const [draggingNode, setDraggingNode] = useState<NodeId | null>(null);
+    const [hoveredNode, setHoveredNode] = useState<NodeId | null>(null);
+    const [panning, setPanning] = useState(false);
+    const [movedNodes, setMovedNodes] = useState<Set<NodeId>>(() => new Set());
+    const [dirtyView, setDirtyView] = useState(false);
 
+    const dragRef = useRef<{
+        kind: "node" | "pan";
+        id?: NodeId;
+        startClientX: number;
+        startClientY: number;
+        originX: number;
+        originY: number;
+    } | null>(null);
+
+    const fitToViewport = useCallback((currentNodes: Record<NodeId, Rect>, allowSmallFloor = false) => {
+        const vp = viewportRef.current;
+        if (!vp) return;
+        const vw = vp.clientWidth;
+        const vh = vp.clientHeight;
+        if (!vw || !vh) return;
+        const b = getWorldBounds(currentNodes);
+        const padX = 48;
+        const padTop = 36;
+        const padBottom = 56;
+        const availH = vh - padTop - padBottom;
+        const rawScale = Math.min((vw - padX * 2) / b.w, availH / b.h, 1);
+        // On narrow screens, keep initial text readable and pan-ready unless the user explicitly clicked Fit.
+        const scale = clamp(allowSmallFloor ? Math.max(rawScale, 0.72) : rawScale, MIN_SCALE, 1);
+        const x = Math.round((vw - b.w * scale) / 2 - b.minX * scale);
+        const y = Math.round(
+            b.h * scale <= availH ? padTop + (availH - b.h * scale) / 2 - b.minY * scale : padTop - b.minY * scale,
+        );
+        setView({ x, y, scale });
+    }, []);
+
+    const dirtyViewRef = useRef(false);
+    const hasMovedRef = useRef(false);
     useEffect(() => {
-        if (!pinned) return;
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === "Escape") setPinned(null);
-        };
-        window.addEventListener("keydown", onKey);
-        return () => window.removeEventListener("keydown", onKey);
-    }, [pinned]);
+        dirtyViewRef.current = dirtyView;
+        hasMovedRef.current = movedNodes.size > 0;
+    }, [dirtyView, movedNodes.size]);
 
-    const togglePin = (id: NodeId) => setPinned((cur) => (cur === id ? null : id));
-
-    const interact = (id: NodeId, ariaLabel: string) => ({
-        role: "button" as const,
-        tabIndex: 0,
-        "aria-label": ariaLabel,
-        "aria-pressed": pinned === id,
-        className: "cursor-pointer outline-none",
-        onMouseEnter: () => setHovered(id),
-        onMouseLeave: () => setHovered((cur) => (cur === id ? null : cur)),
-        onFocus: () => setHovered(id),
-        onBlur: () => setHovered((cur) => (cur === id ? null : cur)),
-        onClick: (e: React.MouseEvent) => {
-            e.stopPropagation();
-            togglePin(id);
-        },
-        onKeyDown: (e: React.KeyboardEvent) => {
-            if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                togglePin(id);
+    // Measure actual DOM card heights & fit the flow into the viewport inside ResizeObserver
+    // (runs on mount and resizes while untouched, avoiding synchronous setState in an effect body).
+    useEffect(() => {
+        const vp = viewportRef.current;
+        if (!vp) return;
+        let measured = false;
+        const sync = () => {
+            if (!measured) {
+                measured = true;
+                const next: Record<NodeId, Rect> = { ...INITIAL_NODES };
+                let changed = false;
+                for (const id of Object.keys(INITIAL_NODES) as NodeId[]) {
+                    const el = nodeRefs.current[id];
+                    if (!el) continue;
+                    const h = el.offsetHeight;
+                    const w = el.offsetWidth;
+                    if (h && w && (h !== next[id].h || w !== next[id].w)) {
+                        next[id] = { ...next[id], w, h };
+                        changed = true;
+                    }
+                }
+                if (changed) setNodes(next);
+                fitToViewport(next, true);
+                return;
             }
-        },
-    });
+            if (!dirtyViewRef.current && !hasMovedRef.current) {
+                setNodes((cur) => {
+                    fitToViewport(cur, true);
+                    return cur;
+                });
+            }
+        };
+        const ro = new ResizeObserver(sync);
+        ro.observe(vp);
+        return () => ro.disconnect();
+    }, [fitToViewport]);
 
-    const nodeDim = (id: NodeId) => (hl ? (hl.nodes.has(id) ? "opacity-100" : "opacity-30") : "opacity-100");
-    const edgeOn = (key: string) => (hl ? hl.edges.has(key) : false);
-    const edgeDim = (key: string) => (hl ? (hl.edges.has(key) ? "opacity-100" : "opacity-20") : "opacity-100");
+    // Ctrl/Cmd + wheel zooms toward the pointer; regular wheel always scrolls the page normally.
+    useEffect(() => {
+        const vp = viewportRef.current;
+        if (!vp) return;
+        const onWheel = (e: WheelEvent) => {
+            if (!e.ctrlKey && !e.metaKey) return;
+            e.preventDefault();
+            const rect = vp.getBoundingClientRect();
+            const mx = e.clientX - rect.left;
+            const my = e.clientY - rect.top;
+            const factor = e.deltaY < 0 ? 1.1 : 0.9;
+            setView((prev) => {
+                const nextScale = clamp(prev.scale * factor, MIN_SCALE, MAX_SCALE);
+                const k = nextScale / prev.scale;
+                return {
+                    scale: nextScale,
+                    x: mx - (mx - prev.x) * k,
+                    y: my - (my - prev.y) * k,
+                };
+            });
+            setDirtyView(true);
+        };
+        vp.addEventListener("wheel", onWheel, { passive: false });
+        return () => vp.removeEventListener("wheel", onWheel);
+    }, []);
 
-    const allDirsOpen = WORKFLOW_DOCS.every((d) => openDirs[d.id]);
-    const toggleAllDirs = () => {
-        const next = !allDirsOpen;
-        setOpenDirs(Object.fromEntries(WORKFLOW_DOCS.map((d) => [d.id, next])));
+    const onCanvasPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (e.button !== 0) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        dragRef.current = {
+            kind: "pan",
+            startClientX: e.clientX,
+            startClientY: e.clientY,
+            originX: view.x,
+            originY: view.y,
+        };
+        setPanning(true);
     };
-    const toggleDir = (id: string) => setOpenDirs((prev) => ({ ...prev, [id]: !prev[id] }));
 
-    // Main-path SVG strings
-    const pImagineArch = `M${CX} ${STEP_MAP.imagine.bottom} V${STEP_MAP.architecture.y - 2}`;
-    const pWritesTrunk = `M${CX} ${STEP_MAP.architecture.bottom} V${WRITES_RAIL_Y}`;
-    const pReadsTrunk = `M${CX} ${READS_RAIL_Y} V${STEP_MAP.implement.y - 2}`;
-    const pImplReview = `M${CX} ${STEP_MAP.implement.bottom} V${STEP_MAP.review.y - 2}`;
-    const pReviewStaging = `M${CX} ${STEP_MAP.review.bottom} V${REVIEW_FORK_Y} H${STEP_MAP.staging.midX} V${STEP_MAP.staging.y - 2}`;
-    const pStagingShip = `M${STEP_MAP.staging.midX} ${STEP_MAP.staging.bottom} V${STAGING_FORK_Y} H${STEP_MAP.ship.midX} V${STEP_MAP.ship.y - 2}`;
+    const onNodePointerDown = (id: NodeId) => (e: React.PointerEvent<HTMLDivElement>) => {
+        if (e.button !== 0) return;
+        e.stopPropagation();
+        e.currentTarget.setPointerCapture(e.pointerId);
+        const cur = nodes[id];
+        dragRef.current = {
+            kind: "node",
+            id,
+            startClientX: e.clientX,
+            startClientY: e.clientY,
+            originX: cur.x,
+            originY: cur.y,
+        };
+        setDraggingNode(id);
+    };
 
-    // Loop SVG strings (split cleanly at the shared T-junction so dashed strokes never overlap)
-    const pChangesOut = `M${CX - 5} ${REVIEW_FORK_Y} H${CHANGES_BOX.midX} V${CHANGES_BOX.y - 2}`;
-    const pChangesStub = `M${CHANGES_BOX.x} ${CHANGES_BOX.midY} H${LEFT_RETURN_X}`;
-    const pFixOut = `M${STEP_MAP.staging.midX - 5} ${STAGING_FORK_Y} H${FIX_BOX.midX} V${FIX_BOX.y - 2}`;
-    const pFixLower = `M${FIX_BOX.x} ${FIX_BOX.midY} H${LEFT_RETURN_X} V${CHANGES_BOX.midY}`;
-    const pLeftSpine = `M${LEFT_RETURN_X} ${CHANGES_BOX.midY} V${STEP_MAP.implement.midY} H${STEP_MAP.implement.x - 2}`;
-    const pDocsLoop = `M${STEP_MAP.ship.right} ${STEP_MAP.ship.midY} H${RIGHT_RETURN_X} V${STEP_MAP.architecture.midY} H${STEP_MAP.architecture.right + 2}`;
+    const onPointerMove = (e: React.PointerEvent) => {
+        const drag = dragRef.current;
+        if (!drag) return;
+        const dx = e.clientX - drag.startClientX;
+        const dy = e.clientY - drag.startClientY;
 
-    const anyWriteOn = DOC_BOXES.some((b) => edgeOn(`write-${b.doc.id}`));
-    const anyReadOn = DOC_BOXES.some((b) => edgeOn(`read-${b.doc.id}`));
-    const leftSpineOn = edgeOn("loop-changes") || edgeOn("loop-fix");
+        if (drag.kind === "pan") {
+            setView((prev) => ({ ...prev, x: drag.originX + dx, y: drag.originY + dy }));
+            if (Math.abs(dx) > 2 || Math.abs(dy) > 2) setDirtyView(true);
+        } else if (drag.kind === "node" && drag.id) {
+            const id = drag.id;
+            const nx = Math.round(drag.originX + dx / view.scale);
+            const ny = Math.round(drag.originY + dy / view.scale);
+            setNodes((prev) => ({ ...prev, [id]: { ...prev[id], x: nx, y: ny } }));
+            if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+                setMovedNodes((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
+            }
+        }
+    };
+
+    const onPointerUp = () => {
+        dragRef.current = null;
+        setDraggingNode(null);
+        setPanning(false);
+    };
+
+    const zoomBy = (factor: number) => {
+        const vp = viewportRef.current;
+        if (!vp) return;
+        const cx = vp.clientWidth / 2;
+        const cy = vp.clientHeight / 2;
+        setView((prev) => {
+            const nextScale = clamp(prev.scale * factor, MIN_SCALE, MAX_SCALE);
+            const k = nextScale / prev.scale;
+            return {
+                scale: nextScale,
+                x: cx - (cx - prev.x) * k,
+                y: cy - (cy - prev.y) * k,
+            };
+        });
+        setDirtyView(true);
+    };
+
+    const handleFit = () => {
+        fitToViewport(nodes, false);
+        setDirtyView(false);
+    };
+
+    const handleReset = () => {
+        const next: Record<NodeId, Rect> = { ...INITIAL_NODES };
+        for (const id of Object.keys(INITIAL_NODES) as NodeId[]) {
+            const el = nodeRefs.current[id];
+            if (el && el.offsetHeight && el.offsetWidth) {
+                next[id] = { ...next[id], w: el.offsetWidth, h: el.offsetHeight };
+            }
+        }
+        setNodes(next);
+        setMovedNodes(new Set());
+        setDirtyView(false);
+        fitToViewport(next, true);
+    };
+
+    const activeNode = draggingNode ?? hoveredNode;
+    const writesUntouched = !movedNodes.has("step-2") && DOC_IDS.every((id) => !movedNodes.has(id));
+    const readsUntouched = !movedNodes.has("step-3") && DOC_IDS.every((id) => !movedNodes.has(id));
+
+    const renderedEdges = useMemo(() => {
+        return EDGES.map((edge) => {
+            const from = nodes[edge.from];
+            const to = nodes[edge.to];
+            const untouched = !movedNodes.has(edge.from) && !movedNodes.has(edge.to);
+            const { d, sx, sy } = buildEdgePath(from, to, edge, untouched);
+            const highlighted = activeNode !== null && (edge.from === activeNode || edge.to === activeNode);
+            return { edge, d, sx, sy, highlighted };
+        });
+    }, [nodes, movedNodes, activeNode]);
+
+    // Clean single-pass manifold geometry when tree groups haven't been dragged apart yet
+    const docMidXs = DOC_IDS.map((id) => nodes[id].x + nodes[id].w / 2);
+    const writesMinX = Math.min(...docMidXs);
+    const writesMaxX = Math.max(...docMidXs);
+    const step2BotX = nodes["step-2"].x + nodes["step-2"].w / 2;
+    const step2BotY = nodes["step-2"].y + nodes["step-2"].h;
+    const step3TopX = nodes["step-3"].x + nodes["step-3"].w / 2;
+    const step3TopY = nodes["step-3"].y;
+    const readsMinX = Math.min(step3TopX, ...docMidXs);
+    const readsMaxX = Math.max(step3TopX, ...docMidXs);
+    const writesBaseRailY = Math.min(DOC_Y - 16, Math.max(step2BotY + 18, WRITES_RAIL_Y));
+    const readsBaseRailY = Math.min(step3TopY - 24, Math.max(...DOC_IDS.map((id) => nodes[id].y + nodes[id].h)) + 24);
+
+    const draggedRect = draggingNode ? nodes[draggingNode] : null;
+    const isDirty = movedNodes.size > 0 || dirtyView;
 
     return (
-        <>
-            {/* Blueprint canvas */}
+        <div
+            ref={viewportRef}
+            onPointerDown={onCanvasPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            role="region"
+            aria-label="Interactive draggable workflow flow canvas"
+            className={`relative h-[580px] w-full overflow-hidden bg-background select-none touch-none sm:h-[660px] lg:h-[720px] ${
+                panning ? "cursor-grabbing" : "cursor-grab"
+            }`}
+        >
+            {/* World transform layer — natural fixed coordinates, independent of container width */}
             <div
-                className="relative overflow-hidden"
-                onClick={() => {
-                    if (pinned) setPinned(null);
-                }}
+                className="absolute left-0 top-0 origin-top-left will-change-transform"
+                style={{ transform: `translate3d(${view.x}px, ${view.y}px, 0) scale(${view.scale})` }}
             >
-                {/* Dual-scale drafting grid, radially masked to fade softly into the edges */}
-                <div
+                {/* Live orthogonal SVG edge layer (overflow-visible so edges extend cleanly anywhere in world space) */}
+                <svg
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_88%)]"
-                    style={{
-                        backgroundImage:
-                            "linear-gradient(to right, hsl(var(--border) / 0.5) 1px, transparent 1px), linear-gradient(to bottom, hsl(var(--border) / 0.5) 1px, transparent 1px), linear-gradient(to right, hsl(var(--border) / 0.22) 1px, transparent 1px), linear-gradient(to bottom, hsl(var(--border) / 0.22) 1px, transparent 1px)",
-                        backgroundSize: "96px 96px, 96px 96px, 24px 24px, 24px 24px",
-                        backgroundPosition: "center",
-                    }}
-                />
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.045),transparent_65%)]"
-                />
-                {(["left-3 top-3", "right-3 top-3", "left-3 bottom-3", "right-3 bottom-3"] as const).map((pos) => (
-                    <span key={pos} aria-hidden="true" className={`pointer-events-none absolute ${pos} font-mono text-xs leading-none text-muted-foreground/40`}>
-                        +
-                    </span>
-                ))}
-                <span aria-hidden="true" className="pointer-events-none absolute bottom-3 left-8 hidden font-mono text-[9px] uppercase tracking-widest text-muted-foreground/40 md:block">
-                    dwg agt-001 · top-down tree
-                </span>
-                <span aria-hidden="true" className="pointer-events-none absolute bottom-3 right-8 hidden font-mono text-[9px] uppercase tabular-nums tracking-widest text-muted-foreground/40 md:block">
-                    6 stages · {WORKFLOW_DOCS.length} dirs · {WORKFLOW_LOOPS.length} loops
-                </span>
+                    width={1}
+                    height={1}
+                    className="pointer-events-none absolute left-0 top-0 overflow-visible"
+                >
+                    <defs>
+                        <marker id="flow-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                            <path d="M0 0.5 L7.5 4 L0 7.5 Z" className="fill-muted-foreground/75" />
+                        </marker>
+                        <marker id="flow-arrow-primary" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                            <path d="M0 0.5 L7.5 4 L0 7.5 Z" className="fill-primary" />
+                        </marker>
+                    </defs>
 
-                {/* Desktop & tablet: top-down SVG schematic tree */}
-                <div className="relative hidden overflow-x-auto px-4 pt-6 pb-8 md:block">
-                    <svg
-                        viewBox={`0 0 ${W} ${H}`}
-                        role="img"
-                        aria-label="Top-down workflow tree from imagine ui through agent architecture and its 7 context folders to implement tasks, review, staging and ship."
-                        className="mx-auto block h-auto w-full min-w-[54rem] select-none font-mono"
-                    >
-                        <defs>
-                            <marker id="wf-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto">
-                                <path d="M0 0.5 L7.5 4 L0 7.5 z" className="fill-muted-foreground/75" />
-                            </marker>
-                            <marker id="wf-arrow-primary" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto">
-                                <path d="M0 0.5 L7.5 4 L0 7.5 z" className="fill-primary" />
-                            </marker>
-                        </defs>
-
-                        {/* Root entry tick */}
-                        <g className={`transition-opacity duration-200 ${nodeDim("imagine")}`}>
-                            <rect x={CX - 2} y={8} width={4} height={4} className="fill-primary" />
-                            <path d={`M${CX} 12 V${STEP_MAP.imagine.y - 2}`} fill="none" className="stroke-primary/70" />
-                        </g>
-
-                        {/* Edge: 01 imagine ui -> 02 agent architecture */}
-                        <g className={`transition-opacity duration-200 ${edgeDim("imagine-arch")}`}>
-                            <path
-                                d={pImagineArch}
-                                fill="none"
-                                strokeWidth={edgeOn("imagine-arch") ? 1.5 : 1}
-                                markerEnd={edgeOn("imagine-arch") ? "url(#wf-arrow-primary)" : "url(#wf-arrow)"}
-                                className={edgeOn("imagine-arch") ? "stroke-primary" : "stroke-muted-foreground/55"}
-                            />
-                            {(!hl || edgeOn("imagine-arch")) && (
-                                <path d={pImagineArch} fill="none" strokeWidth={2} strokeLinecap="round" className="flow-dash stroke-primary" />
-                            )}
-                            <text x={CX + 12} y={102} className="fill-muted-foreground/65 text-[8.5px] uppercase tracking-widest">
-                                spec &amp; ui
-                            </text>
-                        </g>
-
-                        {/* Branch manifold: 02 agent architecture -> 7 context folders (writes) */}
-                        <g className={`transition-opacity duration-200 ${edgeDim("writes-trunk")}`}>
-                            <path
-                                d={pWritesTrunk}
-                                fill="none"
-                                strokeWidth={edgeOn("writes-trunk") ? 1.5 : 1}
-                                className={edgeOn("writes-trunk") ? "stroke-primary" : "stroke-muted-foreground/55"}
-                            />
-                            {(!hl || edgeOn("writes-trunk")) && (
-                                <path d={pWritesTrunk} fill="none" strokeWidth={2} strokeLinecap="round" className="flow-dash stroke-primary" />
-                            )}
-                            <text x={CX - 12} y={192} textAnchor="end" className="fill-muted-foreground/70 text-[8.5px] uppercase tracking-widest">
-                                writes context
-                            </text>
-                        </g>
-
-                        {/* Base writes horizontal rail (single pass, no double-stroke) */}
-                        <line
-                            x1={DOC_BOXES[0].midX}
-                            x2={DOC_BOXES[DOC_BOXES.length - 1].midX}
-                            y1={WRITES_RAIL_Y}
-                            y2={WRITES_RAIL_Y}
-                            className={`stroke-muted-foreground/45 transition-opacity duration-200 ${hl ? (anyWriteOn ? "opacity-35" : "opacity-20") : "opacity-100"}`}
+                    {/* Root origin stem above 01 Imagine UI */}
+                    <g>
+                        <rect x={nodes["step-1"].x + nodes["step-1"].w / 2 - 2.5} y={nodes["step-1"].y - 16} width={5} height={5} className="fill-primary" />
+                        <path
+                            d={`M${nodes["step-1"].x + nodes["step-1"].w / 2} ${nodes["step-1"].y - 11} V${nodes["step-1"].y - 1}`}
+                            fill="none"
+                            className="stroke-primary/70"
                         />
+                    </g>
 
-                        {DOC_BOXES.map((box) => {
-                            const key = `write-${box.doc.id}`;
-                            const on = edgeOn(key);
-                            return (
-                                <g key={key} className={`transition-opacity duration-200 ${edgeDim(key)}`}>
-                                    {on ? (
+                    {/* Single-pass writes manifold when step-2 & folders are in default alignment */}
+                    {writesUntouched && (
+                        <g>
+                            <path d={`M${step2BotX} ${step2BotY} V${writesBaseRailY}`} fill="none" className="stroke-muted-foreground/50" />
+                            <line x1={writesMinX} x2={writesMaxX} y1={writesBaseRailY} y2={writesBaseRailY} className="stroke-muted-foreground/50" />
+                            <rect x={step2BotX - 2} y={step2BotY - 2} width={4} height={4} className="fill-muted-foreground/70" />
+                            <rect x={step2BotX - 2} y={writesBaseRailY - 2} width={4} height={4} className="fill-muted-foreground/75" />
+                            {DOC_IDS.map((id) => {
+                                const dx = nodes[id].x + nodes[id].w / 2;
+                                return (
+                                    <g key={`wb-${id}`}>
                                         <path
-                                            d={`M${CX} ${WRITES_RAIL_Y} H${box.midX} V${box.y - 2}`}
+                                            d={`M${dx} ${writesBaseRailY} V${nodes[id].y - 2}`}
                                             fill="none"
-                                            strokeWidth={1.5}
-                                            markerEnd="url(#wf-arrow-primary)"
-                                            className="stroke-primary"
+                                            markerEnd="url(#flow-arrow)"
+                                            className="stroke-muted-foreground/50"
                                         />
-                                    ) : (
+                                        <rect x={dx - 1.5} y={writesBaseRailY - 1.5} width={3} height={3} className="fill-muted-foreground/65" />
+                                    </g>
+                                );
+                            })}
+                        </g>
+                    )}
+
+                    {/* Single-pass dashed emerald reads manifold when folders & step-3 are in default alignment */}
+                    {readsUntouched && (
+                        <g>
+                            <line
+                                x1={readsMinX}
+                                x2={readsMaxX}
+                                y1={readsBaseRailY}
+                                y2={readsBaseRailY}
+                                strokeDasharray="4 4"
+                                className="stroke-primary/55"
+                            />
+                            {DOC_IDS.map((id) => {
+                                const dx = nodes[id].x + nodes[id].w / 2;
+                                const dy = nodes[id].y + nodes[id].h;
+                                return (
+                                    <g key={`rb-${id}`}>
                                         <path
-                                            d={`M${box.midX} ${WRITES_RAIL_Y} V${box.y - 2}`}
+                                            d={`M${dx} ${dy} V${readsBaseRailY}`}
                                             fill="none"
-                                            markerEnd="url(#wf-arrow)"
-                                            className="stroke-muted-foreground/45"
+                                            strokeDasharray="4 4"
+                                            className="stroke-primary/55"
                                         />
-                                    )}
-                                    <rect
-                                        x={box.midX - 2}
-                                        y={WRITES_RAIL_Y - 2}
-                                        width={4}
-                                        height={4}
-                                        className={on ? "fill-primary" : "fill-muted-foreground/60"}
-                                    />
-                                </g>
-                            );
-                        })}
-                        {/* Central fork square on writes rail */}
-                        <rect
-                            x={CX - 2.5}
-                            y={WRITES_RAIL_Y - 2.5}
-                            width={5}
-                            height={5}
-                            className={`transition-opacity duration-200 ${edgeDim("writes-trunk")} ${edgeOn("writes-trunk") ? "fill-primary" : "fill-muted-foreground/75"}`}
+                                        <rect x={dx - 1.5} y={dy - 1.5} width={3} height={3} className="fill-primary/80" />
+                                        <rect x={dx - 1.5} y={readsBaseRailY - 1.5} width={3} height={3} className="fill-primary" />
+                                    </g>
+                                );
+                            })}
+                            <path
+                                d={`M${step3TopX} ${readsBaseRailY} V${step3TopY - 2}`}
+                                fill="none"
+                                strokeDasharray="4 4"
+                                markerEnd="url(#flow-arrow-primary)"
+                                className="stroke-primary/75"
+                            />
+                            <path
+                                d={`M${step3TopX} ${readsBaseRailY} V${step3TopY - 2}`}
+                                fill="none"
+                                strokeWidth={2}
+                                strokeLinecap="round"
+                                className="flow-dash stroke-primary"
+                            />
+                            <rect x={step3TopX - 2} y={readsBaseRailY - 2} width={4} height={4} className="fill-primary" />
+                        </g>
+                    )}
+
+                    {renderedEdges.map(({ edge, d, sx, sy, highlighted }) => {
+                        const isWriteEdge = edge.from === "step-2" && edge.to.startsWith("doc-");
+                        const isReadEdge = edge.from.startsWith("doc-") && edge.to === "step-3";
+                        // Skip duplicate base strokes when single-pass manifold handles the untouched idle state
+                        if (isWriteEdge && writesUntouched && !highlighted) return null;
+                        if (isReadEdge && readsUntouched && !highlighted) return null;
+
+                        const usePath =
+                            isWriteEdge && writesUntouched
+                                ? `M${step2BotX} ${step2BotY} V${writesBaseRailY} H${nodes[edge.to].x + nodes[edge.to].w / 2} V${nodes[edge.to].y - 2}`
+                                : isReadEdge && readsUntouched
+                                  ? `M${nodes[edge.from].x + nodes[edge.from].w / 2} ${nodes[edge.from].y + nodes[edge.from].h} V${readsBaseRailY} H${step3TopX} V${step3TopY - 2}`
+                                  : d;
+
+                        const primary = highlighted || !!edge.dashed;
+                        const mainFlow = !edge.dashed && edge.from.startsWith("step-") && edge.to.startsWith("step-");
+                        return (
+                            <g key={edge.id}>
+                                <path
+                                    d={usePath}
+                                    fill="none"
+                                    strokeDasharray={edge.dashed ? "4 4" : undefined}
+                                    strokeWidth={highlighted ? 1.5 : 1}
+                                    markerEnd={primary ? "url(#flow-arrow-primary)" : "url(#flow-arrow)"}
+                                    className={
+                                        highlighted
+                                            ? "stroke-primary"
+                                            : edge.dashed
+                                              ? "stroke-primary/55"
+                                              : "stroke-muted-foreground/50"
+                                    }
+                                />
+                                {(mainFlow || highlighted) && (
+                                    <path d={usePath} fill="none" strokeWidth={2} strokeLinecap="round" className="flow-dash stroke-primary" />
+                                )}
+                                <rect
+                                    x={sx - 2}
+                                    y={sy - 2}
+                                    width={4}
+                                    height={4}
+                                    className={primary ? "fill-primary" : "fill-muted-foreground/70"}
+                                />
+                            </g>
+                        );
+                    })}
+                </svg>
+
+                {/* Draggable Stage Cards (01..06) */}
+                {WORKFLOW_STEPS.map((step) => {
+                    const id = `step-${step.index}` as NodeId;
+                    const rect = nodes[id];
+                    const isDragging = draggingNode === id;
+                    const isHovered = hoveredNode === id;
+                    return (
+                        <DraggableStageCard
+                            key={id}
+                            step={step}
+                            rect={rect}
+                            dragging={isDragging}
+                            hovered={isHovered}
+                            nodeRef={(el) => {
+                                nodeRefs.current[id] = el;
+                            }}
+                            onPointerDown={onNodePointerDown(id)}
+                            onMouseEnter={() => setHoveredNode(id)}
+                            onMouseLeave={() => setHoveredNode((cur) => (cur === id ? null : cur))}
                         />
+                    );
+                })}
 
-                        {/* Base reads collector horizontal rail (single dashed pass, uniform dashes) */}
-                        <line
-                            x1={DOC_BOXES[0].midX}
-                            x2={DOC_BOXES[DOC_BOXES.length - 1].midX}
-                            y1={READS_RAIL_Y}
-                            y2={READS_RAIL_Y}
-                            strokeDasharray="3 3"
-                            className={`stroke-primary/50 transition-opacity duration-200 ${hl ? (anyReadOn ? "opacity-35" : "opacity-20") : "opacity-100"}`}
+                {/* Draggable Context Folder Cards (01..07) */}
+                {WORKFLOW_DOCS.map((doc, idx) => {
+                    const id = `doc-${doc.name}` as NodeId;
+                    const rect = nodes[id];
+                    const isDragging = draggingNode === id;
+                    const isHovered = hoveredNode === id;
+                    return (
+                        <DraggableDocCard
+                            key={id}
+                            doc={doc}
+                            index={idx}
+                            rect={rect}
+                            dragging={isDragging}
+                            hovered={isHovered}
+                            nodeRef={(el) => {
+                                nodeRefs.current[id] = el;
+                            }}
+                            onPointerDown={onNodePointerDown(id)}
+                            onMouseEnter={() => setHoveredNode(id)}
+                            onMouseLeave={() => setHoveredNode((cur) => (cur === id ? null : cur))}
                         />
-
-                        {/* Collector manifold: 7 context folders -> 03 implement tasks (reads) */}
-                        {DOC_BOXES.map((box) => {
-                            const key = `read-${box.doc.id}`;
-                            const on = edgeOn(key);
-                            return (
-                                <g key={key} className={`transition-opacity duration-200 ${edgeDim(key)}`}>
-                                    {on ? (
-                                        <path
-                                            d={`M${box.midX} ${box.bottom} V${READS_RAIL_Y} H${CX}`}
-                                            fill="none"
-                                            strokeDasharray="3 3"
-                                            strokeWidth={1.5}
-                                            className="stroke-primary"
-                                        />
-                                    ) : (
-                                        <path
-                                            d={`M${box.midX} ${box.bottom} V${READS_RAIL_Y}`}
-                                            fill="none"
-                                            strokeDasharray="3 3"
-                                            className="stroke-primary/50"
-                                        />
-                                    )}
-                                    <rect
-                                        x={box.midX - 1.5}
-                                        y={READS_RAIL_Y - 1.5}
-                                        width={3}
-                                        height={3}
-                                        className={on ? "fill-primary" : "fill-primary/65"}
-                                    />
-                                </g>
-                            );
-                        })}
-                        <g className={`transition-opacity duration-200 ${edgeDim("reads-trunk")}`}>
-                            <rect
-                                x={CX - 2.5}
-                                y={READS_RAIL_Y - 2.5}
-                                width={5}
-                                height={5}
-                                className="fill-primary"
-                            />
-                            <path
-                                d={pReadsTrunk}
-                                fill="none"
-                                strokeDasharray="3 3"
-                                strokeWidth={edgeOn("reads-trunk") ? 1.5 : 1}
-                                markerEnd="url(#wf-arrow-primary)"
-                                className={edgeOn("reads-trunk") ? "stroke-primary" : "stroke-primary/70"}
-                            />
-                            {(!hl || edgeOn("reads-trunk")) && (
-                                <path d={pReadsTrunk} fill="none" strokeWidth={2} strokeLinecap="round" className="flow-dash stroke-primary" />
-                            )}
-                            <text x={CX + 12} y={434} className="fill-primary text-[8.5px] uppercase tracking-widest">
-                                reads before every task
-                            </text>
-                        </g>
-
-                        {/* Edge: 03 implement tasks -> 04 review */}
-                        <g className={`transition-opacity duration-200 ${edgeDim("impl-review")}`}>
-                            <path
-                                d={pImplReview}
-                                fill="none"
-                                strokeWidth={edgeOn("impl-review") ? 1.5 : 1}
-                                markerEnd={edgeOn("impl-review") ? "url(#wf-arrow-primary)" : "url(#wf-arrow)"}
-                                className={edgeOn("impl-review") ? "stroke-primary" : "stroke-muted-foreground/55"}
-                            />
-                            {(!hl || edgeOn("impl-review")) && (
-                                <path d={pImplReview} fill="none" strokeWidth={2} strokeLinecap="round" className="flow-dash stroke-primary" />
-                            )}
-                            <text x={CX + 12} y={528} className="fill-muted-foreground/65 text-[8.5px] uppercase tracking-widest">
-                                pr &amp; diff
-                            </text>
-                        </g>
-
-                        {/* Edge: 04 review -> 05 staging (approved) */}
-                        <g className={`transition-opacity duration-200 ${edgeDim("review-staging")}`}>
-                            <path
-                                d={pReviewStaging}
-                                fill="none"
-                                strokeWidth={edgeOn("review-staging") ? 1.5 : 1}
-                                markerEnd={edgeOn("review-staging") ? "url(#wf-arrow-primary)" : "url(#wf-arrow)"}
-                                className={edgeOn("review-staging") ? "stroke-primary" : "stroke-muted-foreground/55"}
-                            />
-                            {(!hl || edgeOn("review-staging")) && (
-                                <path d={pReviewStaging} fill="none" strokeWidth={2} strokeLinecap="round" className="flow-dash stroke-primary" />
-                            )}
-                            <text
-                                x={(CX + STEP_MAP.staging.midX) / 2}
-                                y={REVIEW_FORK_Y - 7}
-                                textAnchor="middle"
-                                className="fill-muted-foreground/80 text-[8.5px] uppercase tracking-widest"
-                            >
-                                approved
-                            </text>
-                        </g>
-
-                        {/* Edge: 05 staging -> 06 ship (verified) */}
-                        <g className={`transition-opacity duration-200 ${edgeDim("staging-ship")}`}>
-                            <path
-                                d={pStagingShip}
-                                fill="none"
-                                strokeWidth={edgeOn("staging-ship") ? 1.5 : 1}
-                                markerEnd={edgeOn("staging-ship") ? "url(#wf-arrow-primary)" : "url(#wf-arrow)"}
-                                className={edgeOn("staging-ship") ? "stroke-primary" : "stroke-muted-foreground/55"}
-                            />
-                            {(!hl || edgeOn("staging-ship")) && (
-                                <path d={pStagingShip} fill="none" strokeWidth={2} strokeLinecap="round" className="flow-dash stroke-primary" />
-                            )}
-                            <text
-                                x={(STEP_MAP.staging.midX + STEP_MAP.ship.midX) / 2}
-                                y={STAGING_FORK_Y - 7}
-                                textAnchor="middle"
-                                className="fill-muted-foreground/80 text-[8.5px] uppercase tracking-widest"
-                            >
-                                verified
-                            </text>
-                        </g>
-
-                        {/* Loop: 04 review -> changes -> T-junction */}
-                        <g className={`transition-opacity duration-200 ${edgeDim("loop-changes")}`}>
-                            <path
-                                d={pChangesOut}
-                                fill="none"
-                                strokeDasharray="4 4"
-                                strokeWidth={edgeOn("loop-changes") ? 1.5 : 1}
-                                markerEnd="url(#wf-arrow-primary)"
-                                className={edgeOn("loop-changes") ? "stroke-primary" : "stroke-primary/55"}
-                            />
-                            <path
-                                d={pChangesStub}
-                                fill="none"
-                                strokeDasharray="4 4"
-                                strokeWidth={edgeOn("loop-changes") ? 1.5 : 1}
-                                className={edgeOn("loop-changes") ? "stroke-primary" : "stroke-primary/55"}
-                            />
-                            {edgeOn("loop-changes") && (
-                                <>
-                                    <path d={pChangesOut} fill="none" strokeWidth={2} strokeLinecap="round" className="flow-dash stroke-primary" />
-                                    <path d={pChangesStub} fill="none" strokeWidth={2} strokeLinecap="round" className="flow-dash stroke-primary" />
-                                </>
-                            )}
-                            <text
-                                x={(CX + CHANGES_BOX.midX) / 2}
-                                y={REVIEW_FORK_Y - 7}
-                                textAnchor="middle"
-                                className="fill-primary/85 text-[8.5px] uppercase tracking-widest"
-                            >
-                                needs changes
-                            </text>
-                        </g>
-
-                        {/* Loop: 05 staging -> fix -> T-junction */}
-                        <g className={`transition-opacity duration-200 ${edgeDim("loop-fix")}`}>
-                            <path
-                                d={pFixOut}
-                                fill="none"
-                                strokeDasharray="4 4"
-                                strokeWidth={edgeOn("loop-fix") ? 1.5 : 1}
-                                markerEnd="url(#wf-arrow-primary)"
-                                className={edgeOn("loop-fix") ? "stroke-primary" : "stroke-primary/55"}
-                            />
-                            <path
-                                d={pFixLower}
-                                fill="none"
-                                strokeDasharray="4 4"
-                                strokeWidth={edgeOn("loop-fix") ? 1.5 : 1}
-                                className={edgeOn("loop-fix") ? "stroke-primary" : "stroke-primary/55"}
-                            />
-                            {edgeOn("loop-fix") && (
-                                <>
-                                    <path d={pFixOut} fill="none" strokeWidth={2} strokeLinecap="round" className="flow-dash stroke-primary" />
-                                    <path d={pFixLower} fill="none" strokeWidth={2} strokeLinecap="round" className="flow-dash stroke-primary" />
-                                </>
-                            )}
-                            <text
-                                x={(STEP_MAP.staging.midX + FIX_BOX.midX) / 2}
-                                y={STAGING_FORK_Y - 7}
-                                textAnchor="middle"
-                                className="fill-primary/85 text-[8.5px] uppercase tracking-widest"
-                            >
-                                issue found
-                            </text>
-                        </g>
-
-                        {/* Shared left return spine (T-junction -> 03 implement tasks, single dashed pass) */}
-                        <g className={`transition-opacity duration-200 ${hl ? (leftSpineOn ? "opacity-100" : "opacity-20") : "opacity-100"}`}>
-                            <path
-                                d={pLeftSpine}
-                                fill="none"
-                                strokeDasharray="4 4"
-                                strokeWidth={leftSpineOn ? 1.5 : 1}
-                                markerEnd="url(#wf-arrow-primary)"
-                                className={leftSpineOn ? "stroke-primary" : "stroke-primary/55"}
-                            />
-                            {leftSpineOn && (
-                                <path d={pLeftSpine} fill="none" strokeWidth={2} strokeLinecap="round" className="flow-dash stroke-primary" />
-                            )}
-                            <rect x={LEFT_RETURN_X - 2} y={CHANGES_BOX.midY - 2} width={4} height={4} className="fill-primary" />
-                            <text
-                                x={(LEFT_RETURN_X + STEP_MAP.implement.x) / 2}
-                                y={STEP_MAP.implement.midY - 8}
-                                textAnchor="middle"
-                                className="fill-primary text-[8.5px] uppercase tracking-widest"
-                            >
-                                ↺ back to implement
-                            </text>
-                        </g>
-
-                        {/* Loop: 06 ship -> update docs -> 02 agent architecture */}
-                        <g className={`transition-opacity duration-200 ${edgeDim("loop-docs")}`}>
-                            <path
-                                d={pDocsLoop}
-                                fill="none"
-                                strokeDasharray="4 4"
-                                strokeWidth={edgeOn("loop-docs") ? 1.5 : 1}
-                                markerEnd="url(#wf-arrow-primary)"
-                                className={edgeOn("loop-docs") ? "stroke-primary" : "stroke-primary/55"}
-                            />
-                            {edgeOn("loop-docs") && (
-                                <path d={pDocsLoop} fill="none" strokeWidth={2} strokeLinecap="round" className="flow-dash stroke-primary" />
-                            )}
-                        </g>
-
-                        {/* Decision diamond junctions on the two gate forks */}
-                        <rect
-                            x={CX - 4}
-                            y={REVIEW_FORK_Y - 4}
-                            width={8}
-                            height={8}
-                            transform={`rotate(45 ${CX} ${REVIEW_FORK_Y})`}
-                            className={`fill-background stroke-primary transition-opacity duration-200 ${nodeDim("review")}`}
-                        />
-                        <rect
-                            x={STEP_MAP.staging.midX - 4}
-                            y={STAGING_FORK_Y - 4}
-                            width={8}
-                            height={8}
-                            transform={`rotate(45 ${STEP_MAP.staging.midX} ${STAGING_FORK_Y})`}
-                            className={`fill-background stroke-primary transition-opacity duration-200 ${nodeDim("staging")}`}
-                        />
-
-                        {/* Interactive tag on the update-docs return rail */}
-                        <g
-                            {...interact("update-docs", "Loop: update docs from ship back to agent architecture")}
-                            className={`cursor-pointer outline-none transition-opacity duration-200 ${nodeDim("update-docs")}`}
-                        >
-                            <rect
-                                x={DOCS_TAG.x}
-                                y={DOCS_TAG.y}
-                                width={DOCS_TAG.w}
-                                height={DOCS_TAG.h}
-                                strokeDasharray="3 3"
-                                strokeWidth={active === "update-docs" ? 1.5 : 1}
-                                className={`fill-background transition-colors duration-200 ${active === "update-docs" ? "stroke-primary" : "stroke-primary/60"}`}
-                            />
-                            <text
-                                x={DOCS_TAG.midX}
-                                y={DOCS_TAG.midY + 3}
-                                textAnchor="middle"
-                                className="fill-primary text-[8.5px] font-bold uppercase tracking-widest"
-                            >
-                                ↺ update docs
-                            </text>
-                        </g>
-
-                        {/* Loop branch cards: CHANGES & FIX */}
-                        {([
-                            { id: "changes" as const, box: CHANGES_BOX, sub: "↺ loop · 04 → 03", title: "changes" },
-                            { id: "fix" as const, box: FIX_BOX, sub: "↺ loop · 05 → 03", title: "fix" },
-                        ]).map(({ id, box, sub, title }) => {
-                            const selected = active === id;
-                            return (
-                                <g
-                                    key={id}
-                                    {...interact(id, `Loop ${title}: ${sub}`)}
-                                    className={`cursor-pointer outline-none transition-opacity duration-200 ${nodeDim(id)}`}
-                                >
-                                    <rect
-                                        x={box.x}
-                                        y={box.y}
-                                        width={box.w}
-                                        height={box.h}
-                                        strokeDasharray="3 3"
-                                        strokeWidth={selected ? 1.5 : 1}
-                                        className={`transition-colors duration-200 ${selected ? "fill-primary/[0.06] stroke-primary" : "fill-background stroke-primary/60"}`}
-                                    />
-                                    {selected && <rect x={box.x} y={box.y} width={2.5} height={box.h} className="fill-primary" />}
-                                    <text x={box.x + 10} y={box.y + 15} className="fill-primary/70 text-[8px] uppercase tabular-nums tracking-widest">
-                                        {sub}
-                                    </text>
-                                    <text x={box.x + 10} y={box.y + 33} className="fill-primary text-[11px] font-bold uppercase tracking-wider">
-                                        {title}
-                                    </text>
-                                </g>
-                            );
-                        })}
-
-                        {/* Level 2: The 7 context folder cards */}
-                        {DOC_BOXES.map(({ doc, index, x, y, w, h }) => {
-                            const selected = active === doc.id;
-                            const highlighted = hl ? hl.nodes.has(doc.id) : false;
-                            const countText = doc.name === "skills" ? `${WORKFLOW_SKILLS_COUNT}+ skills` : `${doc.items.length} docs`;
-                            const colSplit = doc.twoCol ? Math.ceil(doc.items.length / 2) : doc.items.length;
-
-                            return (
-                                <g
-                                    key={doc.id}
-                                    {...interact(doc.id, `Folder ${doc.name}: ${doc.role}, ${countText}`)}
-                                    className={`cursor-pointer outline-none transition-opacity duration-200 ${nodeDim(doc.id)}`}
-                                >
-                                    <rect
-                                        x={x}
-                                        y={y}
-                                        width={w}
-                                        height={h}
-                                        strokeDasharray={selected || highlighted ? undefined : "3 3"}
-                                        strokeWidth={selected ? 1.5 : 1}
-                                        className={`transition-colors duration-200 ${
-                                            selected
-                                                ? "fill-primary/[0.05] stroke-primary"
-                                                : highlighted
-                                                  ? "fill-background stroke-primary/75"
-                                                  : "fill-background stroke-border"
-                                        }`}
-                                    />
-                                    {selected && <rect x={x} y={y} width={2.5} height={h} className="fill-primary" />}
-
-                                    {/* Header: index + count */}
-                                    <text x={x + 9} y={y + 15} className="fill-muted-foreground/55 text-[8.5px] uppercase tabular-nums tracking-widest">
-                                        {pad2(index + 1)}
-                                    </text>
-                                    <text x={x + w - 9} y={y + 15} textAnchor="end" className="fill-muted-foreground/55 text-[8.5px] uppercase tabular-nums tracking-widest">
-                                        {countText}
-                                    </text>
-
-                                    {/* Folder title & role */}
-                                    <text x={x + 9} y={y + 32} className="fill-foreground text-[11.5px] font-bold">
-                                        {doc.name}/
-                                    </text>
-                                    <text x={x + 9} y={y + 46} className="fill-primary/85 text-[8.8px]">
-                                        {doc.role}
-                                    </text>
-
-                                    {/* Hairline divider */}
-                                    <line x1={x + 1} x2={x + w - 1} y1={y + 54} y2={y + 54} className="stroke-border/80" />
-
-                                    {/* Tree file items */}
-                                    {doc.items.map((item, j) => {
-                                        const col = doc.twoCol && j >= colSplit ? 1 : 0;
-                                        const row = col === 0 ? j : j - colSplit;
-                                        const ix = col === 0 ? x + 9 : x + 158;
-                                        const iy = y + 69 + row * DOC_ROW_H;
-                                        const isLast = j === doc.items.length - 1;
-                                        return (
-                                            <text key={item} x={ix} y={iy} className={`text-[9.5px] ${selected ? "fill-foreground" : "fill-muted-foreground"}`}>
-                                                <tspan className="fill-muted-foreground/45">{isLast ? "└\u00A0" : "├\u00A0"}</tspan>
-                                                {item}
-                                            </text>
-                                        );
-                                    })}
-                                </g>
-                            );
-                        })}
-
-                        {/* Main workflow step nodes (01..06) */}
-                        {STEP_LIST.map((box, i) => {
-                            const { step } = box;
-                            const selected = active === step.id;
-                            const highlighted = hl ? hl.nodes.has(step.id) : false;
-                            const idle = !hl;
-
-                            return (
-                                <g
-                                    key={step.id}
-                                    {...interact(step.id, `Step ${pad2(step.index)} ${step.label}, ${step.actor}${step.gate ? ", gate" : ""}`)}
-                                    className={`cursor-pointer outline-none transition-opacity duration-200 ${nodeDim(step.id)}`}
-                                >
-                                    <rect
-                                        x={box.x}
-                                        y={box.y}
-                                        width={box.w}
-                                        height={box.h}
-                                        strokeWidth={selected ? 1.5 : 1}
-                                        className={
-                                            idle
-                                                ? `node-light ${step.terminal ? "fill-primary/[0.04]" : "fill-background"}`
-                                                : `transition-colors duration-200 ${
-                                                      selected
-                                                          ? "fill-primary/[0.06] stroke-primary"
-                                                          : highlighted
-                                                            ? `${step.terminal ? "fill-primary/[0.04]" : "fill-background"} stroke-primary/75`
-                                                            : "fill-background stroke-border"
-                                                  }`
-                                        }
-                                        style={
-                                            idle
-                                                ? {
-                                                      animationDelay: `${i * STEP_MS}ms`,
-                                                      animationDuration: `${STEP_LIST.length * STEP_MS}ms`,
-                                                  }
-                                                : undefined
-                                        }
-                                    />
-                                    {/* Left emerald accent bar on active selection or terminal node */}
-                                    {(selected || (idle && step.terminal)) && (
-                                        <rect x={box.x} y={box.y} width={2.5} height={box.h} className="fill-primary" />
-                                    )}
-                                    {/* Gate diamond badge at top-right corner */}
-                                    {step.gate && (
-                                        <rect
-                                            x={box.right - 4}
-                                            y={box.y - 4}
-                                            width={8}
-                                            height={8}
-                                            transform={`rotate(45 ${box.right} ${box.y})`}
-                                            className="fill-background stroke-primary"
-                                        />
-                                    )}
-                                    <text x={box.x + 12} y={box.y + 19} className="fill-muted-foreground/60 text-[9px] uppercase tabular-nums tracking-widest">
-                                        <tspan className={step.terminal ? "fill-primary" : undefined}>{step.terminal ? "✓ done" : pad2(step.index)}</tspan>
-                                        <tspan className={step.actor === "agent" ? "fill-primary" : "fill-muted-foreground"}>{`\u00A0·\u00A0${step.actor}`}</tspan>
-                                    </text>
-                                    <text
-                                        x={box.right - 12}
-                                        y={box.y + 19}
-                                        textAnchor="end"
-                                        className={`text-[8.5px] uppercase tracking-widest ${step.gate || step.terminal ? "fill-primary/80" : "fill-muted-foreground/50"}`}
-                                    >
-                                        {step.tag}
-                                    </text>
-                                    <text
-                                        x={box.x + 12}
-                                        y={box.y + 40}
-                                        className={`text-[12.5px] font-bold uppercase tracking-wide ${step.terminal ? "fill-primary" : "fill-foreground"}`}
-                                    >
-                                        {step.label}
-                                    </text>
-                                </g>
-                            );
-                        })}
-                    </svg>
-                </div>
-
-                {/* Mobile (< md): native vertical top-down schematic tree */}
-                <div className="relative px-4 py-6 font-mono md:hidden">
-                    <ol className="relative flex flex-col">
-                        {/* 01 imagine ui */}
-                        <MobileStepNode step={WORKFLOW_STEPS[0]} />
-                        <MobileStem label="spec & ui" />
-
-                        {/* 02 agent architecture */}
-                        <MobileStepNode step={WORKFLOW_STEPS[1]} />
-                        <MobileStem label="writes context" />
-
-                        {/* Context folders sub-tree */}
-                        <li className="relative pl-5">
-                            {/* vertical spine down through the 7 folders */}
-                            <span aria-hidden="true" className="absolute bottom-3 left-2 top-0 w-px bg-border" />
-                            <div className="mb-2 flex items-center justify-between text-[10px] uppercase tracking-widest text-muted-foreground/70">
-                                <span>context · {WORKFLOW_DOCS.length} dirs</span>
-                                <button
-                                    type="button"
-                                    onClick={toggleAllDirs}
-                                    className="text-primary underline-offset-4 hover:underline"
-                                >
-                                    {allDirsOpen ? "collapse all" : "expand all"}
-                                </button>
-                            </div>
-                            <ul className="flex flex-col gap-1.5">
-                                {WORKFLOW_DOCS.map((doc, idx) => {
-                                    const open = !!openDirs[doc.id];
-                                    const countText = doc.name === "skills" ? `${WORKFLOW_SKILLS_COUNT}+` : String(doc.items.length);
-                                    return (
-                                        <li key={doc.id} className="relative">
-                                            <span aria-hidden="true" className="absolute -left-3 top-4 h-px w-3 bg-border" />
-                                            <button
-                                                type="button"
-                                                aria-expanded={open}
-                                                onClick={() => toggleDir(doc.id)}
-                                                className={`flex w-full items-center justify-between gap-2 border border-dashed px-3 py-2 text-left transition-colors ${
-                                                    open ? "border-primary bg-primary/[0.04]" : "border-border bg-background hover:border-muted-foreground/50"
-                                                }`}
-                                            >
-                                                <span className="flex min-w-0 items-baseline gap-2">
-                                                    <span className="text-[9px] tabular-nums text-muted-foreground/55">{pad2(idx + 1)}</span>
-                                                    <span className="text-xs font-bold text-foreground">{doc.name}/</span>
-                                                    <span className="truncate text-[10px] text-primary/80">{doc.role}</span>
-                                                </span>
-                                                <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground/60">
-                                                    {countText} {open ? "−" : "+"}
-                                                </span>
-                                            </button>
-                                            {open && (
-                                                <ul className="border-x border-b border-dashed border-primary/50 bg-background/90 px-3 py-2 text-[11px] text-muted-foreground">
-                                                    {doc.items.map((item, j) => (
-                                                        <li key={item} className="flex gap-2 py-0.5">
-                                                            <span aria-hidden="true" className="text-muted-foreground/40">
-                                                                {j === doc.items.length - 1 ? "└" : "├"}
-                                                            </span>
-                                                            {item}
-                                                        </li>
-                                                    ))}
-                                                </ul>
-                                            )}
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                        </li>
-                        <MobileStem label="reads before every task" primary />
-
-                        {/* 03 implement tasks */}
-                        <MobileStepNode step={WORKFLOW_STEPS[2]} />
-                        <MobileStem label="pr & diff" />
-
-                        {/* 04 review (gate) */}
-                        <MobileStepNode step={WORKFLOW_STEPS[3]} />
-                        <MobileGateBranch loopLabel="↺ changes → 03 implement tasks" passLabel="approved" />
-
-                        {/* 05 staging (gate) */}
-                        <MobileStepNode step={WORKFLOW_STEPS[4]} />
-                        <MobileGateBranch loopLabel="↺ fix → 03 implement tasks" passLabel="verified" />
-
-                        {/* 06 ship */}
-                        <MobileStepNode step={WORKFLOW_STEPS[5]} />
-                        <li className="relative flex flex-col gap-1.5 pl-6 pt-2 text-[10px] uppercase tracking-widest">
-                            <span aria-hidden="true" className="absolute bottom-2 left-2.5 top-0 w-px border-l border-dashed border-primary/50" />
-                            <span className="relative flex items-center gap-2 text-primary">
-                                <span aria-hidden="true" className="absolute -left-3.5 top-1/2 h-px w-3 border-t border-dashed border-primary/50" />
-                                <span aria-hidden="true" className="size-1.5 bg-primary" />
-                                production · live
-                            </span>
-                            <span className="relative flex items-center gap-2 text-primary/80">
-                                <span aria-hidden="true" className="absolute -left-3.5 top-1/2 h-px w-3 border-t border-dashed border-primary/50" />
-                                ↺ update docs → 02 agent architecture
-                            </span>
-                        </li>
-                    </ol>
-                </div>
+                    );
+                })}
             </div>
 
-            {/* Live blueprint inspector strip */}
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-dashed border-border px-4 py-2.5 text-xs">
-                {info ? (
-                    <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                        <span className="font-mono text-[10px] uppercase tabular-nums tracking-widest text-primary">[{info.code}]</span>
-                        <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-foreground">{info.title}</span>
-                        <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70">· {info.meta}</span>
-                        <span className="font-sans text-[13px] text-muted-foreground">— {info.note}</span>
-                    </p>
+            {/* Bottom-left HUD: drag hint / live world coordinates while dragging */}
+            <div
+                aria-live="polite"
+                className="pointer-events-none absolute bottom-3 left-3 z-30 flex items-center gap-2 border border-border bg-background/95 px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground"
+            >
+                {draggedRect ? (
+                    <>
+                        <span className="size-1.5 bg-primary" />
+                        <span className="tabular-nums text-primary">
+                            x {String(draggedRect.x).padStart(4, "0")} · y {String(draggedRect.y).padStart(4, "0")}
+                        </span>
+                    </>
                 ) : (
-                    <p className="font-sans text-[13px] text-muted-foreground">{WORKFLOW_SUMMARY}</p>
+                    <span>drag nodes · drag canvas to pan</span>
                 )}
-                <span className="hidden shrink-0 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/55 md:inline">
-                    {pinned ? "click or esc to reset" : "hover or select node"}
+            </div>
+
+            {/* Bottom-right HUD: square hairline zoom / fit / reset controls */}
+            <div
+                onPointerDown={(e) => e.stopPropagation()}
+                className="absolute bottom-3 right-3 z-30 flex items-stretch gap-px border border-border bg-border font-mono text-[10px] uppercase tracking-widest"
+            >
+                <button
+                    type="button"
+                    onClick={() => zoomBy(1 / 1.15)}
+                    aria-label="Zoom out"
+                    className="flex h-7 w-7 items-center justify-center bg-background text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+                >
+                    −
+                </button>
+                <span className="flex h-7 min-w-12 items-center justify-center bg-background px-2 tabular-nums text-foreground">
+                    {Math.round(view.scale * 100)}%
+                </span>
+                <button
+                    type="button"
+                    onClick={() => zoomBy(1.15)}
+                    aria-label="Zoom in"
+                    className="flex h-7 w-7 items-center justify-center bg-background text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+                >
+                    +
+                </button>
+                <button
+                    type="button"
+                    onClick={handleFit}
+                    aria-label="Fit flow to view"
+                    className="flex h-7 items-center justify-center bg-background px-2.5 text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+                >
+                    fit
+                </button>
+                {isDirty && (
+                    <button
+                        type="button"
+                        onClick={handleReset}
+                        aria-label="Reset node positions and zoom"
+                        className="flex h-7 items-center justify-center bg-background px-2.5 text-primary transition-colors hover:bg-muted/40"
+                    >
+                        reset
+                    </button>
+                )}
+            </div>
+        </div>
+    );
+}
+
+function DraggableStageCard({
+    step,
+    rect,
+    dragging,
+    hovered,
+    nodeRef,
+    onPointerDown,
+    onMouseEnter,
+    onMouseLeave,
+}: {
+    step: WorkflowStep;
+    rect: Rect;
+    dragging: boolean;
+    hovered: boolean;
+    nodeRef: (el: HTMLDivElement | null) => void;
+    onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
+    onMouseEnter: () => void;
+    onMouseLeave: () => void;
+}) {
+    const terminal = !!step.terminal;
+    const active = dragging || hovered;
+    return (
+        <div
+            ref={nodeRef}
+            onPointerDown={onPointerDown}
+            onMouseEnter={onMouseEnter}
+            onMouseLeave={onMouseLeave}
+            style={{
+                width: rect.w,
+                transform: `translate3d(${rect.x}px, ${rect.y}px, 0)`,
+            }}
+            className={`group absolute left-0 top-0 flex flex-col gap-2.5 border px-4 py-3.5 font-mono transition-colors ${
+                step.index >= 3 ? "min-h-[96px]" : ""
+            } ${
+                dragging ? "z-20 cursor-grabbing" : "z-10 cursor-grab"
+            } ${
+                terminal
+                    ? active
+                        ? "border-primary bg-accent/50"
+                        : "border-primary/65 bg-accent/30"
+                    : active
+                      ? "border-primary bg-card"
+                      : "border-border bg-card/85"
+            }`}
+        >
+            <span
+                aria-hidden="true"
+                className={`absolute inset-y-0 left-0 w-0.5 bg-primary transition-opacity ${
+                    terminal || active ? "opacity-100" : "opacity-0"
+                }`}
+            />
+            <div className="flex items-center justify-between gap-3 text-[10px] uppercase tracking-widest">
+                <span
+                    className={`flex size-6 items-center justify-center border tabular-nums ${
+                        terminal || active ? "border-primary text-primary" : "border-border text-muted-foreground"
+                    }`}
+                >
+                    {terminal ? "✓" : pad2(step.index)}
+                </span>
+                <span className={step.actor === "agent" ? "text-primary" : "text-muted-foreground"}>{step.actor}</span>
+            </div>
+            <div>
+                <h3 className={`text-[13px] font-bold uppercase leading-snug tracking-wider ${terminal ? "text-primary" : "text-foreground"}`}>
+                    {step.label}
+                </h3>
+                {step.sub && <p className="mt-0.5 text-[11px] lowercase text-muted-foreground">{step.sub}</p>}
+            </div>
+        </div>
+    );
+}
+
+function DraggableDocCard({
+    doc,
+    index,
+    rect,
+    dragging,
+    hovered,
+    nodeRef,
+    onPointerDown,
+    onMouseEnter,
+    onMouseLeave,
+}: {
+    doc: WorkflowDoc;
+    index: number;
+    rect: Rect;
+    dragging: boolean;
+    hovered: boolean;
+    nodeRef: (el: HTMLDivElement | null) => void;
+    onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
+    onMouseEnter: () => void;
+    onMouseLeave: () => void;
+}) {
+    const isSkills = !!doc.twoCol;
+    const active = dragging || hovered;
+    return (
+        <div
+            ref={nodeRef}
+            onPointerDown={onPointerDown}
+            onMouseEnter={onMouseEnter}
+            onMouseLeave={onMouseLeave}
+            style={{
+                width: rect.w,
+                transform: `translate3d(${rect.x}px, ${rect.y}px, 0)`,
+            }}
+            className={`group absolute left-0 top-0 flex flex-col border p-3.5 font-mono transition-colors ${
+                dragging ? "z-20 cursor-grabbing" : "z-10 cursor-grab"
+            } ${active ? "border-primary bg-card" : "border-border bg-background"}`}
+        >
+            <span
+                aria-hidden="true"
+                className={`absolute inset-y-0 left-0 w-0.5 bg-primary transition-opacity ${active ? "opacity-100" : "opacity-0"}`}
+            />
+            <div className="flex items-baseline justify-between gap-2">
+                <h4 className="text-[13px] font-bold text-foreground">{doc.name}/</h4>
+                <span className="text-[10px] tabular-nums text-muted-foreground/50">
+                    {isSkills ? `${pad2(index + 1)} · ${WORKFLOW_SKILLS_COUNT}+` : pad2(index + 1)}
                 </span>
             </div>
-        </>
-    );
-}
-
-function MobileStepNode({ step }: { step: WorkflowStep }) {
-    return (
-        <li className={`relative border px-3.5 py-3 ${step.terminal ? "border-primary/70 bg-primary/[0.04]" : "border-border bg-background"}`}>
-            {step.terminal && <span aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5 bg-primary" />}
-            {step.gate && <span aria-hidden="true" className="absolute -right-1 -top-1 size-2 rotate-45 border border-primary bg-background" />}
-            <div className="flex items-center justify-between text-[9px] uppercase tabular-nums tracking-widest text-muted-foreground/60">
-                <span>
-                    <span className={step.terminal ? "text-primary" : undefined}>{step.terminal ? "✓ done" : pad2(step.index)}</span>
-                    <span className={step.actor === "agent" ? "text-primary" : "text-muted-foreground"}>{` · ${step.actor}`}</span>
-                </span>
-                <span className={step.gate || step.terminal ? "text-primary/80" : "text-muted-foreground/50"}>{step.tag}</span>
-            </div>
-            <p className={`mt-1 text-xs font-bold uppercase tracking-wider ${step.terminal ? "text-primary" : "text-foreground"}`}>{step.label}</p>
-            <p className="mt-1 font-sans text-xs leading-relaxed text-muted-foreground">{step.note}</p>
-        </li>
-    );
-}
-
-function MobileStem({ label, primary }: { label: string; primary?: boolean }) {
-    return (
-        <li aria-hidden="true" className="relative flex items-center gap-3 py-2 pl-6 text-[9px] uppercase tracking-widest">
-            <span className={`absolute inset-y-0 left-2.5 w-px ${primary ? "border-l border-dashed border-primary/70" : "bg-border"}`} />
-            <span className={primary ? "text-primary" : "text-muted-foreground/65"}>↓ {label}</span>
-        </li>
-    );
-}
-
-function MobileGateBranch({ loopLabel, passLabel }: { loopLabel: string; passLabel: string }) {
-    return (
-        <li aria-hidden="true" className="relative flex flex-col gap-1.5 py-2.5 pl-6 text-[9px] uppercase tracking-widest">
-            <span className="absolute inset-y-0 left-2.5 w-px bg-border" />
-            <span className="relative inline-flex w-fit items-center gap-1.5 border border-dashed border-primary/50 bg-background px-2 py-0.5 text-primary">
-                <span className="absolute -left-3.5 top-1/2 h-px w-3 border-t border-dashed border-primary/50" />
-                {loopLabel}
-            </span>
-            <span className="text-muted-foreground/75">↓ {passLabel}</span>
-        </li>
+            <p className="mt-0.5 text-[10.5px] text-primary">{doc.role}</p>
+            <ul
+                aria-label={`${doc.name} contents`}
+                className={`mt-2.5 grid gap-x-4 gap-y-0.5 border-t border-dashed border-border pt-2.5 text-[11.5px] leading-relaxed text-muted-foreground ${
+                    isSkills ? "grid-flow-col grid-cols-2 grid-rows-6" : ""
+                }`}
+            >
+                {doc.items.map((item, j) => (
+                    <li key={item} className={`flex items-baseline gap-1.5 ${active ? "text-foreground/90" : ""}`}>
+                        <span aria-hidden="true" className="text-muted-foreground/40">
+                            {j === doc.items.length - 1 ? "└" : "├"}
+                        </span>
+                        <span className="whitespace-nowrap">{item}</span>
+                    </li>
+                ))}
+            </ul>
+        </div>
     );
 }
