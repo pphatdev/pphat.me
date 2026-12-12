@@ -23,11 +23,50 @@ function Mark({ item }: { item: StackItem }) {
     );
 }
 
+/** Seconds per logo in the side columns: smaller is faster. */
+const COLUMN_SPEED = [2.6, 3.4];
+/** Each half of a column repeats until it's at least this many logos (taller than the grid). */
+const COLUMN_MIN = 16;
+
+/**
+ * One column of logo tiles drifting up (or down with `reverse`), looped from two copies.
+ * Pauses on hover; reduced motion stops it (globals.css). Decorative: the grid lists them all.
+ */
+function LogoColumn({ items, reverse = false, seconds }: { items: StackItem[]; reverse?: boolean; seconds: number }) {
+    const base = items.filter((item) => item.svg);
+    if (!base.length) return null;
+    const half = [...base];
+    while (half.length < COLUMN_MIN) half.push(...base);
+
+    return (
+        <div className="relative w-12 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)] hover:[&>ul]:[animation-play-state:paused]">
+            <ul
+                className="marquee-track-y absolute inset-x-0 top-0 flex flex-col"
+                // longhands, so the hover pause above can override the play state
+                style={{
+                    animationName: "marquee-y",
+                    animationDuration: `${half.length * seconds}s`,
+                    animationTimingFunction: "linear",
+                    animationIterationCount: "infinite",
+                    animationDirection: reverse ? "reverse" : "normal",
+                }}
+            >
+                {[...half, ...half].map((item, i) => (
+                    <li key={i} title={item.title} className="flex size-12 shrink-0 items-center justify-center border-b border-dashed border-border text-muted-foreground/70 transition-colors hover:text-foreground">
+                        <span className="size-6 [&>svg]:size-full [&_[opacity='0.1']]:hidden" dangerouslySetInnerHTML={{ __html: item.svg! }} />
+                    </li>
+                ))}
+            </ul>
+        </div>
+    );
+}
+
 /**
  * Agents & stack: what the workflow runs on. One hairline cell per group (2 → 3 → 6 across):
  * the AI agents first, then the stack by phase (design → ship), each cell with its index, the
  * group number set huge and faint, and its tools as logo + name rows. Hovering a cell lights a
- * particle field behind it around the pointer (`CellParticles`). Logos come from the
+ * particle field behind it around the pointer (`CellParticles`). At 2xl two columns of the same
+ * logos drift up and down along the band's right edge (`LogoColumn`). Logos come from the
  * build-time brands snapshot (trusted inline SVG, see libs/brands.ts).
  */
 export function SectionStack({ agents }: { agents: StackItem[] }) {
@@ -36,9 +75,21 @@ export function SectionStack({ agents }: { agents: StackItem[] }) {
         ...GROUPS.map(([label, note, tools]) => [label, note, tools.map(([title, file]) => getSkill(title, file))] as [string, string, StackItem[]]),
     ];
     const total = groups.reduce((n, [, , items]) => n + items.length, 0);
+    // the side columns: every logo once, dealt alternately so neighbours differ
+    const all = groups.flatMap(([, , items]) => items);
+    const columns = [all.filter((_, i) => i % 2 === 0), all.filter((_, i) => i % 2 === 1)];
 
     return (
         <section id="stack" aria-labelledby="stack-h" className="relative scroll-mt-24 border-b border-border dock:-mx-12 sm:dock:-mx-18">
+            {/* down the band's right edge, the full height of the section; only where the margin
+                beside the 6xl column is wide enough (2xl) */}
+            <div aria-hidden="true" className="absolute inset-y-0 right-0 hidden border-x border-border 2xl:flex dock:right-12 sm:dock:right-18">
+                {columns.map((items, i) => (
+                    <div key={i} className={`flex ${i ? "border-l border-dashed border-border" : ""}`}>
+                        <LogoColumn items={items} reverse={i === 1} seconds={COLUMN_SPEED[i]} />
+                    </div>
+                ))}
+            </div>
             <div className="dock:px-12 sm:dock:px-18">
                 <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
                     <GroupHeading id="stack-h" label="agents & stack" count={total} />
