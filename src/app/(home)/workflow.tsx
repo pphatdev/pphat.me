@@ -1,15 +1,13 @@
-import type { CSSProperties } from "react";
 import { GroupHeading } from "@/shared/components/ui/tech";
 import type { StackItem } from "@/shared/components/tech/StackMarquee";
 import { WORKFLOW_STEPS } from "./workflow-data";
 import { DocksAway } from "./docks-away";
 import { Reveal } from "./reveal";
+import { at } from "./reveal-at";
 import { WorkflowTree } from "./workflow-tree";
 
 /** The agent skills I publish, on skills.pphat.me. */
 const SKILLS_URL = "https://skills.pphat.me/authors/pphatdev";
-/** A header piece's turn in the opening (`.wf-head`, steps of 110ms). */
-const at = (n: number) => ({ "--at": n }) as CSSProperties;
 
 /**
  * The workflow, full width under the hero (outside the 6xl article): Me & My Agent Flow drawn as a
@@ -24,11 +22,11 @@ export function SectionWorkflow({ agents }: { agents: StackItem[] }) {
             <div className="dock:px-12 sm:dock:px-18">
                 <Reveal className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
                     <div className="mb-5 flex flex-col gap-4">
-                        <GroupHeading id="workflow-h" label="workflow · me & my agent" count={WORKFLOW_STEPS.length} className="wf-head wf-wipe mb-0" />
+                        <GroupHeading id="workflow-h" label="workflow · me & my agent" count={WORKFLOW_STEPS.length} className="reveal reveal-wipe mb-0" />
                         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
                             <p className="font-display text-[clamp(1.75rem,4.5vw,3rem)] uppercase leading-[1.05] text-foreground">
-                                <span className="wf-head wf-wipe block" style={at(1)}>From idea</span>
-                                <span className="wf-head wf-wipe block" style={at(3)}>
+                                <span className="reveal reveal-wipe block" style={at(1)}>From idea</span>
+                                <span className="reveal reveal-wipe block" style={at(3)}>
                                     to production <span className="text-primary">with agents.</span>
                                 </span>
                             </p>
@@ -38,7 +36,7 @@ export function SectionWorkflow({ agents }: { agents: StackItem[] }) {
                                 style={at(5)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="wf-head group relative inline-flex h-9 shrink-0 items-center gap-2 self-start overflow-hidden border border-border px-4 font-mono text-xs uppercase tracking-widest text-muted-foreground transition-colors duration-300 hover:border-foreground hover:text-background focus-visible:border-foreground focus-visible:text-background md:self-auto"
+                                className="reveal group relative inline-flex h-9 shrink-0 items-center gap-2 self-start overflow-hidden border border-border px-4 font-mono text-xs uppercase tracking-widest text-muted-foreground transition-colors duration-300 hover:border-foreground hover:text-background focus-visible:border-foreground focus-visible:text-background md:self-auto"
                             >
                                 <span aria-hidden="true" className="absolute inset-0 origin-left scale-x-0 bg-foreground transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none" />
                                 <span className="relative">checkout my public skills</span>

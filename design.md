@@ -77,7 +77,7 @@ Rules:
 - **Surfaces.** `bg-background` on sections, `bg-background/70 backdrop-blur-sm` over the backdrop,
   `bg-card` for tags and chips, `hover:bg-muted/25` on cells.
 - **Patterns** (`@utility` in `globals.css`): `bg-dot-grid` (20px dots) and `bg-hatch` (135°
-  hatching) for quiet fills: filler cells, a highlighted aside, the "now" role.
+  hatching) for quiet fills: filler cells, a highlighted aside.
 
 ## 5. Sheet parts
 
@@ -95,6 +95,15 @@ Server-safe building blocks in `src/shared/components/ui/tech.tsx` and `componen
 | `ContentRulers` | Sticky rulers either side of the 6xl content column, driven by scroll (`xl` only). |
 | `TechField` | Hero backdrop: blueprint grid, pointer crosshair and readout, flashing cells, rulers. |
 | `StackMarquee` | Scrolling rows of logo chips (the hero's stack rows); pause on hover. |
+
+Home-page client helpers in `src/app/(home)/`, for motion that needs the DOM:
+
+| Part | What it is |
+| --- | --- |
+| `Reveal` | Wraps a section's content and plays its `.reveal` children in (each at its `--at` step, `at(n)` from `reveal-at.ts`) the first time its top is 15% of the screen into view. Renders visible; hides only once mounted. Every home section below the hero uses it. |
+| `DocksAway` | Empty marker inside a section: sets `html[data-docks="hidden"]` while that section fills the screen. |
+| `ScrollTrack` | Holds a wide track at its start, then slides it left with page scroll (`lg`, the experience roadmap). |
+| `CellParticles` | Hover particle field behind a grid cell; the cell needs `relative isolate`. |
 
 A typical sheet: `relative border border-border bg-background` + `<Brackets />` + `<TitleStrip />`
 + content, with readouts or actions in a strip along the foot. A drawing that sits in a band
@@ -115,7 +124,8 @@ strip below, and let it sit on the page's own backdrop.
     without the wipe. Used for "get in touch", "all posts", "all projects" and "checkout my public skills".
 - **Section header**: `GroupHeading`, then a display headline (last phrase in `text-primary`)
   with a one-line intro on the left and a secondary button on the right, wrapping below on
-  narrow screens. The workflow, journal and projects sections use it.
+  narrow screens. The workflow, journal and projects sections use it; experience uses it
+  without the button.
 - **Logo cell**: trusted inline SVG with its faint badge hidden (`[&_[opacity='0.1']]:hidden`),
   a monogram square when there's no logo.
 
@@ -129,9 +139,12 @@ strip below, and let it sit on the page's own backdrop.
 - **Home** (`src/app/(home)/page.tsx`), top to bottom:
   1. **Hero**: terminal, rotating words, stack marquees, over `TechField`.
   2. **Workflow** (`workflow.tsx`, `workflow-tree.tsx`), in a full-width band with the content
-     held to the 6xl column: "Me & My Agent" as a drawing (`DWG AGT-001`), a draggable tree of six stages and the agent's seven context folders, with
-     no frame, background or title strip: just the agents row below. Its header
-     links out to my public agent skills on skills.pphat.me.
+     held to the 6xl column: the section header "From idea to production with agents." with a
+     button out to my public agent skills on skills.pphat.me, then "Me & My Agent" as a
+     draggable, zoomable tree of six stages and the agent's seven context folders, with no frame,
+     background or title strip, just the agents row below. On first view the header plays in and
+     the flow builds itself card by card; while the section fills the screen the docks step
+     aside (see Motion).
   3. **Agents & stack** (`stack.tsx`): a six-column hairline grid (agents first, in primary, then
      design, frontend, backend, data, ship), logo + name rows, huge faint group number. At
      `2xl` two columns of the same logos drift up and down along the band's right edge, the
@@ -178,7 +191,7 @@ that are live pulse or light in sequence; nothing bounces.
 | --- | --- |
 | Page | `page-enter`: the sheet plots in top-down (clip, blur, settle) on route change; `scroll-smooth` on `<html>`. |
 | Shell | `nav-enter`, `dock-enter-right`: the rails slide in. They step aside (`html[data-docks="hidden"]`, set by `DocksAway`) while the workflow section fills the whole screen (top at or above the viewport's top, bottom at or below its bottom), and edge rulers take their place. |
-| Build | The workflow header plays in first (`Reveal` + `.wf-head`, `--at` steps of 110ms): the label rule and each headline line are plotted left → right (`wf-wipe`), then the skills button rises in. Hidden only once JS marks it pending, so nothing is lost without JS. Then `wf-build` / `wf-build-line`: the first time the workflow canvas is a third in view, the flow builds itself along the work: 01, its link, 02, the writes rail, each folder in turn, the reads rail, then 03 → 06 with their links, 120ms apart (cards rise 12px and fade in, links fade). Instant under reduced motion. |
+| Build | Every home section below the hero plays in on first view (`Reveal` + `.reveal`, `--at` steps of 110ms): the `GroupHeading` rule and headline lines are plotted left → right (`.reveal-wipe`), then the intro, button and topic chips rise in, then the section's items one after another: stack cells, the author sheet, journal rows, project cards, roadmap stops. In a `gap-px` grid the cell's content moves, never the cell, so the hairlines stay put. Hidden only once JS marks it pending, so nothing is lost without JS. In the workflow, `wf-build` / `wf-build-line`: the first time the workflow canvas is a third in view, the flow builds itself along the work: 01, its link, 02, the writes rail, each folder in turn, the reads rail, then 03 → 06 with their links, 120ms apart (cards rise 12px and fade in, links fade). Instant under reduced motion. |
 | Ambient | `animate-pulse` status squares; `active-frame` (portrait frame breathes grey → accent while open to work); `node-light` / `flow-dash` on the workflow tree; `marquee`, `marquee-y` rows. |
 | Scroll-driven | `ContentRulers`, `SideRulers follow`, the scroll-to-top progress; `ScrollTrack` holds the experience roadmap at its start until the whole roadmap is in view, then slides it left as its top rises to 12% of the viewport height (`lg` only; under reduced motion it holds still and scrolls by hand). |
 | Text | `scroll-line` (overlong terminal lines slide to their end and back); `word-in` / `word-out` and `hint-drop` in the hero. |
@@ -189,7 +202,8 @@ that are live pulse or light in sequence; nothing bounces.
 `prefers-reduced-motion: reduce`: CSS ones in the `@media (prefers-reduced-motion: reduce)` block
 at the end of `globals.css`, JS ones by checking `matchMedia`. Rulers hold still, marquees and
 scrolling lines become scrollable, the portrait frame holds on the accent, `TechField` goes static,
-and the portrait's particles change colour without flying.
+the portrait's particles change colour without flying, the stack cells' particles light without
+drifting, the workflow header and flow show at once, and the experience roadmap scrolls by hand.
 
 Run canvas / rAF loops only while on screen and the tab is visible (as `TechField` does). Easing
 for entrances: `cubic-bezier(0.16, 1, 0.3, 1)`.
@@ -215,12 +229,14 @@ for entrances: `cubic-bezier(0.16, 1, 0.3, 1)`.
 
 These come from the previous design. Don't use them in new sheet-style work.
 
+**Unused, safe to delete:** `ui/experience-card` (the old experience list; the roadmap replaced it).
+
 **Still used on secondary pages**, until those pages are restyled:
 
 - `framer-motion`: the about hero, `background/blur-fade`, `background/beams-with-collision`
   and a few UI pieces;
 - `ui/gradient-text` on project detail, `ui/flip-words` on the 404 page, `ui/magnetic-area`
-  on the 404 page and in `experience-card`;
+  on the 404 page;
 - `ui/cover` → `ui/sparkles` → `@tsparticles/*`, on the about hero and project detail;
 - `background/grid-pattern` on the 404, contact and projects pages;
 - the `border-beam` and `ripple` animations (`background/border-beam.tsx`,
