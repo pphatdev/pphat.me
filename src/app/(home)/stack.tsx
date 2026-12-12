@@ -6,7 +6,7 @@ import type { StackItem } from "@/shared/components/tech/StackMarquee";
 const GROUPS: [label: string, note: string, tools: [title: string, file?: string][]][] = [
     ["design", "interfaces & systems", [["Figma"], ["shadcn/ui", "shadcnui"], ["Tailwind CSS", "tailwindcss"], ["GSAP"]]],
     ["frontend", "what people touch", [["React"], ["Next.js", "nextjs"], ["TypeScript"], ["Vue.js", "vuejs"], ["TanStack"]]],
-    ["backend", "apis & services", [["Laravel"], ["PHP"], ["Node.js", "nodejs"], ["Express"], ["Bun"], ["Deno"]]],
+    ["backend", "apis & services", [["Laravel"], ["PHP"], ["Node.js", "nodejs"], ["Express"], ["Hono"], ["Bun"], ["Deno"]]],
     ["data", "where it lives", [["PostgreSQL"], ["MySQL"], ["Redis"], ["SQLite"], ["Supabase"], ["Drizzle"]]],
     ["ship", "build, deploy, run", [["Docker"], ["GitHub Actions", "githubactions"], ["Cloudflare"], ["Vercel"], ["Nginx"], ["Linux"]]],
 ];
