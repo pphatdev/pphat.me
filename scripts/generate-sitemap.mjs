@@ -108,6 +108,11 @@ function formatDate(value) {
 const PAGE_SIZE = 100;
 const MAX_PAGES = 50;
 
+// The API is optional at build time: if it can't be reached (down, 401 on a
+// preview build without the key, slow), skip its pages and keep building.
+// The timeout stops an unreachable API from stalling the whole build.
+const API_TIMEOUT_MS = 5_000;
+
 async function fetchList(path) {
     const sep = path.includes('?') ? '&' : '?';
     const items = [];
@@ -116,9 +121,10 @@ async function fetchList(path) {
         try {
             const res = await fetch(`${API_BASE}${url}`, {
                 headers: { 'Content-Type': 'application/json', 'x-api-key': API_KEY },
+                signal: AbortSignal.timeout(API_TIMEOUT_MS),
             });
             if (!res.ok) {
-                console.warn(`  ⚠  ${url} → HTTP ${res.status}`);
+                console.warn(`  ⚠  ${url} → HTTP ${res.status}; skipping the rest`);
                 break;
             }
             const json = await res.json();
@@ -127,7 +133,8 @@ async function fetchList(path) {
             const totalPages = Number(json?.pagination?.totalPages) || 1;
             if (data.length === 0 || page >= totalPages) break;
         } catch (err) {
-            console.warn(`  ⚠  ${url} → ${err.message}`);
+            const reason = err?.name === 'TimeoutError' ? `no response in ${API_TIMEOUT_MS / 1000}s` : err.message;
+            console.warn(`  ⚠  ${url} → ${reason}; skipping the rest`);
             break;
         }
     }
