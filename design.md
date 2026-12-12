@@ -126,9 +126,9 @@ A typical sheet: `relative border border-border bg-background` + `<Brackets />` 
   4. **About me** (`about.tsx`, `profile.tsx`): `SideRulers edges="top" follow`, a sticky intro
      column, and the author sheet (`DWG AUT-001`): particle portrait, name, socials, summary, and
      a grid of tool logos linking to their sites.
-  5. The 6xl article column with `ContentRulers`: **journal** (`journal-stats.tsx`: A–D readouts
-     with tick meters and the about/contact actions; `topics.tsx`: the by-topic index bar and
-     posts grouped by topic), then **projects** and **experience**.
+  5. The 6xl article column with `ContentRulers`: **journal** (`topics.tsx`: a plain headline
+     and an "all posts" link, topic chips that search `/posts`, and the latest six posts as dated
+     entries in one framed list), then **projects** and **experience**.
 
 ## 7. Assets
 

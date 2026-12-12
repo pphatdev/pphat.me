@@ -1,15 +1,13 @@
 import Link from "next/link";
 import { IArticle } from "@/shared/interfaces/articles";
-import { PostTile } from "@/shared/components/ui/post-tile";
-import { GroupHeading, LABEL } from "@/shared/components/ui/tech";
+import { Brackets, GroupHeading, LABEL } from "@/shared/components/ui/tech";
 
 export type TopicGroup = [topic: string, posts: IArticle[]];
 
 const UNTAGGED = "general";
+/** Posts listed on the home page; the rest are on /posts. */
+const SHOWN = 6;
 const pad2 = (n: number) => String(n).padStart(2, "0");
-/** Spans for the hatched cell that closes a short last row (2 columns at md, 3 at xl, as PostGrid). */
-const FILL_MD = ["md:hidden", "md:flex md:col-span-1"];
-const FILL_XL = ["xl:hidden", "xl:flex xl:col-span-1", "xl:flex xl:col-span-2"];
 
 /** Posts grouped by their first tag, largest group first (ties by name); untagged posts go last as `general`. */
 export function groupByTopic(posts: IArticle[]): TopicGroup[] {
@@ -23,12 +21,54 @@ export function groupByTopic(posts: IArticle[]): TopicGroup[] {
     );
 }
 
-const anchor = (topic: string) => `topic-${topic.replace(/[^a-z0-9]+/g, "-")}`;
+/** Day, "Apr" and year of a date, in UTC so server and client agree. */
+function dateParts(value: string | null | undefined) {
+    const date = value ? new Date(value) : null;
+    if (!date || Number.isNaN(date.getTime())) return null;
+    return {
+        day: pad2(date.getUTCDate()),
+        month: date.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }),
+        year: date.getUTCFullYear(),
+    };
+}
+
+/** One entry of the reading list: its date on the left, then title, summary and topic. */
+function PostRow({ article }: { article: IArticle }) {
+    const date = dateParts(article.createdAt);
+    const minutes = article.stats?.readingMins;
+    const topic = article.tags?.[0]?.tag;
+
+    return (
+        <li className="group relative bg-background transition-colors hover:bg-muted/25">
+            <span aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5 bg-primary opacity-0 transition-opacity group-hover:opacity-100" />
+            <Link
+                href={`/posts/${encodeURIComponent(article.slug)}`}
+                className="grid grid-cols-1 gap-3 px-4 py-5 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto] sm:gap-6 sm:px-6"
+            >
+                {date && (
+                    <time dateTime={article.createdAt} className="flex items-baseline gap-2 font-mono uppercase sm:flex-col sm:items-start sm:gap-1">
+                        <span className="font-display text-2xl leading-none tabular-nums text-foreground sm:text-3xl">{date.day}</span>
+                        <span className="text-[10px] tracking-widest text-muted-foreground">{date.month} {date.year}</span>
+                    </time>
+                )}
+                <span className="flex min-w-0 flex-col gap-2">
+                    <span className="text-base font-bold leading-snug text-foreground group-hover:text-primary sm:text-lg">{article.title}</span>
+                    {article.description && <span className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{article.description}</span>}
+                    <span className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/80">
+                        {topic && <span className="border border-border px-1.5">{topic}</span>}
+                        {minutes !== undefined && <span className="tabular-nums">{minutes} min read</span>}
+                    </span>
+                </span>
+                <span aria-hidden="true" className="hidden self-center font-mono text-sm text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary sm:block">→</span>
+            </Link>
+        </li>
+    );
+}
 
 /**
- * The author sheet's body: a `by topic` index bar (one segment per topic, sized by its
- * count), then the posts in catalog cards grouped by topic, each group closed by a
- * hatched `end · <topic>` cell. Cards keep their newest-first number across groups.
+ * The journal: what I write, newest first. A plain headline says what it is, topic chips browse
+ * the archive (a search on /posts), and the latest posts follow as dated entries in one framed
+ * list, with the way to the full archive at the foot.
  */
 export function SectionTopics({ groups, posts, total }: { groups: TopicGroup[]; posts: IArticle[]; total: number }) {
     if (!posts.length) {
@@ -43,50 +83,61 @@ export function SectionTopics({ groups, posts, total }: { groups: TopicGroup[]; 
         );
     }
 
-    return (
-        <>
-            {groups.length > 1 && (
-                <nav aria-label="Topics" className="pt-10">
-                    <h2 className={`mb-3 ${LABEL}`}>By topic</h2>
-                    <ol className="flex flex-wrap gap-px border border-border bg-border">
-                        {groups.map(([topic, list]) => (
-                            <li key={topic} style={{ flexGrow: list.length, flexBasis: 0 }} className="min-w-34 bg-background">
-                                <a href={`#${anchor(topic)}`} className="group flex h-full flex-col gap-2 p-3 transition-colors hover:bg-muted/25">
-                                    <span className="h-1 bg-muted-foreground/30 transition-colors group-hover:bg-primary" />
-                                    <span className="flex items-baseline justify-between gap-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground group-hover:text-foreground">
-                                        <span className="truncate">{topic}</span>
-                                        <span className="tabular-nums text-muted-foreground/60">{pad2(list.length)}</span>
-                                    </span>
-                                </a>
-                            </li>
-                        ))}
-                    </ol>
-                </nav>
-            )}
+    const shown = posts.slice(0, SHOWN);
 
-            <div className="flex flex-col gap-10 pt-10">
-                {groups.map(([topic, list]) => (
-                    <section key={topic} id={anchor(topic)} aria-labelledby={`${anchor(topic)}-h`} className="scroll-mt-24">
-                        <GroupHeading id={`${anchor(topic)}-h`} label={topic} count={list.length} />
-                        <ul className="grid grid-cols-1 gap-px border border-border bg-border md:grid-cols-2 xl:grid-cols-3">
-                            {list.map((post) => (
-                                <PostTile key={post.id || post.slug} article={post} index={posts.indexOf(post)} />
-                            ))}
-                            <li
-                                aria-hidden="true"
-                                className={`hidden items-end justify-end bg-background bg-hatch p-5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/60 ${FILL_MD[list.length % 2]} ${FILL_XL[(3 - (list.length % 3)) % 3]}`}
+    return (
+        <section aria-labelledby="journal-h" className="flex flex-col gap-6 pt-10">
+            <div className="flex flex-col gap-4">
+                <GroupHeading id="journal-h" label="journal" count={total} className="mb-0" />
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                    <div className="flex max-w-2xl flex-col gap-2">
+                        <p className="font-display text-[clamp(1.75rem,4.5vw,2.5rem)] uppercase leading-[1.05] text-foreground">
+                            Blogs from <span className="text-primary">the build.</span>
+                        </p>
+                        <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                            What I learn designing and shipping interfaces, and a few stories from the road. Newest first.
+                        </p>
+                    </div>
+                    {/* hover: a foreground fill wipes in from the left and the text inverts to the background colour */}
+                    <Link
+                        href="/posts"
+                        className="group relative inline-flex h-9 items-center gap-2 overflow-hidden border border-border px-4 font-mono text-xs uppercase tracking-widest text-muted-foreground transition-colors duration-300 hover:border-foreground hover:text-background focus-visible:border-foreground focus-visible:text-background"
+                    >
+                        <span aria-hidden="true" className="absolute inset-0 origin-left scale-x-0 bg-foreground transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none" />
+                        <span className="relative">all {pad2(total)} posts</span>
+                        <span aria-hidden="true" className="relative transition-transform duration-300 group-hover:translate-x-0.5">→</span>
+                    </Link>
+                </div>
+
+                {groups.length > 1 && (
+                    <nav aria-label="Browse by topic" className="flex flex-wrap items-center gap-2">
+                        <span className={`${LABEL} mr-1 text-[10px]`}>topics</span>
+                        {groups.map(([topic, list]) => (
+                            <Link
+                                key={topic}
+                                href={`/posts?q=${encodeURIComponent(topic)}`}
+                                className="inline-flex h-7 items-center gap-2 border border-border px-2.5 font-mono text-[11px] lowercase text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
                             >
-                                end · {topic}
-                            </li>
-                        </ul>
-                    </section>
-                ))}
+                                {topic}
+                                <span className="tabular-nums text-muted-foreground/60">{pad2(list.length)}</span>
+                            </Link>
+                        ))}
+                    </nav>
+                )}
             </div>
 
-            <p className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border pt-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70">
-                <span>newest {posts.length} of {total} · grouped by first tag</span>
-                <Link href="/posts" className="transition-colors hover:text-foreground">all posts →</Link>
-            </p>
-        </>
+            <div className="relative border border-border">
+                <Brackets size={10} inset={-1} />
+                <ol aria-label="Latest posts" className="flex flex-col gap-px bg-border">
+                    {shown.map((post) => (
+                        <PostRow key={post.id || post.slug} article={post} />
+                    ))}
+                </ol>
+                <p className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border px-4 py-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70 sm:px-6">
+                    <span>latest {shown.length} of {total}</span>
+                    <Link href="/posts" className="text-foreground/80 transition-colors hover:text-primary">read the archive →</Link>
+                </p>
+            </div>
+        </section>
     );
 }
