@@ -7,8 +7,10 @@
   "compatibility_date": "2026-08-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   // No routes: pphat.me, blog.pphat.me and leatsophat.com stay on the
-  // production worker (pphat-me). This preview is served on workers.dev.
+  // production worker (pphat-me). This project is served on workers.dev
+  // and per-version preview URLs (<version>-next.*.workers.dev).
   "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     // Static files (public/ and /_next/static) are served straight from here;
     // anything that doesn't match a file runs the worker.
