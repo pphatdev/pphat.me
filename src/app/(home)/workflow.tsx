@@ -1,4 +1,4 @@
-import { Brackets, GroupHeading, TitleStrip } from "@/shared/components/ui/tech";
+import { GroupHeading, TitleStrip } from "@/shared/components/ui/tech";
 import type { StackItem } from "@/shared/components/tech/StackMarquee";
 import { WORKFLOW_DOCS, WORKFLOW_SKILLS_COUNT, WORKFLOW_STEPS } from "./workflow-data";
 import { WorkflowTree } from "./workflow-tree";
@@ -36,8 +36,8 @@ export function SectionWorkflow({ agents }: { agents: StackItem[] }) {
                         </div>
                     </div>
 
-                    <figure aria-labelledby="wf-tree-h" className="relative border border-border bg-background">
-                        <Brackets size={10} inset={-1} />
+                    {/* no frame: the tree sits straight on the page, between the title strip and the agents row */}
+                    <figure aria-labelledby="wf-tree-h" className="relative">
                         <TitleStrip
                             className="bg-transparent backdrop-blur-none [&>div]:max-w-none"
                             cells={[
