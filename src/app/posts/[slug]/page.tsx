@@ -1,20 +1,16 @@
 import "../../../shared/styles/code-block-node.css"
 import Link from 'next/link';
-import { formatDistanceToNow } from 'date-fns';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import { GridPattern } from '@/shared/components/background/grid-pattern';
-import { Button } from '@/shared/components/ui/button';
-import { ArrowLeftIcon, ArrowRightIcon, BookOpen, Calendar, Clock, ExternalLink } from 'lucide-react';
+import { Brackets, Readouts, Tag, TitleStrip } from '@/shared/components/ui/tech';
+import { formatDate } from '@/shared/components/ui/post-tile';
 import { ViewTracker } from './view-tracker';
 import { Reactions } from './reactions';
 import { Comments } from './comments';
 import { Credits } from './credits';
-import { MarkdownRenderer } from '@/shared/extension/markdown/renderer';
+import { getMarkdownHeadings, MarkdownRenderer } from '@/shared/extension/markdown/renderer';
 import { PostCoverImage } from '../../projects/[slug]/cover'; // Reusing cover component
-import { ScrollToTopButton } from '@/shared/components/ui/scroll-to-top';
-import Footer from '@/shared/components/layouts/footer';
 import { IArticleDetailResponse } from '@/shared/interfaces/articles';
 import { appName } from '@/shared/data';
 import { ADMIN_URL } from '@/shared/libs/constants';
@@ -138,129 +134,125 @@ async function BlogContent({ params }: { params: Promise<{ slug: string }> }) {
     const data = articleRes.data;
     const prevSlug = slugFromNavigation(articleRes.navigation?.prev);
     const nextSlug = slugFromNavigation(articleRes.navigation?.next);
-    const createdAt = data.createdAt ? new Date(data.createdAt) : null;
+
+    const headings = getMarkdownHeadings(data.content ?? '');
+    const published = formatDate(data.createdAt);
+    const updated = formatDate(data.updatedAt);
+    const editHref = `${ADMIN_URL}/articles/${encodeURIComponent(data.slug)}`;
 
     return (
         <>
             <JsonLd data={postStructuredData(data, itemKeywords(data))} />
-            <div className="max-sm:px-3">
-                <div className='absolute inset-y-0 left-0 right-0 pointer-events-none opacity-60' aria-hidden='true'>
-                    <GridPattern
-                        width={30}
-                        height={30}
-                        x={-1}
-                        y={-1}
-                        className={'mask-[linear-gradient(to_bottom_right,white,transparent,transparent)] '}
+            <main className='mx-auto w-full max-w-6xl px-4 sm:px-6'>
+                <nav aria-label='Breadcrumb' className='mt-6 font-mono text-xs text-muted-foreground sm:mt-10'>
+                    <Link href='/' className='text-muted-foreground hover:text-foreground'>home</Link>
+                    {' / '}
+                    <Link href='/posts' className='text-muted-foreground hover:text-foreground'>posts</Link>
+                    {' / '}
+                    <span className='text-foreground' aria-current='page'>{data.slug}</span>
+                </nav>
+
+                <header className='relative mt-4 border bg-background bg-dot-grid'>
+                    <Brackets />
+                    <TitleStrip
+                        status='published'
+                        cells={[['doc', 'pst'], ['title', 'journal entry'], ...(updated ? [['updated', updated] as [string, string]] : [])]}
                     />
-                </div>
-
-                <article className='relative mx-auto max-w-5xl pt-24 pb-8 sm:px-4 sm:pt-28'>
-                    {data.thumbnail && (
-                        <div className='relative h-64 w-full overflow-hidden rounded-2xl bg-muted sm:h-96 md:h-116'>
-                            <PostCoverImage src={data.thumbnail} alt={data.title} className='aspect-auto object-center rounded-none ring-0 max-sm:rounded-none' />
-                        </div>
-                    )}
-
-                    <div className='mt-8 flex items-center justify-between gap-2 sm:mt-12'>
-                        <Link
-                            href='/posts'
-                            className='inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm font-medium text-primary transition-colors hover:bg-primary/10'
-                        >
-                            <ArrowLeftIcon className='size-4' /> Back to Blogs
-                        </Link>
-                        <a
-                            href={`${ADMIN_URL}/articles/${encodeURIComponent(data.slug)}`}
-                            target='_blank'
-                            rel='noopener noreferrer nofollow'
-                            className='inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm font-medium text-primary transition-colors hover:bg-primary/10'
-                        >
-                            <ExternalLink className='size-4' /> Edit Post
-                        </a>
-                    </div>
-
-                    <header className='mt-6'>
-                        <h1 className='text-4xl font-bold leading-tight tracking-tight text-foreground md:text-5xl'>
-                            {data.title}
-                        </h1>
-
+                    <div className='flex flex-col gap-5 bg-background/60 p-6 sm:p-12'>
                         {(data.tags?.length ?? 0) > 0 && (
-                            <ul className='mt-4 flex flex-wrap gap-2' aria-label='Tags'>
+                            <ul className='flex flex-wrap gap-1.5' aria-label='Tags'>
                                 {(data.tags ?? []).map((tag) => (
                                     <li key={tag.id}>
-                                        <Link
-                                            href={`/posts?tag=${encodeURIComponent(tag.tag)}`}
-                                            className='inline-flex rounded-full bg-muted px-3 py-1 text-xs font-medium text-foreground/80 transition-colors hover:bg-primary/10 hover:text-primary'
-                                        >
-                                            {tag.tag}
+                                        <Link href={`/posts?q=${encodeURIComponent(tag.tag)}`} className='block'>
+                                            <Tag className='bg-card hover:border-primary'>{tag.tag}</Tag>
                                         </Link>
                                     </li>
                                 ))}
                             </ul>
                         )}
-
-                        <div className='mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-foreground/10 pb-8 text-sm text-foreground/60'>
+                        <h1 className='max-w-4xl text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl'>{data.title}</h1>
+                        {data.description && (
+                            <p className='max-w-3xl text-lg leading-relaxed text-foreground/80'>{data.description}</p>
+                        )}
+                        <Readouts
+                            className='max-w-3xl'
+                            items={[
+                                { label: 'published', value: published ? <time dateTime={data.createdAt}>{published}</time> : '—' },
+                                { label: 'reading', value: data.stats?.readingMins !== undefined ? `${data.stats.readingMins} min` : '—' },
+                                { label: 'sections', value: headings.length || '—' },
+                                { label: 'updated', value: updated ? <time dateTime={data.updatedAt}>{updated}</time> : '—' },
+                            ]}
+                        />
+                        <div className='flex flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground'>
                             <Credits article={data} />
-
-                            {createdAt && (
-                                <>
-                                    <span className='flex items-center gap-1.5 whitespace-nowrap'>
-                                        <Calendar className='size-4' />
-                                        <time dateTime={data.createdAt}>
-                                            {createdAt.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-                                        </time>
-                                    </span>
-                                    <span className='flex items-center gap-1.5 whitespace-nowrap'>
-                                        <Clock className='size-4' />
-                                        {formatDistanceToNow(createdAt)} ago
-                                    </span>
-                                </>
-                            )}
-                            {data.stats?.readingMins !== undefined && (
-                                <span className='flex items-center gap-1.5 whitespace-nowrap'>
-                                    <BookOpen className='size-4' />
-                                    {data.stats.readingMins} min read
-                                </span>
-                            )}
+                            <a
+                                href={editHref}
+                                target='_blank'
+                                rel='noopener noreferrer nofollow'
+                                className='font-mono text-xs'
+                            >
+                                edit post ↗
+                            </a>
                         </div>
-                    </header>
+                    </div>
+                </header>
 
-                    {/* Records the read for stats; the count isn't shown on the post. */}
-                    <ViewTracker slug={data.slug} />
+                {data.thumbnail && (
+                    <figure className='relative mt-6 aspect-21/9 overflow-hidden border bg-muted'>
+                        <PostCoverImage src={data.thumbnail} alt={data.title} className='aspect-auto rounded-none object-center ring-0' />
+                    </figure>
+                )}
 
-                    <div className='py-8'>
-                        <div className='mx-auto border-b border-foreground/10 pb-10'>
-                            <MarkdownRenderer content={data.content} />
-                            <div className='mt-10'>
-                                <Reactions slug={data.slug} />
+                {/* Records the read for stats; the count isn't shown on the post. */}
+                <ViewTracker slug={data.slug} />
+
+                <div className='mt-14 flex flex-wrap gap-14'>
+                    {headings.length > 0 && (
+                        <aside aria-label='Contents' className='hidden max-w-60 flex-[1_1_12rem] lg:block'>
+                            <div className='sticky top-8 font-mono text-xs'>
+                                <p className='border-b border-foreground pb-2.5 text-muted-foreground'>{'// contents'}</p>
+                                <ol>
+                                    {headings.map((heading, index) => (
+                                        <li key={heading.id}>
+                                            <a href={`#${heading.id}`} className='flex gap-2.5 border-b border-dashed py-2.5 text-muted-foreground hover:text-foreground'>
+                                                <span className='text-primary'>{String(index + 1).padStart(2, '0')}</span>
+                                                <span>{heading.text}</span>
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ol>
                             </div>
+                        </aside>
+                    )}
+
+                    <article className='min-w-0 max-w-3xl flex-[999_1_32rem]'>
+                        <MarkdownRenderer content={data.content} />
+                        <div className='mt-12 border-t border-dashed pt-8'>
+                            <Reactions slug={data.slug} />
                         </div>
                         <Comments slug={data.slug} />
+                    </article>
+                </div>
 
-                        {(prevSlug || nextSlug) && (
-                            <nav className='mt-10 flex items-center justify-between gap-3' aria-label='More posts'>
-                                {prevSlug ? (
-                                    <Button asChild variant='outline' className='max-sm:px-2'>
-                                        <Link href={`/posts/${encodeURIComponent(prevSlug)}`}>
-                                            <ArrowLeftIcon className='size-4 shrink-0' /> Previous
-                                        </Link>
-                                    </Button>
-                                ) : (<span />)}
-                                {nextSlug ? (
-                                    <Button asChild variant='outline' className='max-sm:px-2'>
-                                        <Link href={`/posts/${encodeURIComponent(nextSlug)}`}>
-                                            Next <ArrowRightIcon className='size-4 shrink-0' />
-                                        </Link>
-                                    </Button>
-                                ) : (<span />)}
-                            </nav>
-                        )}
-                    </div>
-                </article>
-            </div>
+                {(prevSlug || nextSlug) && (
+                    <nav aria-label='More posts' className='mt-20 grid border-l border-t sm:grid-cols-2'>
+                        {prevSlug ? (
+                            <Link href={`/posts/${encodeURIComponent(prevSlug)}`} className='border-b border-r bg-card p-6 font-mono text-sm text-foreground hover:text-primary'>
+                                <span className='block text-[11px] text-muted-foreground'>← previous</span>
+                                <span className='mt-2 block'>{prevSlug}</span>
+                            </Link>
+                        ) : <span className='hidden border-b border-r bg-hatch sm:block' aria-hidden='true' />}
+                        {nextSlug ? (
+                            <Link href={`/posts/${encodeURIComponent(nextSlug)}`} className='border-b border-r bg-card p-6 text-right font-mono text-sm text-foreground hover:text-primary'>
+                                <span className='block text-[11px] text-muted-foreground'>next →</span>
+                                <span className='mt-2 block'>{nextSlug}</span>
+                            </Link>
+                        ) : <span className='hidden border-b border-r bg-hatch sm:block' aria-hidden='true' />}
+                    </nav>
+                )}
+            </main>
 
-            <Footer />
 
-            <ScrollToTopButton />
         </>
     );
 }

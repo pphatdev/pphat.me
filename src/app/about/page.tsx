@@ -1,8 +1,6 @@
 import AboutHero from "./about-hero";
 import { SectionExperience } from "@/app/(home)/experience";
 import { experiencesData } from "@/app/(home)/experience-data";
-import Footer from "@/shared/components/layouts/footer";
-import { GotoTop } from "@/shared/components/layouts/goto-top";
 import { Metadata } from "next";
 import { openGraphBase } from "@/shared/seo/site";
 
@@ -19,9 +17,9 @@ export default function About() {
     return (
         <main className="w-full flex flex-col gap-7 pb-5">
             <AboutHero />
-            <SectionExperience experiences={experiencesData} />
-            <Footer />
-            <GotoTop />
+            <div className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6">
+                <SectionExperience experiences={experiencesData} />
+            </div>
         </main>
     );
 }

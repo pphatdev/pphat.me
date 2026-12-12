@@ -3,7 +3,6 @@ import { ProjectHero } from "./hero";
 import ProjectCard from "@/shared/components/ui/project-card";
 import { Spinner } from "@/shared/components/ui/loading";
 import { BlurFade } from "@/shared/components/background/blur-fade";
-import Footer from "@/shared/components/layouts/footer";
 import { Button } from "@/shared/components/ui/button";
 import { ChevronLeft, ChevronRight, SearchX } from "lucide-react";
 import Link from "next/link";
@@ -134,7 +133,6 @@ export default function Projects({ searchParams }: Props) {
             <Suspense fallback={<div className="w-full min-h-100 flex justify-center items-center"><Spinner variant="bars" /></div>}>
                 <ProjectsContent searchParams={searchParams} />
             </Suspense>
-            <Footer />
         </main>
     );
 }

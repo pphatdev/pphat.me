@@ -1,12 +1,7 @@
 'use client';
 import React, { useState, useEffect } from "react"
 import { useRouter, usePathname, useSearchParams } from "next/navigation"
-import { GridPattern } from "@/shared/components/background/grid-pattern"
-import { BlurFade } from "@/shared/components/background/blur-fade"
-import RainbowEffects from "@/shared/components/background/rainbow-effects"
-import { Input } from "@/shared/components/ui/input"
-import { Search, X } from "lucide-react"
-import { Button } from "@/shared/components/ui/button"
+import { Brackets, TitleStrip } from "@/shared/components/ui/tech"
 
 export const BlogHero = React.memo(() => {
     const router = useRouter();
@@ -62,56 +57,36 @@ export const BlogHero = React.memo(() => {
         setSearchQuery("");
     }, []);
 
-    const pageDescription = "Explore insights, tutorials, and articles on web development.";
-
     return (
-        <div className="min-h-36 mb-10 sm:min-h-60 flex bg-linear-to-b from-primary/10 pt-14 sm:pt-24 to-background flex-col overflow-clip relative items-start justify-center">
-            <RainbowEffects className="opacity-10" />
-            <div className="absolute inset-y-0 left-1/3 right-0 pointer-events-none" aria-hidden="true">
-                <GridPattern
-                    width={30}
-                    height={30}
-                    x={-1}
-                    y={-1}
-                    strokeDasharray={"4 2"}
-                    className={"mask-[radial-gradient(300px_circle_at_center,white,transparent)] absolute w-full "}
-                />
+        <header className="relative mt-6 border bg-background bg-dot-grid sm:mt-10">
+            <Brackets size={10} />
+            <TitleStrip cells={[["dwg", "pst-000"], ["title", "journal index"], ["sheet", "01 / 01"]]} status="published" />
+            <div className="flex flex-wrap items-end justify-between gap-8 p-6 sm:p-12">
+                <div className="max-w-2xl">
+                    <p className="mb-2.5 font-mono text-[13px] text-primary">{"// writing · index"}</p>
+                    <h1 className="font-display text-5xl uppercase sm:text-7xl">Journal</h1>
+                    <p className="mt-4 text-base leading-relaxed text-foreground/80 sm:text-[17px]">
+                        Notes, tutorials and lessons from building for the web: React, Next.js, TypeScript and UI design.
+                    </p>
+                </div>
+                <div role="search" className="flex w-full items-center border bg-card font-mono text-sm focus-within:border-primary sm:max-w-xs">
+                    <label htmlFor="post-search" className="shrink-0 pl-3 text-primary">$ find</label>
+                    <input
+                        id="post-search"
+                        type="search"
+                        placeholder="title, topic…"
+                        value={searchQuery}
+                        onChange={handleInputChange}
+                        className="h-11 min-w-0 flex-1 bg-transparent px-2.5 outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+                    />
+                    {searchQuery && (
+                        <button type="button" onClick={onClearSearch} className="px-3 text-xs text-muted-foreground hover:text-foreground">
+                            clear
+                        </button>
+                    )}
+                </div>
             </div>
-            <div className="w-full p-4 pb-0 sm:px-5 flex flex-col max-w-5xl mx-auto">
-                <BlurFade delay={0.6} inView className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 w-full">
-                    <div className="space-y-2 max-w-2xl">
-                        <h1 className="text-3xl font-bold sm:text-5xl xl:text-6xl/none"> Art<span className="text-left bg-background bg-clip-text bg-no-repeat text-transparent bg-linear-to-r  from-sky-500 via-teal-500 to-green-500 [text-shadow:0_0_rgba(0,0,0,0.1)]">icles</span> </h1>
-                        <p className="text-sm sm:text-base text-foreground/70 leading-relaxed">
-                            {pageDescription}
-                        </p>
-                    </div>
-                    <div className="relative w-full sm:max-w-[18rem]">
-                        <Input
-                            type="text"
-                            placeholder="Search articles..."
-                            value={searchQuery}
-                            onChange={handleInputChange}
-                            className="pl-4 pr-20 h-10 rounded-full border border-foreground/5 bg-background hover:bg-background transition-all"
-                        />
-                        <div className="absolute right-1 top-1/2 transform -translate-y-1/2 flex items-center rounded-full bg-secondary/5 ring-foreground/5 gap-1">
-                            {searchQuery && (
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={onClearSearch}
-                                    className="h-8 w-8 rounded-full"
-                                >
-                                    <X className="w-4 h-4" />
-                                </Button>
-                            )}
-                            <div className="h-8 w-8 rounded-full flex items-center justify-center">
-                                <Search className="text-muted-foreground w-4 h-4" />
-                            </div>
-                        </div>
-                    </div>
-                </BlurFade>
-            </div>
-        </div>
+        </header>
     )
 });
 
