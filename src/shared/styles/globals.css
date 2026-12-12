@@ -343,22 +343,24 @@
 .wf-build-line {
   animation: wf-build-line 0.4s ease-out both;
 }
-/* The workflow header plays in first (Reveal, workflow.tsx): once the section is marked pending
-   its pieces wait hidden; when shown, each plays at its `--at` step. `.wf-wipe` pieces are
-   plotted left → right (a clip wipe), the rest rise in like the flow's cards. */
-@keyframes wf-wipe {
+/* Sections play in on first view (Reveal, src/app/(home)/reveal.tsx): once a section is marked
+   pending its `.reveal` pieces wait hidden; when shown, each plays at its `--at` step (110ms).
+   `.reveal-wipe` pieces (headings, headlines) are plotted left → right with a clip wipe, the rest
+   rise in like the workflow's cards. Don't put `.reveal` on an element that uses `translate-*`:
+   the keyframes fill `translate`. */
+@keyframes reveal-wipe {
   from { opacity: 0; clip-path: inset(0 100% 0 0); }
   to { opacity: 1; clip-path: inset(0 0 0 0); }
 }
-[data-reveal="pending"] .wf-head {
+[data-reveal="pending"] .reveal {
   opacity: 0;
 }
-[data-reveal="shown"] .wf-head {
+[data-reveal="shown"] .reveal {
   animation: wf-build 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: calc(var(--at, 0) * 110ms);
 }
-[data-reveal="shown"] .wf-head.wf-wipe {
-  animation-name: wf-wipe;
+[data-reveal="shown"] .reveal.reveal-wipe {
+  animation-name: reveal-wipe;
   animation-duration: 0.7s;
 }
 @media (prefers-reduced-motion: reduce) {
