@@ -1,126 +1,108 @@
-"use client";
-
-import { BlurFade } from "@/shared/components/background/blur-fade";
-import RainbowEffects from "@/shared/components/background/rainbow-effects";
-import { Badge } from "@/shared/components/ui/badge";
-import { Cover } from "@/shared/components/ui/cover";
-import { FlipWords } from "@/shared/components/ui/flip-words";
-import MagneticArea from "@/shared/components/ui/magnetic-area";
-import { Skills } from "@/shared/components/ui/skills";
-import { ThemeToggle } from "@/shared/components/ui/theme-switch";
-import { appDescriptions, appName, appPositions } from "@/shared/data";
-import { cn } from "@/shared/libs/utils";
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useCallback } from "react";
-import type { LatestPost } from "./latest-post";
+import { appName } from "@/shared/data";
+import { IArticle } from "@/shared/interfaces/articles";
+import { StackItem, StackMarquee } from "@/shared/components/tech/StackMarquee";
+import { TechField } from "@/shared/components/tech/TechField";
+import { JetGame } from "@/shared/components/tech/JetGame";
+import { formatDate } from "@/shared/components/ui/post-tile";
+import { LABEL } from "@/shared/components/ui/tech";
+import { PostTicker, type TickerPost } from "@/shared/components/tech/PostTicker";
+import type { CurrentRole } from "./profile";
+import { HeroTerminal, type TerminalPost } from "./hero-terminal";
+import { RotatingWords } from "./rotating-words";
 
+const FEED_SIZE = 5;
+const JET_LOGOS = 20;
+const TICKER_SIZE = 10;
+/** The headline's first line, in turn. */
+const HEADLINE_FIRST = ["Design it.", "Develop it."];
+const FIRST_YEAR = 2020;
 
-export default function HeroSection({ latestPost }: { latestPost?: LatestPost | null }) {
+/** A stack keyword in the intro: set in the foreground colour so it stands out of the muted copy. */
+const Kw = ({ children }: { children: React.ReactNode }) => <span className="text-foreground">{children}</span>;
 
-    // Falls back to the blog index when the API is unavailable.
-    const latestBlogHref = latestPost ? `/posts/${encodeURIComponent(latestPost.slug)}` : `/posts`;
-    const latestBlogLabel = latestPost?.title ?? 'New Blog';
-    const latestBlogAria = latestPost ? `New blog post: ${latestPost.title}` : 'New blog';
-
-    const loadImage = (src: string): Promise<HTMLImageElement> =>
-        new Promise<HTMLImageElement>(resolve => {
-            const img = new Image();
-            img.onload = () => resolve(img);
-            img.src = src;
-        });
-
-    const renderCanvas = useCallback((canvas: HTMLCanvasElement | null): void => {
-        if (!canvas) return;
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        canvas.width = 360;
-        canvas.height = 360;
-
-        Promise.all([
-            loadImage('/assets/gallery/WEBP/IMG_1915.webp'),
-            loadImage('/assets/masks/mask.png')
-        ]).then(([img, mask]) => {
-            const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
-            const x = (canvas.width - img.width * scale) / 2;
-            const y = (canvas.height - img.height * scale) / 2;
-
-            ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
-            ctx.globalCompositeOperation = 'destination-in';
-            ctx.drawImage(mask, 0, 0, 350, 350);
-        });
-    }, []);
-
+/**
+ * Full-screen home hero on the blueprint backdrop (skills.pphat.me's home): a ticker
+ * of the latest posts; a dot-matrix headline, intro and two calls to action beside an interactive
+ * shell (fig. 1, `hero-terminal.tsx`); the jet game behind them; then the tech stack in
+ * two scrolling rows along the bottom edge, the second just below the fold.
+ */
+export function HeroSection({ posts, totalPosts, role, agents, stack }: {
+    posts: IArticle[];
+    totalPosts: number;
+    role?: CurrentRole;
+    /** AI agents, for the first stack row. */
+    agents: StackItem[];
+    stack: StackItem[];
+}) {
+    const short = (post: IArticle): TerminalPost & TickerPost => ({
+        title: post.title,
+        slug: post.slug,
+        date: formatDate(post.createdAt)?.replace(/, \d{4}$/, "") ?? null,
+    });
+    const terminalPosts = posts.slice(0, FEED_SIZE).map(short);
+    const tickerPosts = posts.slice(0, TICKER_SIZE).map(short);
+    // the jet game's falling targets: stack logos, at most JET_LOGOS (each one ships to the client)
+    const logos = stack.flatMap((s) => (s.svg ? [s.svg] : [])).slice(0, JET_LOGOS);
+    const years = new Date().getUTCFullYear() - FIRST_YEAR;
 
     return (
-        <section id="hero" className="w-full pt-20 xl:pt-48 p-5 flex items-center min-h-screen justify-center mx-auto h-full overflow-x-hidden relative">
-            <h1 className="sr-only">{appName}</h1>
-            <p className="sr-only">{appDescriptions}</p>
+        <section id="hero" aria-labelledby="hero-h" style={{ "--stack-row": "calc(3rem + 1px)" } as React.CSSProperties} className="relative flex min-h-[calc(100svh-5rem+var(--stack-row))] flex-col overflow-hidden border-b border-border md:min-h-[calc(100svh-6rem+var(--stack-row))] dock:-mx-12 dock:min-h-[calc(100svh+var(--stack-row))] sm:dock:-mx-18">
+            <div className="absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_center,black_45%,transparent_85%)]">
+                <TechField />
+            </div>
 
-            <div className="flex max-w-5xl justify-center mx-auto lg:-translate-y-20 max-md:justify-start z-20 flex-col lg:flex-row md:h-full items-center gap-4" aria-label="Introduction">
-                <div className="px-2 sm:p-10 w-full max-w-3xl">
-                    <BlurFade delay={0.1} inView>
-                        <div className="mb-2 flex justify-center md:justify-start">
-                            <Link href={latestBlogHref} aria-label={latestBlogAria} className="group inline-flex">
-                                <Badge variant="outline" className="max-w-[min(90vw,42rem)] rounded-full hover:border bg-primary/10 px-3 py-1 text-sm font-medium text-primary transition-colors hover:bg-primary/15" title={latestBlogLabel} >
-                                    <span className="flex min-w-0 items-center gap-2">
-                                        <span className="relative flex size-2 shrink-0">
-                                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary/60" />
-                                            <span className="relative inline-flex size-2 rounded-full bg-primary" />
-                                        </span>
-                                        <span className="shrink-0">New </span>
-                                        <span className="text-primary/60">|</span>
-                                        <span className="truncate text-foreground">{latestBlogLabel}</span>
-                                        <span className="ml-1 inline-flex w-0 overflow-hidden transition-[width] duration-200 group-hover:w-4">
-                                            <ArrowRight className="h-3.5 w-3.5 shrink-0 -translate-x-1 opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
-                                        </span>
-                                    </span>
-                                </Badge>
+            {/* latest posts ticker; the hero runs edge to edge under the rails, its lines do too, its content keeps clear of them */}
+            <div className="border-b border-dashed border-border bg-background/70 backdrop-blur-sm dock:px-12 sm:dock:px-18">
+                <PostTicker posts={tickerPosts} />
+            </div>
+
+            <div className="relative flex flex-1 dock:px-12 sm:dock:px-18">
+                <JetGame logos={logos} className="absolute inset-0 h-full w-full" />
+                <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 content-center items-center gap-12 lg:items-stretch px-4 py-10 sm:px-6 lg:py-[clamp(1.5rem,5vh,3.5rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-10">
+                    {/* headline */}
+                    <div className="flex min-w-0 flex-col gap-6 lg:gap-[clamp(1rem,3vh,1.5rem)]">
+                        <span className={LABEL}>
+                            <span className="text-primary">{"//"}</span> {appName.toLowerCase()} <span className="text-muted-foreground/50">· front-end &amp; ui/ux · phnom penh</span>
+                        </span>
+                        <h1 id="hero-h" className="font-display text-[clamp(1.75rem,8.5vw,3rem)] font-normal uppercase leading-[1.02] text-foreground sm:text-6xl lg:text-[clamp(2.5rem,min(8.5vh,5.2vw),4.5rem)]">
+                            <span className="sr-only">{appName}, front-end developer and UI/UX designer: {HEADLINE_FIRST.join(" ")} </span>
+                            {/* the first line cycles through HEADLINE_FIRST, letter by letter */}
+                            <RotatingWords words={HEADLINE_FIRST} /> Build it. <span className="text-primary">Ship it.</span>
+                        </h1>
+                        <p className="max-w-md text-base leading-relaxed text-muted-foreground sm:text-[17px]">
+                            I&apos;m <b className="font-semibold text-foreground">PPhat</b>, a senior front-end developer and UI/UX designer in Phnom Penh, Cambodia.{" "}
+                            {years} years taking products from Figma to production with <Kw>React</Kw>, <Kw>Next.js</Kw>, <Kw>TypeScript</Kw> and{" "}
+                            <Kw>Laravel</Kw>, and writing up what I learn along the way.
+                        </p>
+                        <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
+                            <a href="#journal" className="inline-flex h-10 items-center gap-2 bg-foreground px-4 font-bold uppercase tracking-widest text-background transition-opacity hover:opacity-85">
+                                read the journal <span aria-hidden="true">↓</span>
+                            </a>
+                            <Link href="/about" className="inline-flex h-10 items-center gap-2 border border-border bg-background/70 px-4 uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground">
+                                about me <span aria-hidden="true">→</span>
                             </Link>
                         </div>
-                    </BlurFade>
-                    <BlurFade delay={0.15} inView>
-                        <div className="text-3xl text-center md:text-left md:text-6xl font-bold">
-                            <div className="relative mx-auto inline-block w-max filter-[drop-shadow(0px_1px_3px_rgba(27,37,80,0.14))]">
-                                <div className="relative bg-clip-text text-transparent bg-no-repeat bg-linear-to-r from-sky-500 via-teal-500 to-green-500 py-4 [text-rendering:optimizeLegibility]">
-                                    <span className="mr-2 -ml-0.5 font-sans [font-display:swap]">{`Hi I'm`}</span>
-                                </div>
-                            </div>
-                            <Cover>{appName}</Cover>
-                        </div>
-                    </BlurFade>
-                    <div className="max-md:text-xl text-2xl text-center h-fit md:text-left font-semibold">
-                        <FlipWords words={appPositions} />
                     </div>
 
-                    <BlurFade delay={0.50} inView className="mt-10 relative flex text-foreground/90 flex-col gap-4 text-center max-w-full md:text-left">
-                        {appDescriptions.split('\n\n').map((description, index) => (
-                            <p key={index} dangerouslySetInnerHTML={{ __html: description }} />
-                        ))}
-                    </BlurFade>
-
-                    <BlurFade delay={0.60} inView>
-                        <Skills />
-                    </BlurFade>
-
-                    <BlurFade delay={0.70} inView>
-                        <div className="flex flex-col z-50 justify-center sm:justify-start sm:flex-row items-center gap-4 mt-6 max-md:px-3">
-                            <MagneticArea>
-                                <ThemeToggle />
-                            </MagneticArea>
-                        </div>
-                    </BlurFade>
+                    {/* fig. 1: an interactive shell */}
+                    <HeroTerminal
+                        posts={terminalPosts}
+                        totalPosts={totalPosts}
+                        name={appName.toLowerCase()}
+                        role={role ? `${role.title} @ ${role.company}`.toLowerCase() : "senior front-end developer"}
+                        agents={agents.map((a) => a.title)}
+                        stack={stack.map((s) => s.title)}
+                    />
                 </div>
+            </div>
 
-                <BlurFade delay={0.25} inView className={cn("order-first relative mt-10 lg:min-h-72 min-w-72 sm:mt-0 shrink-0 lg:order-last flex max-md:w-40 mx-auto flex-col items-center justify-center")}>
-                    <MagneticArea className="max-sm:w-56 w-72 aspect-square relative">
-                        <canvas ref={renderCanvas} className="h-full w-full bg-center m-1" />
-                        <RainbowEffects className="opacity-20" />
-                    </MagneticArea>
-                </BlurFade>
+            {/* bottom edge: AI agents, then the stack, in two rows. The hero is one screen plus one stack row
+                (`--stack-row`: a 3rem chip + the 1px rule between rows) tall, so the first screen ends after
+                the first row and the second comes up on scroll. Its line runs edge to edge; the chips sit between the rails. */}
+            <div className="border-t border-border bg-background/70 backdrop-blur-sm dock:px-12 sm:dock:px-18">
+                <StackMarquee rows={[agents, stack]} label="Agents & stack" />
             </div>
         </section>
-    )
+    );
 }
