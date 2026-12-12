@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { IconBrandFacebook, IconBrandGithub, IconBrandLinkedin, IconBrandX, IconMail, type Icon } from "@tabler/icons-react";
 import { appName, contactData } from "@/shared/data";
 import { Brackets } from "@/shared/components/tech/Brackets";
 import { LABEL, Tag, TitleStrip } from "@/shared/components/ui/tech";
@@ -9,8 +10,14 @@ const FIRST_YEAR = 2020;
 const DISPLAY_NAME = "Sophat LEAT";
 /** Looking for work: the status reads "open to work" and the portrait frame animates. */
 const OPEN_TO_WORK = true;
-/** Short tags for the social links under the name (titles from contact.json). */
-const SOCIAL_ABBR: Record<string, string> = { GitHub: "gh", LinkedIn: "in", Facebook: "fb", X: "x", Email: "mail" };
+/** Icons for the social links under the name (keyed by contact.json titles). */
+const SOCIAL_ICON: Record<string, Icon> = {
+    GitHub: IconBrandGithub,
+    LinkedIn: IconBrandLinkedin,
+    Facebook: IconBrandFacebook,
+    X: IconBrandX,
+    Email: IconMail,
+};
 const FOCUS = ["react", "next.js", "typescript", "laravel", "figma"];
 /** Phnom Penh, for the portrait's coordinate readout. */
 const COORDS = "11.56°n · 104.92°e";
@@ -125,19 +132,24 @@ export function ProfileHeader({ totalPosts, totalProjects, topics, role }: {
                         <h2 id="author-h" className="font-display text-4xl font-normal uppercase leading-[1.05] text-foreground sm:text-5xl">
                             {DISPLAY_NAME}
                         </h2>
-                        {/* every social profile, as mono `ab handle` links (from contact.json, shared with /contact) */}
+                        {/* every social profile, as mono `icon handle` links (from contact.json, shared with /contact) */}
                         <ul aria-label="Social profiles" className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-muted-foreground">
                             {contactData.map((social) => {
                                 const external = !social.href.startsWith("mailto:");
+                                const SocialIcon = SOCIAL_ICON[social.title];
                                 return (
                                     <li key={social.title}>
                                         <a
                                             href={social.href}
                                             {...(external ? { target: "_blank", rel: "noopener noreferrer me" } : {})}
                                             aria-label={`${social.title}: ${social.handle}`}
-                                            className="group inline-flex items-baseline gap-1.5 transition-colors hover:text-foreground"
+                                            className="group inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
                                         >
-                                            <span className="text-[10px] uppercase tracking-widest text-primary/70 group-hover:text-primary">{SOCIAL_ABBR[social.title] ?? social.title}</span>
+                                            {SocialIcon ? (
+                                                <SocialIcon aria-hidden="true" size={14} stroke={1.75} className="text-primary/70 group-hover:text-primary" />
+                                            ) : (
+                                                <span className="text-[10px] uppercase tracking-widest text-primary/70 group-hover:text-primary">{social.title}</span>
+                                            )}
                                             <span>{social.handle}</span>
                                         </a>
                                     </li>
