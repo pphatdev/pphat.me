@@ -1,49 +1,39 @@
-import { Aladin, Kantumruy_Pro, Noto_Color_Emoji, Open_Sans, Poppins, Srisakdi } from "next/font/google";
+import { Bitcount_Grid_Double, JetBrains_Mono, Kantumruy_Pro, Plus_Jakarta_Sans } from "next/font/google";
 
-export const aladin = Aladin({
-    variable: "--font-aladin",
-    weight: ["400"],
+/** Body and UI text. */
+export const plusJakarta = Plus_Jakarta_Sans({
+    variable: "--font-jakarta",
     subsets: ["latin"],
     display: "swap",
     preload: true,
 });
 
-export const srisakdi = Srisakdi({
-    variable: "--font-srisakdi",
-    weight: ["400"],
-    subsets: ["latin"],
-    display: "swap",
-    preload: false,
-});
-
-export const poppins = Poppins({
-    variable: "--font-poppins",
-    weight: ["400", "500", "600", "700"],
+/** Labels, readouts and code. */
+export const jetbrainsMono = JetBrains_Mono({
+    variable: "--font-jetbrains",
     subsets: ["latin"],
     display: "swap",
     preload: true,
 });
 
+/** Dot-matrix display face: large uppercase type only (text-4xl and up). */
+export const bitcount = Bitcount_Grid_Double({
+    variable: "--font-bitcount",
+    weight: "400",
+    subsets: ["latin"],
+    display: "swap",
+    preload: true,
+    // next/font has no metrics for this face, so it can't build a size-adjusted fallback
+    // (it warns "Failed to find font override values"). Skip it: --font-display falls back
+    // to JetBrains Mono, and the display type is short uppercase lines, so a swap barely shifts.
+    adjustFontFallback: false,
+    fallback: ["ui-monospace", "monospace"],
+});
+
+/** Khmer fallback for the sans stack (names, the ស mark). */
 export const kantumruyPro = Kantumruy_Pro({
     variable: "--font-kantumruy",
-    weight: ["400", "500", "600", "700"],
-    subsets: ["latin"],
-    display: "swap",
-    preload: false,
-});
-
-export const openSans = Open_Sans({
-    variable: "--font-open-sans",
-    weight: ["400", "700"],
-    subsets: ["latin"],
-    display: "swap",
-    preload: false,
-});
-
-export const notoColorEmoji = Noto_Color_Emoji({
-    variable: "--font-noto-emoji",
-    weight: ["400"],
-    subsets: ["emoji"],
+    subsets: ["khmer"],
     display: "swap",
     preload: false,
 });

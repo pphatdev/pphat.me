@@ -47,7 +47,6 @@ const SANITIZE_SCHEMA: SanitizeSchema = {
         src: [...(defaultSchema.protocols?.src ?? []), 'data'],
     },
 };
-const CODE_FONT_FAMILY = '"Fira Code", "JetBrains Mono", "Source Code Pro", "Cascadia Code", monospace';
 
 function extractText(node: React.ReactNode): string {
     if (typeof node === 'string' || typeof node === 'number') {
@@ -77,6 +76,53 @@ function createHeadingId(text: string): string {
         .replace(/^-|-$/g, '');
 
     return slug || DEFAULT_HEADING_ID;
+}
+
+export interface MarkdownHeading {
+    id: string;
+    text: string;
+}
+
+/**
+ * The `##` headings of a markdown document with the ids the renderer gives
+ * them, for a table of contents. Ids are counted across every heading level,
+ * as the renderer does, so duplicates get the same `-2`, `-3` suffixes.
+ * Headings written as raw HTML are not listed.
+ */
+export function getMarkdownHeadings(markdown: string): MarkdownHeading[] {
+    const counts = new Map<string, number>();
+    const headings: MarkdownHeading[] = [];
+    let fence: string | null = null;
+
+    for (const line of markdown.split(/\r?\n/)) {
+        const fenceMatch = /^\s{0,3}(`{3,}|~{3,})/.exec(line);
+        if (fenceMatch) {
+            const marker = fenceMatch[1][0];
+            if (fence === null) fence = marker;
+            else if (fence === marker) fence = null;
+            continue;
+        }
+        if (fence !== null) continue;
+
+        const match = /^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/.exec(line);
+        if (!match) continue;
+
+        const text = match[2]
+            .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+            .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+            .replace(/<[^>]+>/g, '')
+            .replace(/[*~`]/g, '')
+            .trim();
+        const baseId = createHeadingId(text);
+        const count = counts.get(baseId) ?? 0;
+        counts.set(baseId, count + 1);
+
+        if (match[1].length === 2) {
+            headings.push({ id: count === 0 ? baseId : `${baseId}-${count + 1}`, text });
+        }
+    }
+
+    return headings;
 }
 
 function createMarkdownComponents(): Components {
@@ -109,8 +155,7 @@ function createMarkdownComponents(): Components {
             if (!isBlock) {
                 return (
                     <code
-                        className={cn('rounded bg-muted px-1 py-0.5 font-mono text-sm', className)}
-                        style={{ fontFamily: CODE_FONT_FAMILY }}
+                        className={cn('font-mono', className)}
                         {...props}
                     >
                         {children}
@@ -176,22 +221,23 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
     return (
         <div
             className={cn(
-                'prose dark:prose-invert max-w-none',
-                'prose-headings:font-bold prose-headings:tracking-tight',
-                'prose-h1:mt-2 prose-h1:text-3xl prose-h1:font-medium prose-h1:tracking-tight prose-h1:text-gray-950 dark:prose-h1:text-white',
-                'prose-h2:mb-6 prose-h2:text-lg prose-h2:font-semibold prose-h2:tracking-tight prose-h2:text-gray-950 dark:prose-h2:text-white',
-                'prose-h3:text-2xl prose-h3:mb-4 prose-h3:mt-8 prose-h3:leading-snug',
-                'prose-h4:text-xl prose-h4:mb-3 prose-h4:mt-6 prose-h4:leading-snug',
-                'prose-h5:text-lg prose-h5:mb-2 prose-h5:mt-5 prose-h5:leading-normal',
-                'prose-h6:text-base prose-h6:mb-2 prose-h6:mt-4 prose-h6:leading-normal prose-h6:font-semibold',
-                'prose-p:mt-6 prose-p:text-base/7 prose-p:text-gray-700 dark:prose-p:text-gray-300',
-                'prose-a:text-primary prose-a:no-underline hover:prose-a:underline',
-                'prose-blockquote:border-l-4 prose-blockquote:border-primary/30 prose-blockquote:pl-4 prose-blockquote:italic',
-                'prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:font-mono',
+                'post-body prose dark:prose-invert max-w-none text-[17px] leading-[1.75] text-foreground/85 sm:text-lg',
+                'prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-foreground prose-headings:scroll-mt-24',
+                'prose-h1:mt-2 prose-h1:text-3xl',
+                'prose-h2:mt-12 prose-h2:mb-4 prose-h2:text-[26px] prose-h2:leading-tight sm:prose-h2:text-[28px]',
+                'prose-h3:text-xl prose-h3:mb-3 prose-h3:mt-8 prose-h3:leading-snug',
+                'prose-h4:text-lg prose-h4:mb-2 prose-h4:mt-6',
+                'prose-h5:text-base prose-h5:mb-2 prose-h5:mt-5',
+                'prose-h6:text-sm prose-h6:mb-2 prose-h6:mt-4 prose-h6:font-semibold',
+                'prose-p:my-5 prose-p:text-inherit prose-li:text-inherit prose-strong:text-foreground',
+                'prose-a:text-primary prose-a:underline prose-a:underline-offset-3 prose-a:decoration-primary/40 hover:prose-a:decoration-primary',
+                'prose-blockquote:border-l-2 prose-blockquote:border-foreground prose-blockquote:pl-6 prose-blockquote:not-italic prose-blockquote:text-xl prose-blockquote:font-semibold prose-blockquote:text-foreground',
+                'prose-code:border prose-code:bg-muted prose-code:px-1.5 prose-code:py-px prose-code:text-[0.85em] prose-code:font-normal prose-code:font-mono prose-code:before:content-none prose-code:after:content-none',
                 'prose-pre:m-0 prose-pre:bg-transparent prose-pre:p-0 prose-pre:shadow-none prose-pre:ring-0 prose-pre:rounded-none prose-pre:text-inherit prose-pre:overflow-visible',
                 'prose-pre:before:content-none prose-pre:after:content-none',
-                'prose-img:rounded-lg prose-img:shadow-md',
-                'prose-ul:list-disc prose-ol:list-decimal',
+                'prose-img:rounded-none prose-img:border',
+                'prose-hr:border-dashed prose-th:font-mono prose-th:text-xs prose-th:uppercase',
+                'prose-ul:list-disc prose-ol:list-decimal prose-li:marker:text-primary',
                 'prose-li:mb-0',
                 className
             )}

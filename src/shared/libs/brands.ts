@@ -37,6 +37,8 @@ export function getSkill(title: string, fileName?: string): { title: string; svg
         `design/${name}.svg`,
         `office/${name}.svg`,
         `deploy/${name}.svg`,
+        `ai/${name}.svg`,
+        `provider/${name}.svg`,
         `stacks/${name}.png`,
         `stacks/${name}.jpg`,
     ];

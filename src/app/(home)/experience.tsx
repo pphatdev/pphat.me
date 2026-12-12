@@ -1,58 +1,71 @@
-'use client'
-
-import Image from "next/image";
-import { motion } from 'framer-motion';
-import { ExperienceCard } from "@/shared/components/ui/experience-card";
-import { cn } from "@/shared/libs/utils";
 import { CompaniesProps } from "@/shared/hooks/skills";
-import { Badge } from "@/shared/components/ui/badge";
-import { Title } from "@/shared/components/ui/title";
+import { Brackets } from "@/shared/components/tech/Brackets";
+import { GroupHeading } from "@/shared/components/ui/tech";
 
+interface Role {
+    company: string;
+    title: string;
+    date: string;
+    skills: string[];
+}
 
-export const SectionExperience = ({ experiences }: { experiences: CompaniesProps[] }) => {
+const SHOWN_SKILLS = 6;
+
+/** Company → roles, oldest first, so the pipeline reads left to right like a timeline. */
+function toRoles(companies: CompaniesProps[]): Role[] {
+    const startYear = (date: string) => Number(/\d{4}/.exec(date)?.[0] ?? 0);
+    return companies
+        .flatMap((company) =>
+            company.works.map((work) => ({
+                company: company.title,
+                title: work.title,
+                date: work.date,
+                skills: work.skills.map((skill) => skill.title.toLowerCase()),
+            })),
+        )
+        .sort((a, b) => startYear(a.date) - startYear(b.date));
+}
+
+/**
+ * Work history as a bracketed pipeline (after skills.pphat.me's `[01] detect → [04] lock`
+ * steps): one cell per role, oldest first. Shared by the home and about pages.
+ */
+export function SectionExperience({ experiences }: { experiences: CompaniesProps[] }) {
+    const roles = toRoles(experiences);
 
     return (
-        <motion.section
-            variants={{
-                hidden: { opacity: 0, y: 20 },
-                visible: { opacity: 0.9, y: 0, transition: { duration: 0.6, delay: 0.2 } }
-            }}
-            initial="hidden"
-            animate="visible"
-            className='max-w-5xl flex flex-col relative items-center justify-center mx-auto'>
-
-            <div className="mx-auto max-w-6xl w-full sm:my-10">
-
-                <Badge variant="outline" className='py-1.5 px-3 lg:ml-5'>Experience</Badge>
-
-                <Title as='h2' title={['Work', 'Timeline']} description={`With over 5 years of experience in frontend development, I have honed my skills in creating dynamic and user-friendly web applications. My journey has taken me from content writing and UI/UX design to becoming a Senior Frontend Developer at TURBOTECH, where I lead projects that blend technical excellence with innovative design.`} />
-
-                <div className="w-full sm:pl-7">
-                    <div className="relative max-sm:p-4 sm:pb-12 max-sm:border-t sm:ml-[calc(2rem+1px)] mt-10 md:ml-[calc(3.5rem+1px)] lg:ml-[max(calc(14.5rem+1px),calc(100%-68rem))]">
-                        <div className="hidden absolute top-3 bottom-0 right-full mr-7 md:mr-13 w-px bg-foreground/20 sm:block"> </div>
-                        <div className="flex flex-col gap-12">
-                            {experiences.map(({ works, title, logo }, index) => (
-                                <div key={index} className="flex flex-col">
-                                    <div className={cn(`flex gap-2 items-center pb-10 md:-translate-x-16`, index === 0 ? "max-sm:mt-0" : "max-sm:mt-10")}>
-                                        {logo && <Image src={`/${logo}`} alt="Avatar" className="object-cover size-6 bg-background border max-sm:rounded-none rounded-md" width={32} height={32} />}
-                                        <h2 className="text-xl font-bold text-foreground/80"> {title} </h2>
-                                    </div>
-                                    <div className="flex flex-col gap-5 space-y-12">
-                                        {works.map((item, index) => (
-                                            <ExperienceCard
-                                                key={index}
-                                                date={item.date}
-                                                title={item.title}
-                                                skills={item.skills}
-                                            />
-                                        ))}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </motion.section>
-    )
+        <section id="experience" aria-labelledby="experience-h" className="scroll-mt-24 pt-10">
+            <GroupHeading id="experience-h" label="experience" count={roles.length} />
+            <ol className="relative grid grid-cols-1 border border-border sm:grid-cols-2 lg:grid-cols-4">
+                <Brackets size={10} inset={-1} />
+                {roles.map((role, i) => {
+                    const current = /present/i.test(role.date);
+                    const extra = role.skills.length - SHOWN_SKILLS;
+                    return (
+                        <li
+                            key={`${role.company}-${role.title}`}
+                            className="flex flex-col gap-3 border-border p-5 max-lg:not-last:border-b sm:max-lg:odd:border-r lg:not-last:border-r"
+                        >
+                            <span className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                                <span><span className="tabular-nums text-muted-foreground/60">[{String(i + 1).padStart(2, "0")}]</span> {role.date.replace(" - ", " → ")}</span>
+                                {current && <span className="flex items-center gap-1.5 text-primary"><i className="size-1.5 bg-primary" aria-hidden="true" />now</span>}
+                            </span>
+                            <span className="flex flex-col gap-1">
+                                <span className="text-[15px] font-bold leading-snug text-foreground">{role.title}</span>
+                                <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70">{role.company}</span>
+                            </span>
+                            {role.skills.length > 0 && (
+                                <ul aria-label="Skills" className="mt-auto flex flex-wrap gap-1 font-mono text-[10px] text-muted-foreground">
+                                    {role.skills.slice(0, SHOWN_SKILLS).map((skill) => (
+                                        <li key={skill} className="border border-border px-1.5">{skill}</li>
+                                    ))}
+                                    {extra > 0 && <li className="px-1.5 text-muted-foreground/60">+{extra}</li>}
+                                </ul>
+                            )}
+                        </li>
+                    );
+                })}
+            </ol>
+        </section>
+    );
 }

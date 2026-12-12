@@ -3,6 +3,10 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Docked nav rail on the left: only where it fits beside the 72rem content (matches skills.pphat.me) */
+/* Rails (nav docked on the left, secondary nav on the right) on every screen tall enough for them. */
+@custom-variant dock (@media (min-height: 42.5rem));
+
 @property --tw-gradient-from {
   syntax: "<color>";
   inherits: false;
@@ -11,15 +15,36 @@
 
 @theme inline {
 
-  /* Fonts */
-  --font-sans: var(--font-sans);
-  --font-aladin: var(--font-aladin);
-  --font-srisakdi: var(--font-srisakdi);
-  --font-open-sans: var(--font-open-sans);
+  /* Fonts (next/font variables are set on <body>, see src/shared/libs/fonts.ts) */
+  --font-sans: var(--font-jakarta), var(--font-kantumruy), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+  /* Kantumruy Pro after JetBrains Mono: Khmer text (post titles in the terminal) gets a matching face, not a system fallback */
+  --font-mono: var(--font-jetbrains), var(--font-kantumruy), ui-monospace, SFMono-Regular, monospace;
+  --font-display: var(--font-bitcount), var(--font-jetbrains), monospace;
 
   /* Colors */
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--foreground));
+  --color-popover: hsl(var(--card));
+  --color-popover-foreground: hsl(var(--foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--border));
+  --color-ring: hsl(var(--ring));
+  --color-success: hsl(var(--success));
+  --color-warning: hsl(var(--warning));
+
+  /* Code and terminal surfaces: dark in both themes */
+  --color-code: hsl(var(--code));
+  --color-code-header: hsl(var(--code-header));
+  --color-code-border: hsl(var(--code-border));
+  --color-code-foreground: hsl(var(--code-foreground));
+  --color-code-muted: hsl(var(--code-muted));
+  --color-code-accent: hsl(var(--code-accent));
 
   --color-primary: hsl(var(--primary));
   --color-primary-foreground: hsl(var(--primary-foreground));
@@ -129,34 +154,45 @@
 
 @layer base {
   :root {
-    --font-sans: "Poppins", "Roboto", "Kantumruy Pro", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
-    --font-aladin: "Aladin", "Aladin Fallback";
-    --font-srisakdi: "Srisakdi", system-ui;
-    --font-open-sans: "Open Sans", sans-serif;
+    --background: 150 20% 99%;
+    --foreground: 200 20% 10%;
+    --card: 0 0% 100%;
+    --muted: 160 14% 95%;
+    --muted-foreground: 200 8% 36%;
+    --accent: 156 55% 94%;
+    --accent-foreground: 162 88% 20%;
+    --border: 160 12% 88%;
+    --ring: 162 80% 32%;
+    --success: 152 76% 36%;
+    --warning: 38 92% 40%;
 
-    --background: 0 0% 100%;
-    --foreground: 240 10% 11%;
+    --primary: 162 88% 26%;
+    --primary-foreground: 0 0% 100%;
+    --primary-muted: 200 8% 36%;
+    --primary-muted-foreground: 162 88% 26%;
+    --primary-accent: 200 20% 10%;
+    --primary-accent-foreground: 162 88% 26%;
 
-    --primary: 163 96% 25%;
-    --primary-foreground: 0 0% 98%;
-    --primary-muted: 240 3.8% 46.1%;
-    --primary-muted-foreground: 163 96% 25%;
-    --primary-accent: 240 5.9% 10%;
-    --primary-accent-foreground: 163 96% 25%;
+    --secondary: 160 14% 95%;
+    --secondary-foreground: 200 20% 10%;
+    --secondary-muted: 200 8% 36%;
+    --secondary-muted-foreground: 162 88% 26%;
+    --secondary-accent: 200 20% 10%;
+    --secondary-accent-foreground: 162 88% 26%;
 
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --secondary-muted: 240 3.8% 46.1%;
-    --secondary-muted-foreground: 163 96% 25%;
-    --secondary-accent: 240 5.9% 10%;
-    --secondary-accent-foreground: 163 96% 25%;
+    --destructive: 0 72% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --destructive-muted: 200 8% 36%;
+    --destructive-muted-foreground: 0 72% 46%;
+    --destructive-accent: 200 20% 10%;
+    --destructive-accent-foreground: 0 72% 46%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --destructive-muted: 240 3.8% 46.1%;
-    --destructive-muted-foreground: 163 96% 25%;
-    --destructive-accent: 240 5.9% 10%;
-    --destructive-accent-foreground: 163 96% 25%;
+    --code: 205 30% 7%;
+    --code-header: 205 24% 10%;
+    --code-border: 205 22% 18%;
+    --code-foreground: 205 25% 88%;
+    --code-muted: 205 10% 56%;
+    --code-accent: 199 92% 60%;
 
     --color-1: 0 100% 63%;
     --color-2: 270 100% 63%;
@@ -164,49 +200,70 @@
     --color-4: 195 100% 63%;
     --color-5: 90 100% 63%;
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 163 96% 25%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 163 96% 25%;
+    --sidebar-background: 150 20% 99%;
+    --sidebar-foreground: 200 20% 10%;
+    --sidebar-primary: 162 88% 26%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 156 55% 94%;
+    --sidebar-accent-foreground: 162 88% 20%;
+    --sidebar-border: 160 12% 88%;
+    --sidebar-ring: 162 80% 32%;
   }
 
   .dark {
-    --background: 240 10% 11%;
-    --foreground: 0 0% 100%;
+    --background: 212 22% 6%;
+    --foreground: 210 20% 96%;
+    --card: 212 20% 9%;
+    --muted: 212 16% 13%;
+    --muted-foreground: 212 10% 66%;
+    --accent: 160 40% 13%;
+    --accent-foreground: 158 64% 60%;
+    --border: 212 14% 18%;
+    --ring: 158 64% 52%;
+    --success: 152 60% 50%;
+    --warning: 38 92% 56%;
 
-    --primary: 163 96% 25%;
-    --primary-foreground: 0 0% 98%;
-    --primary-muted: 240 3.8% 46.1%;
-    --primary-muted-foreground: 163 96% 25%;
-    --primary-accent: 240 5.9% 10%;
-    --primary-accent-foreground: 163 96% 25%;
+    --primary: 158 64% 52%;
+    --primary-foreground: 212 22% 6%;
+    --primary-muted: 212 10% 66%;
+    --primary-muted-foreground: 158 64% 52%;
+    --primary-accent: 210 20% 96%;
+    --primary-accent-foreground: 158 64% 52%;
 
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --secondary-muted: 240 3.8% 46.1%;
-    --secondary-muted-foreground: 163 96% 25%;
-    --secondary-accent: 240 5.9% 10%;
-    --secondary-accent-foreground: 163 96% 25%;
+    --secondary: 212 16% 13%;
+    --secondary-foreground: 210 20% 96%;
+    --secondary-muted: 212 10% 66%;
+    --secondary-muted-foreground: 158 64% 52%;
+    --secondary-accent: 210 20% 96%;
+    --secondary-accent-foreground: 158 64% 52%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --destructive-muted: 240 3.8% 46.1%;
-    --destructive-muted-foreground: 163 96% 25%;
-    --destructive-accent: 240 5.9% 10%;
-    --destructive-accent-foreground: 163 96% 25%;
+    --destructive: 0 72% 60%;
+    --destructive-foreground: 212 22% 6%;
+    --destructive-muted: 212 10% 66%;
+    --destructive-muted-foreground: 0 72% 60%;
+    --destructive-accent: 210 20% 96%;
+    --destructive-accent-foreground: 0 72% 60%;
 
-    --sidebar-background: 240 10% 8%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 163 96% 25%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 163 20% 15%;
-    --sidebar-accent-foreground: 163 96% 50%;
-    --sidebar-border: 163 20% 15%;
-    --sidebar-ring: 163 96% 25%;
+    --code: 212 24% 4%;
+    --code-header: 212 22% 8%;
+    --code-border: 212 14% 18%;
+
+    --sidebar-background: 212 22% 6%;
+    --sidebar-foreground: 210 20% 96%;
+    --sidebar-primary: 158 64% 52%;
+    --sidebar-primary-foreground: 212 22% 6%;
+    --sidebar-accent: 160 40% 13%;
+    --sidebar-accent-foreground: 158 64% 60%;
+    --sidebar-border: 212 14% 18%;
+    --sidebar-ring: 158 64% 52%;
+  }
+
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.2);
   }
 
   body {
@@ -225,4 +282,191 @@
   .spinner-bars-3 {
     animation-delay: -0.5s;
   }
+}
+
+/* Technical-drawing surfaces (design.md, "tech manual" style) */
+@utility bg-dot-grid {
+  background-image: radial-gradient(hsl(var(--foreground) / 0.12) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+@utility bg-hatch {
+  background-image: repeating-linear-gradient(135deg, hsl(var(--foreground) / 0.07) 0 1px, transparent 1px 8px);
+}
+
+/* Post body: number each h2 like the contents list ("[01] Heading"). */
+.post-body {
+  counter-reset: post-h2;
+}
+
+.post-body h2 {
+  counter-increment: post-h2;
+}
+
+.post-body h2::before {
+  content: "[" counter(post-h2, decimal-leading-zero) "]";
+  margin-right: 0.875rem;
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: hsl(var(--primary));
+  vertical-align: 0.2em;
+}
+
+/* ---- Shell motion, ported from skills.pphat.me ---- */
+
+/* Nav: slides in from the left on first load */
+@keyframes nav-enter {
+  from { translate: -160px 0; opacity: 0; }
+  to { translate: 0 0; opacity: 1; }
+}
+
+/* The right dock slides in from the right, mirroring the main rail */
+@keyframes dock-enter-right {
+  from { translate: 160px 0; opacity: 0; }
+  to { translate: 0 0; opacity: 1; }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* A marquee row stops while the pointer is over it, so a chip can be read */
+.marquee-row:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-y {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+
+/* Page-load transform (template.tsx): the sheet plots in top-down and settles.
+   Fill mode is `backwards`, so no transform/clip-path lingers once it ends: a lingering
+   transform would turn this wrapper into the containing block for fixed descendants. */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.995);
+    clip-path: inset(0 0 100% 0);
+    filter: blur(3px);
+  }
+  60% { filter: blur(0); }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+    filter: none;
+  }
+}
+
+.page-enter {
+  animation: page-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.05s backwards;
+}
+
+/* ScrollLine (hero terminal): a too-long line slides to its end, holds, and slides back */
+@keyframes scroll-line {
+  0%, 15% { translate: 0; }
+  50%, 65% { translate: var(--scroll-x, 0); }
+  100% { translate: 0; }
+}
+.scroll-line {
+  animation-name: scroll-line;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.scroll-line-box:hover .scroll-line {
+  animation-play-state: paused;
+}
+
+/* profile portrait while open to work: the frame (border-current + brackets) breathes grey → accent */
+@keyframes active-frame {
+  0%, 100% { color: hsl(var(--border)); }
+  50% { color: hsl(var(--primary)); }
+}
+.active-frame {
+  animation: active-frame 2.4s ease-in-out infinite;
+}
+
+/* home workflow tree: main-path nodes light in turn (delay per step, duration = steps × step),
+   and dots run along the active tree edges */
+@keyframes node-light {
+  0%, 7% { stroke: hsl(var(--primary)); }
+  11%, 100% { stroke: hsl(var(--border)); }
+}
+.node-light {
+  stroke: hsl(var(--border));
+  animation-name: node-light;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+}
+@keyframes flow-dash {
+  to { stroke-dashoffset: -24; }
+}
+.flow-dash {
+  stroke-dasharray: 0.01 11.99;
+  animation: flow-dash 0.9s linear infinite;
+}
+
+/* hero headline (RotatingWords): letters drop in from above, and the old word's drop away */
+@keyframes word-in {
+  from { translate: 0 -0.5em; opacity: 0; }
+  to { translate: 0 0; opacity: 1; }
+}
+@keyframes word-out {
+  from { translate: 0 0; opacity: 1; }
+  to { translate: 0 0.5em; opacity: 0; }
+}
+.word-in {
+  animation: word-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.word-out {
+  animation: word-out 0.3s ease-in both;
+}
+
+/* hero terminal: the empty prompt's rotating hint drops in from above */
+@keyframes hint-drop {
+  from { translate: 0 -100%; opacity: 0; }
+  to { translate: 0 0; opacity: 1; }
+}
+.hint-drop {
+  animation: hint-drop 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .active-frame {
+    animation: none;
+    color: hsl(var(--primary));
+  }
+  .node-light {
+    animation: none;
+  }
+  .flow-dash {
+    display: none;
+  }
+  .hint-drop,
+  .scroll-line {
+    animation: none !important;
+  }
+  .scroll-line-box {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .page-enter,
+  .marquee-track,
+  .marquee-track-y {
+    animation: none !important;
+  }
+  .marquee-row {
+    overflow-x: auto;
+  }
+}
+
+:focus-visible {
+  outline-color: hsl(var(--ring));
+}
+
+* {
+  scrollbar-color: hsl(var(--border)) transparent;
 }

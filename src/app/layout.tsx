@@ -1,12 +1,14 @@
 import { Suspense } from 'react';
 import "../shared/styles/globals.css"
 import { ThemeProvider } from '@/shared/extension/next-theme-provider';
-import { aladin, kantumruyPro, poppins, srisakdi, openSans } from "@/shared/libs/fonts";
+import { bitcount, jetbrainsMono, kantumruyPro, plusJakarta } from "@/shared/libs/fonts";
 import { cn } from "@/shared/libs/utils";
 import ProgressBarProvider from '@/shared/extension/progress-bar-provider';
 import DefaultHead from '@/shared/seo/head';
-import { NavigationBar } from "@/shared/components/layouts/navbar";
-import { GridPattern } from "@/shared/components/background/grid-pattern";
+import Header from "@/shared/components/tech/Header";
+import RightDock from "@/shared/components/tech/RightDock";
+import ScrollToTop from "@/shared/components/tech/ScrollToTop";
+import Footer from "@/shared/components/layouts/footer";
 import { Metadata } from "next";
 import {
     SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_OG_IMAGE, SITE_TITLE, SITE_URL, TWITTER_HANDLE,
@@ -63,7 +65,7 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode; }>) {
     return (
-        <html lang="en" suppressHydrationWarning className="scroll-smooth" data-scroll-behavior="smooth">
+        <html lang="en" suppressHydrationWarning className="h-full scroll-smooth scroll-pt-20 motion-reduce:scroll-auto" data-scroll-behavior="smooth">
             <head>
                 {/*
                     Turbopack minifies next-themes' blocking inline script with esbuild
@@ -79,7 +81,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                 <DefaultHead />
                 <SiteStructuredData />
             </head>
-            <body className={cn(poppins.variable, kantumruyPro.variable, aladin.variable, srisakdi.variable, openSans.variable, `antialiased p-0 m-0 font-sans bg-body `)} style={{ overflowX: 'hidden' }}>
+            <body className={cn(plusJakarta.variable, jetbrainsMono.variable, bitcount.variable, kantumruyPro.variable, 'relative m-0 flex min-h-full flex-col p-0 font-sans antialiased dock:px-12 sm:dock:px-18')} style={{ overflowX: 'hidden' }}>
                 <ThemeProvider
                     attribute="class"
                     enableSystem
@@ -87,13 +89,14 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                     disableTransitionOnChange
                 >
                     <ProgressBarProvider>
+                        <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-20 h-full w-full bg-[linear-gradient(to_bottom,transparent_0%,hsl(var(--background))_90%),radial-gradient(ellipse_at_center,transparent_50%,hsl(var(--primary)/0.05)_100%)]" />
                         <Suspense fallback={null}>
-                            <NavigationBar />
+                            <Header />
+                            <RightDock />
                         </Suspense>
-                        <div className="absolute inset-y-0 left-1/3 right-0 pointer-events-none" aria-hidden="true">
-                            <GridPattern width={30} height={30} x={-1} y={-1} strokeDasharray={"4 2"} className={"mask-[radial-gradient(300px_circle_at_center,white,transparent)] absolute w-full "} />
-                        </div>
-                        {children}
+                        <div className="relative flex flex-1 flex-col pt-20 md:pt-24 dock:pt-0">{children}</div>
+                        <Footer />
+                        <ScrollToTop />
                     </ProgressBarProvider>
                 </ThemeProvider>
             </body>

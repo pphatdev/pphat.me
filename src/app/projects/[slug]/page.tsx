@@ -17,8 +17,6 @@ import { ArrowLeftIcon, ArrowRightIcon, Calendar, Clock, ExternalLink, User } fr
 import { MarkdownRenderer } from '@/shared/extension/markdown/renderer';
 import { GradientText } from '@/shared/components/ui/gradient-text';
 import { PostCoverImage } from './cover';
-import { ScrollToTopButton } from '@/shared/components/ui/scroll-to-top';
-import Footer from '@/shared/components/layouts/footer';
 import { IProjectDetailResponse } from '@/shared/interfaces/projects';
 import { appName } from '@/shared/data';
 import GithubIcon from "@/shared/components/icons/github";
@@ -132,9 +130,7 @@ export default async function ProjectDetail(props: Params) {
                 </Suspense>
             </div>
 
-            <Footer />
 
-            <ScrollToTopButton />
         </>
     );
 }
@@ -198,7 +194,7 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
                     {(data.tags?.length || 0) > 0 && (
                         <div className='flex flex-wrap w-fit justify-start gap-1 bg-background'>
                             {(data.tags ?? []).map((tag) => (
-                                <Badge key={tag.id} variant='outline' className='py-1 rounded-md tracking-widest leading-tight font-open-sans'> @{tag.tag} </Badge>
+                                <Badge key={tag.id} variant='outline' className='py-1 rounded-md tracking-widest leading-tight font-sans'> @{tag.tag} </Badge>
                             ))}
                         </div>
                     )}

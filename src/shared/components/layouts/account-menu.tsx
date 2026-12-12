@@ -22,8 +22,11 @@ function initials(name: string | null, email: string | null): string {
     return source.split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
 }
 
-/** "Sign in" link, or the signed-in reader's avatar with a profile-card menu. */
-export function AccountMenu({ className }: { className?: string }) {
+/**
+ * "Sign in" link, or the signed-in reader's avatar with a profile-card menu.
+ * `index` prefixes the sign-in link with a rail number (`07`), as on the dock.
+ */
+export function AccountMenu({ className, index }: { className?: string; index?: string }) {
     const { status, reader } = useReader();
     const pathname = usePathname();
     const [signingOut, setSigningOut] = useState(false);
@@ -37,6 +40,9 @@ export function AccountMenu({ className }: { className?: string }) {
                 href={`/login${next}`}
                 className={cn('pointer-events-auto whitespace-nowrap inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm hover:bg-foreground/5', className)}
             >
+                {index && (
+                    <span className={cn('text-[9px] tabular-nums', pathname === '/login' || pathname === '/register' ? 'text-primary' : 'text-muted-foreground/50')}>{index}</span>
+                )}
                 Sign in
             </Link>
         );

@@ -1,5 +1,3 @@
-import Footer from "@/shared/components/layouts/footer";
-import { GotoTop } from "@/shared/components/layouts/goto-top";
 import { Metadata } from "next";
 import { openGraphBase } from "@/shared/seo/site";
 import { ContactHero } from "./contact-hero";
@@ -19,8 +17,6 @@ export default function Contact() {
         <main className="w-full flex flex-col relative">
             <ContactHero />
             <ContactForm />
-            <Footer />
-            <GotoTop />
         </main>
     );
 }
