@@ -110,6 +110,34 @@ function useNavMode(enabled: boolean, rightRail: boolean): Mode {
     return enabled ? mode : "top";
 }
 
+/**
+ * Phone menu (below `md`): open state keyed to the page it was opened on, so following
+ * a link closes it without an effect. Escape or a press outside the header closes it too.
+ */
+function usePhoneMenu(pathname: string | null) {
+    const [openOn, setOpenOn] = useState<string | null>(null);
+    const open = openOn !== null && openOn === pathname;
+    const ref = useRef<HTMLElement>(null);
+    const close = useCallback(() => setOpenOn(null), []);
+    const toggle = useCallback(() => setOpenOn(o => (o === pathname ? null : pathname)), [pathname]);
+    useEffect(() => {
+        if (!open) return;
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") close();
+        };
+        const onDown = (e: PointerEvent) => {
+            if (!ref.current?.contains(e.target as Node)) close();
+        };
+        document.addEventListener("keydown", onKey);
+        document.addEventListener("pointerdown", onDown);
+        return () => {
+            document.removeEventListener("keydown", onKey);
+            document.removeEventListener("pointerdown", onDown);
+        };
+    }, [open, close]);
+    return { open, toggle, ref };
+}
+
 /** Time one move takes (slide + swing, overlapped). */
 const MOVE_MS = SLIDE_MS + SWING_MS - 50;
 /** How long a new position must hold before the bar reacts (skips sections scrolled straight past). */
@@ -213,6 +241,8 @@ const PLACE: Record<Mode, string> = {
  * the icons counter-rotate to stay upright.
  * Into a rail: slide to that top corner, then swing down. Out of a rail: the same
  * steps backwards. On the right the menu links flip 180° instantly mid-swing.
+ * Below `md` (never docked) the links don't fit: the bar spans the screen and folds them
+ * into a menu button (showing the current page) that drops a numbered panel.
  * Follows the site theme, except over the home hero (always dark), where it takes the `dark` class.
  */
 export default function Header() {
@@ -231,6 +261,8 @@ export default function Header() {
     // This site has no always-dark hero: the bar follows the theme everywhere.
     const onDarkHero = false;
     const isActive = (l: (typeof links)[number]) => (l.exact ? pathname === l.href : pathname?.startsWith(l.href));
+    const current = links.findIndex(isActive);
+    const { open: menuOpen, toggle: toggleMenu, ref: menuRef } = usePhoneMenu(pathname);
 
     // The pivot follows the last rail side, so it only changes while the bar is flat.
     const [side, setSide] = useState<"left" | "right">("left");
@@ -266,14 +298,15 @@ export default function Header() {
         <div className="dock-left fixed inset-0 z-50 pointer-events-none animate-[nav-enter_0.8s_cubic-bezier(0.16,1,0.3,1)_0.15s_both] motion-reduce:animate-none">
             {/* First load: the menu slides in from the left (screen space, so it works for the rail and the bar). */}
             <header
-                className={`fixed z-50 pointer-events-auto left-[round(50%,1px)] top-3 sm:top-4 -translate-x-1/2 ${side === "right" ? "origin-bottom-right" : "origin-top-left"} motion-reduce:transition-none! ${PLACE[mode]}`}
+                ref={menuRef}
+                className={`fixed z-50 pointer-events-auto left-[round(50%,1px)] top-3 sm:top-4 -translate-x-1/2 max-md:left-3 max-md:right-3 max-md:translate-x-0 ${side === "right" ? "origin-bottom-right" : "origin-top-left"} motion-reduce:transition-none! ${PLACE[mode]}`}
                 style={{ transition, "--nav-w": `${evenWidth ?? 420}px` } as React.CSSProperties}
             >
                 <nav
                     ref={navRef}
                     aria-label="Main"
                     style={evenWidth ? { minWidth: evenWidth } : undefined}
-                    className={`${onDarkHero ? "dark" : ""} relative h-12 flex items-stretch whitespace-nowrap bg-card/95 text-foreground border border-border backdrop-blur-xl shadow-lg shadow-black/10 dark:shadow-black/30 dock:bg-transparent dock:border-transparent dock:backdrop-blur-none dock:shadow-none transition-colors duration-300 font-mono`}
+                    className={`${onDarkHero ? "dark" : ""} relative h-12 flex items-stretch max-md:w-full whitespace-nowrap bg-card/95 text-foreground border border-border backdrop-blur-xl shadow-lg shadow-black/10 dark:shadow-black/30 dock:bg-transparent dock:border-transparent dock:backdrop-blur-none dock:shadow-none transition-colors duration-300 font-mono`}
                 >
                     {/*
                      * Bar: boxed, with corner brackets. Dock rail: no box; one hairline through the labels' centre,
@@ -285,9 +318,32 @@ export default function Header() {
                     <span aria-hidden className="hidden dock:block absolute right-full mr-1 top-1/2 w-[100vh] h-px bg-border" />
                     <span aria-hidden className="hidden dock:block absolute left-full ml-1 top-1/2 w-[100vh] h-px bg-border" />
 
+                    {/* Phone: one button stands in for the links, labelled with the current page */}
+                    <button
+                        type="button"
+                        onClick={toggleMenu}
+                        aria-expanded={menuOpen}
+                        aria-controls="phone-menu"
+                        className="md:hidden flex-1 inline-flex items-center gap-2.5 px-3 text-[11px] font-bold uppercase tracking-widest text-foreground hover:bg-muted/30 transition-colors"
+                    >
+                        <span aria-hidden className="relative w-3.5 h-2.5">
+                            <span className={`absolute left-0 w-full h-px bg-current transition-[top,rotate] duration-200 ${menuOpen ? "top-1/2 rotate-45" : "top-0"}`} />
+                            <span className={`absolute left-0 w-full h-px bg-current transition-[top,rotate] duration-200 ${menuOpen ? "top-1/2 -rotate-45" : "top-full"}`} />
+                        </span>
+                        {current >= 0 ? (
+                            <>
+                                <span className="text-[9px] tabular-nums text-primary">{index(current)}</span>
+                                {links[current].label}
+                            </>
+                        ) : (
+                            "Menu"
+                        )}
+                        <span className="sr-only">{menuOpen ? ", close menu" : ", open menu"}</span>
+                    </button>
+
                     {/* Menu links: on the right rail only this group is flipped 180° (instantly, mid-swing), so it reads top → bottom */}
                     <div
-                        className={`flex items-stretch motion-reduce:transition-none! ${flip ? "dock:rotate-180" : ""}`}
+                        className={`hidden md:flex items-stretch motion-reduce:transition-none! ${flip ? "dock:rotate-180" : ""}`}
                         style={flipStyle}
                     >
                         {links.map((link, i) => {
@@ -333,11 +389,11 @@ export default function Header() {
                                 <GithubIcon width={32} height={32} className="[&_[opacity='0.1']]:hidden" />
                             </a>
                         </span>
-                        {/* bar only: once docked, RSS and the account menu sit on the right dock */}
+                        {/* bar only: once docked, RSS and the account menu sit on the right dock; on phones RSS is in the menu */}
                         <span className="flex items-center gap-0.5 dock:hidden">
                             <a
                                 href={RSS_URL}
-                                className="flex items-center justify-center w-8 h-8 text-muted-foreground hover:text-foreground hover:bg-muted/50 dock:hover:bg-transparent transition-colors"
+                                className="hidden md:flex items-center justify-center w-8 h-8 text-muted-foreground hover:text-foreground hover:bg-muted/50 dock:hover:bg-transparent transition-colors"
                                 title="RSS feed"
                                 aria-label="RSS feed"
                             >
@@ -347,6 +403,34 @@ export default function Header() {
                         </span>
                     </div>
                 </nav>
+
+                {/* Phone menu panel: the links, numbered as on the rails, then RSS */}
+                <div
+                    id="phone-menu"
+                    className={`md:hidden absolute inset-x-0 top-full mt-2 bg-card border border-border shadow-lg shadow-black/10 dark:shadow-black/30 font-mono transition-[opacity,translate,visibility] duration-200 motion-reduce:transition-none ${menuOpen ? "opacity-100 translate-y-0 visible" : "opacity-0 -translate-y-1 invisible"}`}
+                >
+                    <Brackets size={8} inset={-1} />
+                    <p className="px-4 pt-3 pb-2 text-[9px] uppercase tracking-widest text-muted-foreground/60 border-b border-dashed border-border">
+                        <span className="text-primary">{"//"}</span> index
+                    </p>
+                    <ul>
+                        {[...links.map((l, i) => ({ ...l, n: index(i), active: i === current })), { label: "RSS", href: RSS_URL, n: index(links.length), active: false }].map(l => (
+                            <li key={l.href} className="border-b border-border last:border-b-0">
+                                <Link
+                                    href={l.href}
+                                    tabIndex={menuOpen ? undefined : -1}
+                                    aria-current={l.active ? "page" : undefined}
+                                    className={`group relative flex items-center gap-3 px-4 h-11 text-[11px] font-bold uppercase tracking-widest transition-colors ${l.active ? "text-foreground bg-muted/60" : "text-muted-foreground hover:text-foreground hover:bg-muted/30"}`}
+                                >
+                                    {l.active && <span aria-hidden className="absolute left-0 inset-y-2 w-0.5 bg-primary" />}
+                                    <span className={`text-[9px] tabular-nums ${l.active ? "text-primary" : "text-muted-foreground/50"}`}>{l.n}</span>
+                                    {l.label}
+                                    <span aria-hidden className="ml-auto text-muted-foreground/50 transition-transform group-hover:translate-x-0.5">{l.href === RSS_URL ? "↗" : "→"}</span>
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
             </header>
         </div>
     );

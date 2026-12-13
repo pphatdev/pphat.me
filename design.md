@@ -173,7 +173,9 @@ strip below, and let it sit on the page's own backdrop.
 ## 6. Layout
 
 - **Shell:** `Header`, a left nav rail and `RightDock`. The rails dock on screens at least 42.5rem
-  tall (the `dock:` variant). The footer carries a `SideRulers edges="top" scroll`.
+  tall and 48rem wide (the `dock:` variant); elsewhere the nav is a top bar. Below `md` the bar spans
+  the screen and folds the links into a menu button (labelled with the current page) that drops a
+  numbered panel, RSS included. The footer carries a `SideRulers edges="top" scroll`.
 - **Full-width bands** bleed past the rails with `dock:-mx-12 sm:dock:-mx-18` and pad back in with
   `dock:px-12 sm:dock:px-18`. Their content sits in `mx-auto max-w-6xl px-4 sm:px-6`; sections are
   `py-12 sm:py-16`, separated by `border-b border-border`, with `scroll-mt-24` for anchors.
