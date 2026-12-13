@@ -35,7 +35,7 @@ export default function Contact() {
     const channels = [...contacts].sort((a, b) => Number(b.href.startsWith("mailto:")) - Number(a.href.startsWith("mailto:")));
 
     return (
-        <main className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
+        <main className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6">
             <nav aria-label="Breadcrumb" className="mt-6 font-mono text-xs text-muted-foreground sm:mt-10">
                 <Link href="/" className="text-muted-foreground hover:text-foreground">home</Link>
                 {" / "}

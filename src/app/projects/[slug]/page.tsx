@@ -321,7 +321,7 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
         .map((c, i) => ({ key: `c${c.id ?? i}`, name: c.name, avatar: authorAvatar(c), href: authorHref(c) ?? undefined }));
 
     return (
-        <main id='top' className='mx-auto w-full max-w-6xl px-4 sm:px-6'>
+        <main id='top' className='mx-auto w-full max-w-7xl px-4 sm:px-6'>
             <nav aria-label='Breadcrumb' className='mt-6 font-mono text-xs text-muted-foreground sm:mt-10'>
                 <Link href='/' className='text-muted-foreground hover:text-foreground'>home</Link>
                 {' / '}

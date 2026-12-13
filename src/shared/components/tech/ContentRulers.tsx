@@ -20,7 +20,7 @@ const MASK = "[mask-image:linear-gradient(to_bottom,transparent,black_64px,black
  * A pair of numbered rulers just outside a `relative` content column, held in view
  * (sticky, one screen tall) and driven by page scroll: scrolling down runs the right ruler
  * up and the left ruler down, the labels counting on as each major tick passes. Ticks face
- * the content. Wide screens only (`xl`, where the gutters fit them); still under reduced motion.
+ * the content. Wide screens only (`2xl`, where the gutters fit them); still under reduced motion.
  */
 export function ContentRulers() {
     const left = useRef<HTMLDivElement>(null);
@@ -66,7 +66,7 @@ export function ContentRulers() {
     for (let p = MAJOR; p < span; p += MAJOR) marks.push(p);
 
     return (
-        <div aria-hidden className="hidden xl:block absolute inset-y-0 -left-14 -right-14 pointer-events-none select-none">
+        <div aria-hidden className="hidden 2xl:block absolute inset-y-0 -left-14 -right-14 pointer-events-none select-none">
             <div className="sticky top-0 h-svh flex justify-between">
                 {/* left: ticks on its inner (right) edge, tape runs down; new, higher numbers enter at the top */}
                 <div className={`relative w-12 h-full overflow-hidden ${MASK}`}>

@@ -11,7 +11,7 @@ import { WorkflowTree } from "./workflow-tree";
 const SKILLS_URL = "https://skills.pphat.me/authors/pphatdev";
 
 /**
- * The workflow, full width under the hero (outside the 6xl article): Me & My Agent Flow drawn as a
+ * The workflow, full width under the hero (outside the 7xl article): Me & My Agent Flow drawn as a
  * top-down tree (`01 Imagine UI` → `02 Create Agent Architecture` with its 7 context folders →
  * `03 Implement Tasks` → `04 Review` → `05 Staging` → `06 Shipping`). The flow builds itself
  * card by card on first view, and the side docks step aside while the section holds the screen.
@@ -23,7 +23,7 @@ export function SectionWorkflow({ agents }: { agents: StackItem[] }) {
         <section id="workflow" aria-labelledby="workflow-h" className="relative scroll-mt-24 border-b border-border dock:-mx-12 sm:dock:-mx-18">
             <DocksAway />
             <div className="dock:px-12 sm:dock:px-18">
-                <Reveal className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+                <Reveal className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
                     <div className="mb-5 flex flex-col gap-4">
                         <GroupHeading id="workflow-h" label="workflow · me & my agent" count={WORKFLOW_STEPS.length} className="reveal reveal-wipe mb-0" />
                         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">

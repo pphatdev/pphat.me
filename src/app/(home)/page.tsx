@@ -57,7 +57,7 @@ export default async function Home() {
             <SectionWorkflow agents={agents} />
             <SectionStack agents={agents} />
             <SectionAbout totalPosts={posts.total} topics={groups.map(([topic]) => topic)} role={role} />
-            <article className="relative mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+            <article className="relative mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
                 <ContentRulers />
                 <div id="journal" className="scroll-mt-20">
                     <SectionTopics groups={groups} posts={posts.items} total={posts.total} />
@@ -66,7 +66,7 @@ export default async function Home() {
             <SectionProjects projects={projects.items} total={projects.total} />
             {/* top padding is small: SectionExperience brings its own pt-10. No rulers here: the
                 roadmap breaks out past the column into their space. */}
-            <article className="relative mx-auto w-full max-w-6xl px-4 pb-12 pt-2 sm:px-6 sm:pb-16 sm:pt-6">
+            <article className="relative mx-auto w-full max-w-7xl px-4 pb-12 pt-2 sm:px-6 sm:pb-16 sm:pt-6">
                 <SectionExperience experiences={experiencesData} />
             </article>
         </main>

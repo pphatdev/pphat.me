@@ -178,7 +178,7 @@ async function BlogsContent({ searchParams }: Props) {
 
 export default function Blogs({ searchParams }: Props) {
     return (
-        <main className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <main className="mx-auto w-full max-w-7xl px-4 sm:px-6">
             <Suspense fallback={<>
                 <div className="mt-6 min-h-72 border sm:mt-10" />
                 <div className="flex min-h-96 items-center justify-center"><Spinner variant="bars" /></div>
