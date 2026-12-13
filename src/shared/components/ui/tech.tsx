@@ -50,7 +50,8 @@ export interface Readout {
 export function Readouts({ items, columns = 2, size = "lg", className }: {
     items: Readout[];
     columns?: 2 | 3 | 4;
-    size?: "lg" | "sm";
+    /** lg: display face (the default); md: compact mono, for a side panel; sm: sans. */
+    size?: "lg" | "md" | "sm";
     className?: string;
 }) {
     const grid = { 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-2 sm:grid-cols-4" }[columns];
@@ -72,7 +73,7 @@ export function Readouts({ items, columns = 2, size = "lg", className }: {
                         {item.label}
                         <span className="tabular-nums text-muted-foreground/50">{String.fromCharCode(65 + i)}</span>
                     </dt>
-                    <dd className={cn("font-display tabular-nums text-foreground", size === "lg" ? "text-3xl" : "text-base font-sans font-semibold")}>
+                    <dd className={cn("tabular-nums text-foreground", { lg: "font-display text-3xl", md: "font-mono text-[15px] font-medium", sm: "font-sans text-base font-semibold" }[size])}>
                         {item.value}
                     </dd>
                     {item.note && <dd className="truncate text-[10px] text-muted-foreground/70">{item.note}</dd>}
