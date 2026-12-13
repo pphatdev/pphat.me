@@ -59,7 +59,7 @@ export function HeroSection({ posts, totalPosts, role, agents, stack }: {
 
             <div className="relative flex flex-1 dock:px-12 sm:dock:px-18">
                 <JetGame logos={logos} className="absolute inset-0 h-full w-full" />
-                <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 content-center items-center gap-12 lg:items-stretch px-4 py-10 sm:px-6 lg:py-[clamp(1.5rem,5vh,3.5rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-10">
+                <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 content-center items-center gap-12 lg:items-stretch px-4 py-10 sm:px-6 lg:py-[clamp(1.5rem,5vh,3.5rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-10">
                     {/* headline */}
                     <div className="flex min-w-0 flex-col gap-6 lg:gap-[clamp(1rem,3vh,1.5rem)]">
                         <span className={LABEL}>

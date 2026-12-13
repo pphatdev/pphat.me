@@ -16,7 +16,7 @@ export const metadata: Metadata = {
  */
 export default function NotFound() {
     return (
-        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-10 sm:px-6 sm:py-16">
+        <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-10 sm:px-6 sm:py-16">
             <div className="relative border bg-background bg-dot-grid">
                 <Brackets size={10} />
                 <TitleStrip cells={[['dwg', 'err-404'], ['title', 'page not found'], ['sheet', '— / —']]} status="missing" pulse={false} />

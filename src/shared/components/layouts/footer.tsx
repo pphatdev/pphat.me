@@ -55,7 +55,7 @@ export default function Footer() {
     return (
         <footer id="footer" className="relative mt-12 w-full overflow-hidden border-t border-border/60">
             <SideRulers edges="top" scroll />
-            <div className="mx-auto max-w-6xl px-4 pt-14 sm:px-6 md:pt-20">
+            <div className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 md:pt-20">
                 {/* ---------- closing line ---------- */}
                 <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
                     <div className="flex max-w-xl flex-col gap-3">
@@ -168,7 +168,7 @@ export default function Footer() {
             {/* ---------- wordmark ---------- */}
             <div aria-hidden="true" className="pointer-events-none relative select-none border-t border-border/60">
                 {/* Same box as the footer content; the size is fitted so the wordmark fills the padded width. */}
-                <div className="@container mx-auto max-w-6xl px-4 sm:px-6">
+                <div className="@container mx-auto max-w-7xl px-4 sm:px-6">
                     <p className="translate-y-[2%] text-center text-[19.3cqw] leading-[0.8] text-muted">
                         <BrandWordmark body="fill-current" accent="fill-primary/25" period="text-primary/25" textClassName="tracking-[-0.05em]" />
                     </p>

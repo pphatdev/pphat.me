@@ -20,7 +20,7 @@ export function SectionProjects({ projects, total }: { projects: Project[]; tota
         <section id="projects" aria-labelledby="projects-h" className="relative scroll-mt-24 border-y border-border dock:-mx-12 sm:dock:-mx-18">
             <SideRulers edges="top" />
             <div className="dock:px-12 sm:dock:px-18">
-                <Reveal className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-12 sm:px-6 sm:py-16">
+                <Reveal className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-12 sm:px-6 sm:py-16">
                     <div className="flex flex-col gap-4">
                         <GroupHeading id="projects-h" label="projects" count={total} className="reveal reveal-wipe mb-0" />
                         <div className="flex flex-wrap items-end justify-between gap-4">

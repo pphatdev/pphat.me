@@ -84,8 +84,8 @@ export function SectionStack({ agents }: { agents: StackItem[] }) {
     return (
         <section id="stack" aria-labelledby="stack-h" className="relative scroll-mt-24 border-b border-border dock:-mx-12 sm:dock:-mx-18">
             {/* down the band's right edge, the full height of the section; only where the margin
-                beside the 6xl column is wide enough (2xl) */}
-            <div aria-hidden="true" className="absolute inset-y-0 right-0 hidden border-x border-border 2xl:flex dock:right-12 sm:dock:right-18">
+                beside the 7xl column is wide enough (1600px) */}
+            <div aria-hidden="true" className="absolute inset-y-0 right-0 hidden border-x border-border min-[1600px]:flex dock:right-12 sm:dock:right-18">
                 {columns.map((items, i) => (
                     <div key={i} className={`flex ${i ? "border-l border-dashed border-border" : ""}`}>
                         <LogoColumn items={items} reverse={i === 1} seconds={COLUMN_SPEED[i]} />
@@ -93,7 +93,7 @@ export function SectionStack({ agents }: { agents: StackItem[] }) {
                 ))}
             </div>
             <div className="dock:px-12 sm:dock:px-18">
-                <Reveal className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+                <Reveal className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
                     <GroupHeading id="stack-h" label="agents & stack" count={total} className="reveal reveal-wipe" />
                     <ol className="grid grid-cols-2 gap-px border border-border bg-border font-mono md:grid-cols-3 lg:grid-cols-6">
                         {groups.map(([label, note, items], i) => (

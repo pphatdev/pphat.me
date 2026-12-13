@@ -6,7 +6,7 @@ import { SideRulers } from "@/shared/components/tech/SideRulers";
  * A numbered ruler in the gutter left of its `relative` parent: it starts level with the top of the
  * first element matching `target` inside it (the featured project tile) and runs to the parent's
  * bottom, numbered from that top. Without a match it draws nothing.
- * Shown only from 1440px, where the gutter clears the rail and the content.
+ * Shown only from 2xl, where the gutter clears the rail and the content.
  */
 export function GutterRuler({ target }: { target: string }) {
     const ref = useRef<HTMLDivElement>(null);
@@ -38,7 +38,7 @@ export function GutterRuler({ target }: { target: string }) {
         <div
             ref={ref}
             aria-hidden="true"
-            className="pointer-events-none absolute right-full hidden w-12 min-[1440px]:block"
+            className="pointer-events-none absolute right-full hidden w-12 2xl:block"
             style={{ top: box.top, height: box.height }}
         >
             {box.height > 0 && <SideRulers edges="right" />}

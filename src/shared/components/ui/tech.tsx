@@ -22,7 +22,7 @@ export function TitleStrip({ cells, status, pulse = true, className }: {
 }) {
     return (
         <div className={cn("relative z-10 border-b border-dashed border-border bg-background/70 font-mono text-[10px] uppercase tracking-widest text-muted-foreground backdrop-blur-sm", className)}>
-            <div className="mx-auto flex h-9 max-w-6xl items-stretch overflow-x-auto px-4 [scrollbar-width:none] sm:px-6">
+            <div className="mx-auto flex h-9 max-w-7xl items-stretch overflow-x-auto px-4 [scrollbar-width:none] sm:px-6">
                 {cells.map(([label, value], i) => (
                     <span key={label} className={cn("flex shrink-0 items-center gap-2 px-3", i ? "border-l border-dashed border-border" : "pl-0")}>
                         <span className="text-muted-foreground/60">{label}</span>

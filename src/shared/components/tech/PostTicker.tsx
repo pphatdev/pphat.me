@@ -18,7 +18,7 @@ export function PostTicker({ posts, className = "" }: { posts: TickerPost[]; cla
     while (half.length && half.length < MIN_ITEMS) half.push(...posts);
 
     return (
-        <div className={`mx-auto flex h-9 max-w-6xl items-stretch font-mono text-[11px] ${className}`}>
+        <div className={`mx-auto flex h-9 max-w-7xl items-stretch font-mono text-[11px] ${className}`}>
             <span className="flex shrink-0 items-center gap-2 border-r border-dashed border-border pl-4 pr-3 uppercase tracking-widest text-muted-foreground sm:pl-6">
                 <i aria-hidden="true" className="size-1.5 animate-pulse bg-primary motion-reduce:animate-none" />
                 <span><span className="text-primary">{"//"}</span> latest</span>

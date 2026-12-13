@@ -101,7 +101,7 @@ Server-safe building blocks in `src/shared/components/ui/tech.tsx` and `componen
 | `Tag` | Small bordered mono tag. |
 | `LABEL` | The label class string. |
 | `SideRulers` | Numbered rulers on a section's edges (tick every 24px, labelled major every 96px): static, `scroll` (drifting tape; with `flip` the tape turns around while the page scrolls down), or `follow` (tied to page scroll, the labels reading the scroll position in px; left/right edges move up and top/bottom edges slide left as the page scrolls down). |
-| `ContentRulers` | Sticky rulers either side of the 6xl content column, driven by scroll (`xl` only). |
+| `ContentRulers` | Sticky rulers either side of the 7xl content column, driven by scroll (`2xl` only, where the margin clears the rails). |
 | `TechField` | Hero backdrop: blueprint grid, pointer crosshair and readout, flashing cells, rulers. |
 | `StackMarquee` | Scrolling rows of logo chips (the hero's stack rows); pause on hover. |
 
@@ -130,7 +130,7 @@ Index-page parts, shared by `/projects` and `/posts` (`src/shared/components/ui/
 | `TagRail` | The band's scroller (client): touch and trackpad scroll natively; a mouse can drag it (a drag never fires the link), the wheel turns it sideways while it can move, ← → buttons step it; edges fade only where there is more; the selected tag scrolls into view. |
 | `tallyTags` / `tagKey` | Tags counted over the whole catalogue, spellings merged (`TailwindCSS`, `Tailwind CSS` → `tailwindcss`), each shown in its most used spelling. The API ignores its own `tags` filter, so pages filter here. |
 | `CoverBackdrop` | Index-hero backdrop: the covers in two full-bleed rows drifting opposite ways (~16s a cover; a short list repeats to 8 a row so it loops clean), grayscale at 12% (16% dark), fading out top and bottom, an accent glow, and a `SideRulers` tape along the top. Render it first in a `relative isolate` wrapper; the hero sheet on it stays solid. Decorative (`aria-hidden`). |
-| `GutterRuler` | `src/app/projects/`: a numbered ruler in the left gutter from the first (featured) tile's top to the foot of the index, pagination included; measured on the client, from 1440px. |
+| `GutterRuler` | `src/app/projects/`: a numbered ruler in the left gutter from the first (featured) tile's top to the foot of the index, pagination included; measured on the client, from `2xl` (where the margin beside the 7xl column clears the rail). |
 
 Write-ups (post and project bodies) render through `MarkdownRenderer`
 (`src/shared/extension/markdown/`), with `@tailwindcss/typography` restyled to the sheet:
@@ -184,17 +184,18 @@ strip below, and let it sit on the page's own backdrop.
   full bar: five links, theme, GitHub, RSS, account.
   The footer carries a `SideRulers edges="top" scroll`.
 - **Full-width bands** bleed past the rails with `dock:-mx-12 sm:dock:-mx-18` and pad back in with
-  `dock:px-12 sm:dock:px-18`. Their content sits in `mx-auto max-w-6xl px-4 sm:px-6`; sections are
+  `dock:px-12 sm:dock:px-18`. Their content sits in `mx-auto max-w-7xl px-4 sm:px-6` (the site column: 80rem); sections are
   `py-12 sm:py-16`, separated by `border-b border-border`, with `scroll-mt-24` for anchors.
 - **Breakouts** (a block wider than the column, like the experience roadmap) bleed by at most
-  the gutter at each breakpoint (`px-6`, so `-mx-6`, until `xl` adds the centred margin). The
+  the gutter at each breakpoint (`px-6`, so `-mx-6`). The 7xl column fills the space between the
+  rails until ~1424px; from `2xl` there are 56px+ of centred margin, so `2xl:-mx-20` at most. The
   rails' padding only exists on docked screens; on a short or narrow one anything past the
   gutter spills off the screen and widens the page. Check a breakout undocked too (e.g.
   1024×600).
 - **Home** (`src/app/(home)/page.tsx`), top to bottom:
   1. **Hero**: terminal, rotating words, stack marquees, over `TechField`.
   2. **Workflow** (`workflow.tsx`, `workflow-tree.tsx`, `workflow-stack.tsx`), in a full-width band with the content
-     held to the 6xl column: the section header "From idea to production with agents." with a
+     held to the 7xl column: the section header "From idea to production with agents." with a
      button out to my public agent skills on skills.pphat.me, then "Me & My Agent" as a
      draggable, zoomable tree of six stages and the agent's seven context folders, with no frame,
      background or title strip, just the agents row below. On first view the header plays in and
@@ -206,13 +207,13 @@ strip below, and let it sit on the page's own backdrop.
      the cards' number boxes so the column reads as one spine; both views share the card faces
      (`StageFace`, `DocFace`).
   3. **Agents & stack** (`stack.tsx`): a six-column hairline grid (agents first, in primary, then
-     design, frontend, backend, data, ship), logo + name rows, huge faint group number. At
-     `2xl` two columns of the same logos drift up and down along the band's right edge, the
+     design, frontend, backend, data, ship), logo + name rows, huge faint group number. From
+     1600px (where the margin beside the 7xl column fits them) two columns of the same logos drift up and down along the band's right edge, the
      section's full height (pause on hover, still under reduced motion).
   4. **About me** (`about.tsx`, `profile.tsx`): `SideRulers edges="top" follow`, a sticky intro
      column, and the author sheet (`DWG AUT-001`): particle portrait, name, socials, summary, the
      "more about me" / "get in touch" actions, and a grid of tool logos linking to their sites.
-  5. **Journal** (`topics.tsx`), in a 6xl column with `ContentRulers`: the section header
+  5. **Journal** (`topics.tsx`), in a 7xl column with `ContentRulers`: the section header
      "Blogs from the build." with an "all posts" button, topic chips that search `/posts`, and
      the latest five posts as dated entries in one framed list: a big day and month/year on the
      left, then title, two-line summary, topic and reading time.
@@ -220,9 +221,9 @@ strip below, and let it sit on the page's own backdrop.
      "Things I've shipped." with an "all projects" button, then a hairline grid of screenshot
      cards, greyscale and dimmed until hovered, the first one featured across 2 × 2 cells, each
      with tags, title, a two-line summary and a "case study" link.
-  7. **Experience** (`experience.tsx`, also on `/about`, under the profile sheet), in a 6xl column without rulers: the
+  7. **Experience** (`experience.tsx`, also on `/about`, under the profile sheet), in a 7xl column without rulers: the
      header "The road so far.", then an unframed roadmap that breaks out past the column
-     (`lg:-mx-6 xl:-mx-16 2xl:-mx-32`, see Breakouts): each role a milestone on one track, oldest first and
+     (`lg:-mx-6 2xl:-mx-20`, see Breakouts): each role a milestone on one track, oldest first and
      evenly spaced (order, not scale). A stop is one box (accent border while current) holding its
      start year (with `now` while current), a small node on the track (lit in the accent while
      current), then title, company, dates and duration, and its stack as a row of up to five logo

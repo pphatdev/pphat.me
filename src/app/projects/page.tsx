@@ -176,7 +176,7 @@ async function ProjectsContent({ searchParams }: Props) {
 
 export default function Projects({ searchParams }: Props) {
     return (
-        <main className="relative mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <main className="relative mx-auto w-full max-w-7xl px-4 sm:px-6">
             {/* a numbered ruler in the left gutter, from the featured (first) tile's top to the bottom */}
             <GutterRuler target='ul[aria-label="Projects"] > li' />
             <Suspense fallback={<>
