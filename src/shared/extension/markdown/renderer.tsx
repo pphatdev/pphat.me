@@ -84,12 +84,12 @@ export interface MarkdownHeading {
 }
 
 /**
- * The `##` headings of a markdown document with the ids the renderer gives
- * them, for a table of contents. Ids are counted across every heading level,
+ * The `##` headings (or those of `level`) of a markdown document with the ids
+ * the renderer gives them, for a table of contents. Ids are counted across every heading level,
  * as the renderer does, so duplicates get the same `-2`, `-3` suffixes.
  * Headings written as raw HTML are not listed.
  */
-export function getMarkdownHeadings(markdown: string): MarkdownHeading[] {
+export function getMarkdownHeadings(markdown: string, level = 2): MarkdownHeading[] {
     const counts = new Map<string, number>();
     const headings: MarkdownHeading[] = [];
     let fence: string | null = null;
@@ -117,7 +117,7 @@ export function getMarkdownHeadings(markdown: string): MarkdownHeading[] {
         const count = counts.get(baseId) ?? 0;
         counts.set(baseId, count + 1);
 
-        if (match[1].length === 2) {
+        if (match[1].length === level) {
             headings.push({ id: count === 0 ? baseId : `${baseId}-${count + 1}`, text });
         }
     }

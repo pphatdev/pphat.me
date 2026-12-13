@@ -1,10 +1,8 @@
 import { Suspense } from "react";
 import { ProjectHero } from "./hero";
-import ProjectCard from "@/shared/components/ui/project-card";
+import { ProjectFillers, ProjectTile } from "@/shared/components/ui/project-tile";
+import { Brackets } from "@/shared/components/tech/Brackets";
 import { Spinner } from "@/shared/components/ui/loading";
-import { BlurFade } from "@/shared/components/background/blur-fade";
-import { Button } from "@/shared/components/ui/button";
-import { ChevronLeft, ChevronRight, SearchX } from "lucide-react";
 import Link from "next/link";
 import { upstream, parseUpstream } from "@/app/api/lib/client";
 import { IProjectListResponse } from "@/shared/interfaces/projects";
@@ -20,6 +18,11 @@ export const metadata: Metadata = {
     openGraph: { ...openGraphBase, title: "Projects | LEAT Sophat", description, url: "/projects" },
 };
 
+// with the featured first tile (four cells at lg) the first sheet fills five even rows
+const PAGE_SIZE = 12;
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
 type Props = {
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
@@ -27,12 +30,12 @@ type Props = {
 async function ProjectsContent({ searchParams }: Props) {
     const params = await searchParams;
     const initialSearch = typeof params.q === 'string' ? params.q : "";
-    const currentPage = typeof params.page === 'string' ? parseInt(params.page, 10) : 1;
+    const currentPage = Math.max(1, (typeof params.page === 'string' ? parseInt(params.page, 10) : 1) || 1);
 
     // Fetch projects server-side
     const query = new URLSearchParams();
     if (currentPage > 1) query.append('page', currentPage.toString());
-    query.append('limit', '20');
+    query.append('limit', String(PAGE_SIZE));
     if (initialSearch) query.append('search', initialSearch);
 
     let projects: IProjectListResponse | null = null;
@@ -48,7 +51,7 @@ async function ProjectsContent({ searchParams }: Props) {
         if (ok) {
             projects = data;
         } else {
-            error = (data as any).message || 'Failed to load projects';
+            error = (data as unknown as { message?: string }).message || 'Failed to load projects';
         }
     } catch (err) {
         error = 'An error occurred while fetching projects';
@@ -56,6 +59,7 @@ async function ProjectsContent({ searchParams }: Props) {
     }
 
     const totalPages = projects?.pagination?.totalPages || 1;
+    const items = projects?.data ?? [];
 
     const getPageUrl = (pageNumber: number) => {
         const q = new URLSearchParams();
@@ -64,73 +68,68 @@ async function ProjectsContent({ searchParams }: Props) {
         return `?${q.toString()}`;
     };
 
+    const offset = (currentPage - 1) * PAGE_SIZE;
+    // only the unfiltered first sheet leads with a featured project
+    const featured = currentPage === 1 && !initialSearch && items.length > 1;
+    const pager = "border px-3.5 py-2 font-mono text-xs";
+
     return (
-        <div className="w-full max-w-5xl mx-auto max-sm:p-0 px-4 pb-16">
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-7 min-h-100">
-                {error && <p className="text-center text-destructive col-span-full">Error: {error}</p>}
+        <section aria-label="Projects" className="mt-12 pb-16">
+            {error && <p className="border border-destructive/40 p-4 font-mono text-sm text-destructive">error: {error}</p>}
 
-                {projects?.data && projects.data.length === 0 && (
-                    <BlurFade delay={0.8} inView className="col-span-full flex flex-col items-center justify-center py-20 text-center border border-dashed rounded-2xl border-foreground/10 bg-background/50">
-                        <div className="w-16 h-16 rounded-full bg-secondary/50 flex items-center justify-center mb-5 ring-1 ring-foreground/10 shadow-sm">
-                            <SearchX className="w-8 h-8 text-muted-foreground" />
-                        </div>
-                        <h3 className="text-xl font-bold tracking-tight text-foreground mb-2">No projects found</h3>
-                        <p className="text-muted-foreground max-w-sm">
-                            {initialSearch ? `We couldn't find any projects matching "${initialSearch}". Try adjusting your search query.` : "There are currently no projects to display."}
-                        </p>
-                    </BlurFade>
-                )}
+            {projects?.data && items.length === 0 && (
+                <div className="flex min-h-64 flex-col items-start justify-center gap-2 border bg-hatch p-8">
+                    <p className="font-mono text-xs text-muted-foreground">{"✗ 0 matches"}</p>
+                    <h2 className="text-xl font-bold">No projects found</h2>
+                    <p className="max-w-md text-sm text-muted-foreground">
+                        {initialSearch ? `Nothing matches "${initialSearch}". Try another word.` : "There are no projects to show yet."}
+                    </p>
+                </div>
+            )}
 
-                {projects?.data && projects.data.map((project, index) => (
-                    <BlurFade key={project.id || index} delay={0.8 + index * 0.05} inView>
-                        <ProjectCard project={project} />
-                    </BlurFade>
-                ))}
-            </div>
+            {items.length > 0 && (
+                <div className="relative border border-border">
+                    <Brackets size={10} inset={-1} />
+                    <ul aria-label="Projects" className="grid grid-cols-1 gap-px bg-border md:grid-cols-2 lg:grid-cols-3">
+                        {items.map((project, index) => (
+                            <ProjectTile key={project.id ?? project.slug} project={project} index={offset + index} featured={featured && index === 0} />
+                        ))}
+                        <ProjectFillers count={items.length} featured={featured} />
+                    </ul>
+                    <p className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border px-4 py-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70 sm:px-6">
+                        <span className="tabular-nums">
+                            {pad2(offset + 1)}–{pad2(offset + items.length)}
+                            {projects?.pagination?.total !== undefined && <> of {pad2(projects.pagination.total)}</>}
+                        </span>
+                        {initialSearch && <span>matching &ldquo;{initialSearch}&rdquo;</span>}
+                    </p>
+                </div>
+            )}
 
             {totalPages > 1 && (
-                <BlurFade delay={0.8 + (projects?.data?.length || 0) * 0.05} inView className="flex items-center justify-center gap-4 mt-12">
-                    {currentPage === 1 ? (
-                        <Button variant="outline" disabled className="rounded-full w-10 h-10 p-0" aria-label="Previous page">
-                            <ChevronLeft className="w-5 h-5" />
-                        </Button>
-                    ) : (
-                        <Button variant="outline" asChild className="rounded-full w-10 h-10 p-0" aria-label="Previous page">
-                            <Link href={getPageUrl(Math.max(1, currentPage - 1))} scroll={false}>
-                                <ChevronLeft className="w-5 h-5" />
-                            </Link>
-                        </Button>
-                    )}
-
-                    <span className="text-sm font-medium text-foreground/80">
-                        Page {currentPage} of {totalPages}
+                <nav aria-label="Pagination" className="mt-8 flex items-center justify-between gap-4">
+                    {currentPage > 1 ? (
+                        <Link href={getPageUrl(currentPage - 1)} scroll={false} className={`${pager} hover:border-primary hover:text-primary`}>← prev</Link>
+                    ) : <span className={`${pager} text-muted-foreground opacity-50`} aria-hidden="true">← prev</span>}
+                    <span className="font-mono text-xs text-muted-foreground">
+                        sheet {pad2(currentPage)} / {pad2(totalPages)}
                     </span>
-
-                    {currentPage === totalPages ? (
-                        <Button variant="outline" disabled className="rounded-full w-10 h-10 p-0" aria-label="Next page">
-                            <ChevronRight className="w-5 h-5" />
-                        </Button>
-                    ) : (
-                        <Button variant="outline" asChild className="rounded-full w-10 h-10 p-0" aria-label="Next page">
-                            <Link href={getPageUrl(Math.min(totalPages, currentPage + 1))} scroll={false}>
-                                <ChevronRight className="w-5 h-5" />
-                            </Link>
-                        </Button>
-                    )}
-                </BlurFade>
+                    {currentPage < totalPages ? (
+                        <Link href={getPageUrl(currentPage + 1)} scroll={false} className={`${pager} hover:border-primary hover:text-primary`}>next →</Link>
+                    ) : <span className={`${pager} text-muted-foreground opacity-50`} aria-hidden="true">next →</span>}
+                </nav>
             )}
-        </div>
+        </section>
     );
 }
 
-
 export default function Projects({ searchParams }: Props) {
     return (
-        <main className="w-full flex flex-col gap-7">
-            <Suspense fallback={<div className="min-h-36 sm:min-h-60" />}>
+        <main className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+            <Suspense fallback={<div className="mt-10 min-h-72 border" />}>
                 <ProjectHero />
             </Suspense>
-            <Suspense fallback={<div className="w-full min-h-100 flex justify-center items-center"><Spinner variant="bars" /></div>}>
+            <Suspense fallback={<div className="flex min-h-96 items-center justify-center"><Spinner variant="bars" /></div>}>
                 <ProjectsContent searchParams={searchParams} />
             </Suspense>
         </main>
