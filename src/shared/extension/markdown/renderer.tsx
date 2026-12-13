@@ -229,16 +229,16 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
     return (
         <div
             className={cn(
-                'post-body prose dark:prose-invert max-w-none text-[17px] leading-[1.75] text-foreground/85 sm:text-lg',
-                'prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-foreground prose-headings:scroll-mt-24',
+                'post-body prose dark:prose-invert max-w-none text-base leading-[1.7] text-foreground/80 sm:text-[17px]',
+                'prose-headings:font-bold prose-headings:tracking-[-0.02em] prose-headings:text-foreground prose-headings:scroll-mt-24 prose-headings:[text-wrap:balance]',
                 // project write-ups section with `#`, posts with `##`: both read as section heads
-                'prose-h1:mt-12 prose-h1:mb-4 prose-h1:text-[26px] prose-h1:leading-tight sm:prose-h1:text-[28px]',
-                'prose-h2:mt-12 prose-h2:mb-4 prose-h2:text-[26px] prose-h2:leading-tight sm:prose-h2:text-[28px]',
-                'prose-h3:text-xl prose-h3:mb-3 prose-h3:mt-8 prose-h3:leading-snug',
+                'prose-h1:mt-10 prose-h1:mb-4 prose-h1:text-[22px] prose-h1:leading-tight sm:prose-h1:text-2xl',
+                'prose-h2:mt-10 prose-h2:mb-4 prose-h2:text-[22px] prose-h2:leading-tight sm:prose-h2:text-2xl',
+                'prose-h3:mt-9 prose-h3:mb-2 prose-h3:text-lg prose-h3:font-semibold prose-h3:leading-snug',
                 'prose-h4:text-lg prose-h4:mb-2 prose-h4:mt-6',
                 'prose-h5:text-base prose-h5:mb-2 prose-h5:mt-5',
                 'prose-h6:text-sm prose-h6:mb-2 prose-h6:mt-4 prose-h6:font-semibold',
-                'prose-p:my-5 prose-p:text-inherit prose-li:text-inherit prose-strong:text-foreground',
+                'prose-p:my-4 prose-p:text-inherit prose-p:[text-wrap:pretty] prose-li:text-inherit prose-strong:font-semibold prose-strong:text-foreground',
                 'prose-a:text-primary prose-a:underline prose-a:underline-offset-3 prose-a:decoration-primary/40 hover:prose-a:decoration-primary',
                 'prose-blockquote:border-l-2 prose-blockquote:border-foreground prose-blockquote:pl-6 prose-blockquote:not-italic prose-blockquote:text-xl prose-blockquote:font-semibold prose-blockquote:text-foreground',
                 'prose-code:border prose-code:bg-muted prose-code:px-1.5 prose-code:py-px prose-code:text-[0.85em] prose-code:font-normal prose-code:font-mono prose-code:before:content-none prose-code:after:content-none',
@@ -248,8 +248,8 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
                 'prose-hr:my-12 prose-hr:border-dashed prose-hr:border-border',
                 'prose-th:bg-muted/40 prose-th:px-3 prose-th:py-2 prose-th:font-mono prose-th:text-[10px] prose-th:font-normal prose-th:uppercase prose-th:tracking-widest prose-th:text-muted-foreground',
                 'prose-td:px-3 prose-td:py-2 prose-tr:border-dashed prose-thead:border-border',
-                'prose-ul:list-disc prose-ol:list-decimal prose-li:marker:text-primary',
-                'prose-li:mb-0',
+                'prose-ul:my-4 prose-ul:list-[square] prose-ul:pl-5 prose-ol:my-4 prose-ol:list-decimal prose-ol:pl-6 prose-li:marker:text-primary prose-ol:marker:font-mono prose-ol:marker:text-sm',
+                'prose-li:my-1 prose-li:pl-1.5 [&_li>ul]:my-1.5 [&_li>ol]:my-1.5 [&_li>p]:my-1',
                 className
             )}
         >

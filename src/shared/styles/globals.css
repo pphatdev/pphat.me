@@ -269,12 +269,21 @@
 .post-body h2::before,
 .post-body:not(:has(h2)) h1::before {
   content: "[" counter(post-h2, decimal-leading-zero) "]";
-  margin-right: 0.875rem;
+  margin-right: 0.75rem;
   font-family: var(--font-jetbrains), monospace;
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   font-weight: 400;
+  letter-spacing: 0;
   color: hsl(var(--primary));
-  vertical-align: 0.2em;
+  vertical-align: middle;
+}
+
+/* Each section head opens with a dashed rule, like the sheets' internal dividers; not the first
+   thing in the body, where the header above already draws the line. */
+.post-body h2:not(:first-child),
+.post-body:not(:has(h2)) h1:not(:first-child) {
+  border-top: 1px dashed hsl(var(--border));
+  padding-top: 2rem;
 }
 
 /* ---- Shell motion, ported from skills.pphat.me ---- */
