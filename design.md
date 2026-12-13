@@ -117,7 +117,8 @@ Home-page client helpers in `src/app/(home)/`, for motion that needs the DOM:
 Shared list cells in `src/shared/components/ui/`: `PostTile` / `PostGrid` with `PostFillers` (the
 `/posts` index: every tile leads with its 16:9 cover, hatched when there is none; the `featured`
 latest post spans the row with the cover beside the text) and `ProjectTile` (screenshot cell,
-optional `featured` 2 × 2) with `ProjectFillers` (hatched cells that close the last row), used by
+optional `featured` 2 × 2, optional `compact`: a row below `md` with a small screenshot on the
+left, one tag, title and two lines, the card from `md`) with `ProjectFillers` (hatched cells that close the last row), used by
 the home projects band and the `/projects` index.
 
 Index-page parts, shared by `/projects` and `/posts` (`src/shared/components/ui/`, tag logic in
@@ -228,7 +229,9 @@ strip below, and let it sit on the page's own backdrop.
   6. **Projects** (`projects.tsx`), its own full-width band with a top ruler: the section header
      "Things I've shipped." with an "all projects" button, then a hairline grid of screenshot
      cards, greyscale and dimmed until hovered, the first one featured across 2 × 2 cells, each
-     with tags, title, a two-line summary and a "case study" link.
+     with tags, title, a two-line summary and a "case study" link. Below `md` the featured card
+     stays a card and the rest are `compact` rows (no "case study" line: the row is the link), so
+     nine projects are one short scroll on a phone instead of nine screen-tall cards.
   7. **Experience** (`experience.tsx`, also on `/about`, under the profile sheet), in a 7xl column without rulers: the
      header "The road so far.", then an unframed roadmap that breaks out past the column
      (`lg:-mx-6 2xl:-mx-20`, see Breakouts): each role a milestone on one track, oldest first and
