@@ -3,9 +3,9 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Docked nav rail on the left: only where it fits beside the 72rem content (matches skills.pphat.me) */
-/* Rails (nav docked on the left, secondary nav on the right) on every screen tall enough for them. */
-@custom-variant dock (@media (min-height: 42.5rem));
+/* Rails (nav docked on the left, secondary nav on the right) on screens tall and wide enough for them.
+   Phones (portrait, under 48rem) get the top bar: two 3rem rails would eat a quarter of the width. */
+@custom-variant dock (@media (min-height: 42.5rem) and (min-width: 48rem));
 
 @property --tw-gradient-from {
   syntax: "<color>";
@@ -290,7 +290,7 @@
 .dock-ruler-right {
   transform: translateX(calc(100% + 1.5rem));
 }
-@media (min-height: 42.5rem) {
+@media (min-height: 42.5rem) and (min-width: 48rem) {
   html[data-docks="hidden"] .dock-ruler-left,
   html[data-docks="hidden"] .dock-ruler-right {
     transform: none;
