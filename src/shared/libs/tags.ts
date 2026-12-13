@@ -1,4 +1,5 @@
-import type { Project } from "@/shared/interfaces/projects";
+/** Anything that carries tags: a project, an article. */
+export type Tagged = { tags?: { tag: string }[] | null };
 
 export type TagCount = { key: string; label: string; count: number };
 
@@ -10,16 +11,16 @@ export function tagKey(tag: string): string {
     return tag.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 }
 
-export function hasTag(project: Project, key: string): boolean {
-    return (project.tags ?? []).some((t) => tagKey(t.tag) === key);
+export function hasTag(item: Tagged, key: string): boolean {
+    return (item.tags ?? []).some((t) => tagKey(t.tag) === key);
 }
 
-/** Every tag with the number of projects carrying it, most used first; each label is its most used spelling. */
-export function tallyTags(projects: Project[]): TagCount[] {
+/** Every tag with the number of items carrying it, most used first; each label is its most used spelling. */
+export function tallyTags(items: Tagged[]): TagCount[] {
     const byKey = new Map<string, { count: number; spellings: Map<string, number> }>();
-    for (const project of projects) {
+    for (const item of items) {
         const seen = new Set<string>();
-        for (const { tag } of project.tags ?? []) {
+        for (const { tag } of item.tags ?? []) {
             const key = tagKey(tag);
             if (!key) continue;
             const entry = byKey.get(key) ?? { count: 0, spellings: new Map<string, number>() };

@@ -6,7 +6,7 @@ import { Spinner } from "@/shared/components/ui/loading";
 import Link from "next/link";
 import { upstream, parseUpstream } from "@/app/api/lib/client";
 import { IProjectListResponse, Project } from "@/shared/interfaces/projects";
-import { hasTag, tagKey, tallyTags } from "./tags";
+import { hasTag, tagKey, tallyTags } from "@/shared/libs/tags";
 import { formatDate } from "@/shared/components/ui/post-tile";
 import { Metadata } from "next";
 import { openGraphBase } from "@/shared/seo/site";

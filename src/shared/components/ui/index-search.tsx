@@ -2,8 +2,11 @@
 import React, { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-/** `$ find` box: writes `?q=` after a 300ms pause, keeps the other params (the tag), drops the page. */
-export function ProjectSearch() {
+/**
+ * `$ find` box for an index page: writes `?q=` after a 300ms pause, keeps the other params
+ * (the tag), drops the page.
+ */
+export function IndexSearch({ id, placeholder }: { id: string; placeholder: string }) {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -26,11 +29,11 @@ export function ProjectSearch() {
 
     return (
         <div role="search" className="flex w-full items-center border bg-card font-mono text-sm focus-within:border-primary">
-            <label htmlFor="project-search" className="shrink-0 pl-3 text-primary">$ find</label>
+            <label htmlFor={id} className="shrink-0 pl-3 text-primary">$ find</label>
             <input
-                id="project-search"
+                id={id}
                 type="search"
-                placeholder="title, keyword…"
+                placeholder={placeholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="h-11 min-w-0 flex-1 bg-transparent px-2.5 outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
