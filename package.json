@@ -8,6 +8,7 @@
     "build": "node scripts/generate-brands.mjs && next build",
     "start": "next start",
     "lint": "eslint",
+    "og": "node scripts/generate-og-covers.mjs",
     "sitemap": "node scripts/generate-sitemap.mjs",
     "cf:build": "node scripts/generate-sitemap.mjs && opennextjs-cloudflare build && node scripts/cf-postbuild.mjs",
     "preview": "npm run cf:build && opennextjs-cloudflare preview",
