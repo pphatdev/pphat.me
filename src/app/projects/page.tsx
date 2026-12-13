@@ -5,7 +5,9 @@ import { Brackets } from "@/shared/components/tech/Brackets";
 import { Spinner } from "@/shared/components/ui/loading";
 import Link from "next/link";
 import { upstream, parseUpstream } from "@/app/api/lib/client";
-import { IProjectListResponse } from "@/shared/interfaces/projects";
+import { IProjectListResponse, Project } from "@/shared/interfaces/projects";
+import { hasTag, tagKey, tallyTags } from "./tags";
+import { formatDate } from "@/shared/components/ui/post-tile";
 import { Metadata } from "next";
 import { openGraphBase } from "@/shared/seo/site";
 
@@ -23,6 +25,35 @@ const PAGE_SIZE = 12;
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
+// The API ignores its `tags` filter and `search` doesn't look at tags, so tags are
+// counted and filtered here, over the whole (small) catalogue.
+const CATALOGUE_LIMIT = 100;
+
+async function getProjects(search: string, page: number, limit: number): Promise<{ data: IProjectListResponse | null; error: string | null }> {
+    const query = new URLSearchParams();
+    if (page > 1) query.append('page', page.toString());
+    query.append('limit', String(limit));
+    if (search) query.append('search', search);
+    try {
+        const response = await upstream(`/v1/api/projects?${query.toString()}`, {
+            method: 'GET',
+            next: { tags: ['projects'], revalidate: 3600 }
+        });
+        const { ok, data } = await parseUpstream<IProjectListResponse>(response);
+        if (ok) return { data, error: null };
+        return { data: null, error: (data as unknown as { message?: string }).message || 'Failed to load projects' };
+    } catch (err) {
+        console.error(err);
+        return { data: null, error: 'An error occurred while fetching projects' };
+    }
+}
+
+/** The newest of the dates, as the readouts print dates. */
+const newest = (dates: string[]) => {
+    const times = dates.map((d) => new Date(d).getTime()).filter((t) => !Number.isNaN(t));
+    return times.length ? formatDate(new Date(Math.max(...times)).toISOString()) : null;
+};
+
 type Props = {
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
@@ -32,31 +63,30 @@ async function ProjectsContent({ searchParams }: Props) {
     const initialSearch = typeof params.q === 'string' ? params.q : "";
     const currentPage = Math.max(1, (typeof params.page === 'string' ? parseInt(params.page, 10) : 1) || 1);
 
-    // Fetch projects server-side
-    const query = new URLSearchParams();
-    if (currentPage > 1) query.append('page', currentPage.toString());
-    query.append('limit', String(PAGE_SIZE));
-    if (initialSearch) query.append('search', initialSearch);
+    const tagParam = typeof params.tag === 'string' ? tagKey(params.tag) : "";
+    const active = tagParam || null;
 
-    let projects: IProjectListResponse | null = null;
-    let error: string | null = null;
+    const catalogueRes = await getProjects("", 1, CATALOGUE_LIMIT);
+    const catalogue: Project[] = catalogueRes.data?.data ?? [];
+    const tags = tallyTags(catalogue);
 
-    try {
-        const response = await upstream(`/v1/api/projects?${query.toString()}`, {
-            method: 'GET',
-            next: { tags: ['projects'], revalidate: 3600 }
-        });
-
-        const { ok, data } = await parseUpstream<IProjectListResponse>(response);
-        if (ok) {
-            projects = data;
-        } else {
-            error = (data as unknown as { message?: string }).message || 'Failed to load projects';
-        }
-    } catch (err) {
-        error = 'An error occurred while fetching projects';
-        console.error(err);
+    let projects: IProjectListResponse | null;
+    let error: string | null;
+    if (active) {
+        // a tag narrows the whole result set, so page it here
+        const source = initialSearch ? await getProjects(initialSearch, 1, CATALOGUE_LIMIT) : catalogueRes;
+        const matched = (source.data?.data ?? []).filter((project) => hasTag(project, active));
+        const totalPages = Math.max(1, Math.ceil(matched.length / PAGE_SIZE));
+        error = source.error;
+        projects = source.data && {
+            ...source.data,
+            data: matched.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
+            pagination: { ...source.data.pagination, page: currentPage, limit: PAGE_SIZE, total: matched.length, totalPages },
+        };
+    } else {
+        ({ data: projects, error } = await getProjects(initialSearch, currentPage, PAGE_SIZE));
     }
+    const activeLabel = active ? tags.find((t) => t.key === active)?.label ?? active : null;
 
     const totalPages = projects?.pagination?.totalPages || 1;
     const items = projects?.data ?? [];
@@ -64,16 +94,26 @@ async function ProjectsContent({ searchParams }: Props) {
     const getPageUrl = (pageNumber: number) => {
         const q = new URLSearchParams();
         if (initialSearch) q.set('q', initialSearch);
+        if (active) q.set('tag', active);
         if (pageNumber > 1) q.set('page', pageNumber.toString());
         return `?${q.toString()}`;
     };
 
     const offset = (currentPage - 1) * PAGE_SIZE;
     // only the unfiltered first sheet leads with a featured project
-    const featured = currentPage === 1 && !initialSearch && items.length > 1;
+    const featured = currentPage === 1 && !initialSearch && !active && items.length > 1;
     const pager = "border px-3.5 py-2 font-mono text-xs";
 
     return (
+        <>
+        <ProjectHero
+            total={catalogueRes.data ? catalogue.length : null}
+            tags={tags}
+            active={active}
+            query={initialSearch}
+            shown={projects?.pagination?.total ?? null}
+            updated={newest(catalogue.map((p) => p.updatedAt))}
+        />
         <section aria-label="Projects" className="mt-12 pb-16">
             {error && <p className="border border-destructive/40 p-4 font-mono text-sm text-destructive">error: {error}</p>}
 
@@ -82,7 +122,9 @@ async function ProjectsContent({ searchParams }: Props) {
                     <p className="font-mono text-xs text-muted-foreground">{"✗ 0 matches"}</p>
                     <h2 className="text-xl font-bold">No projects found</h2>
                     <p className="max-w-md text-sm text-muted-foreground">
-                        {initialSearch ? `Nothing matches "${initialSearch}". Try another word.` : "There are no projects to show yet."}
+                        {initialSearch || activeLabel
+                            ? `Nothing matches ${[initialSearch && `"${initialSearch}"`, activeLabel && `#${activeLabel}`].filter(Boolean).join(" in ")}. Try another word or tag.`
+                            : "There are no projects to show yet."}
                     </p>
                 </div>
             )}
@@ -101,7 +143,13 @@ async function ProjectsContent({ searchParams }: Props) {
                             {pad2(offset + 1)}–{pad2(offset + items.length)}
                             {projects?.pagination?.total !== undefined && <> of {pad2(projects.pagination.total)}</>}
                         </span>
-                        {initialSearch && <span>matching &ldquo;{initialSearch}&rdquo;</span>}
+                        {(initialSearch || activeLabel) && (
+                            <span>
+                                {initialSearch && <>matching &ldquo;{initialSearch}&rdquo;</>}
+                                {initialSearch && activeLabel && " · "}
+                                {activeLabel && <>tagged #{activeLabel}</>}
+                            </span>
+                        )}
                     </p>
                 </div>
             )}
@@ -120,16 +168,17 @@ async function ProjectsContent({ searchParams }: Props) {
                 </nav>
             )}
         </section>
+        </>
     );
 }
 
 export default function Projects({ searchParams }: Props) {
     return (
         <main className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-            <Suspense fallback={<div className="mt-10 min-h-72 border" />}>
-                <ProjectHero />
-            </Suspense>
-            <Suspense fallback={<div className="flex min-h-96 items-center justify-center"><Spinner variant="bars" /></div>}>
+            <Suspense fallback={<>
+                <div className="mt-6 min-h-72 border sm:mt-10" />
+                <div className="flex min-h-96 items-center justify-center"><Spinner variant="bars" /></div>
+            </>}>
                 <ProjectsContent searchParams={searchParams} />
             </Suspense>
         </main>
