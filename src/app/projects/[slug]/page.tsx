@@ -2,7 +2,7 @@ import "../../../shared/styles/code-block-node.css"
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { cache, Suspense } from 'react';
+import React, { cache, Suspense } from 'react';
 
 import { safeSegment, upstream } from '@/app/api/lib/client';
 import { authorAvatar, authorHref } from '@/shared/libs/author';
@@ -38,6 +38,17 @@ function httpHref(value: string | null | undefined): string | null {
     } catch {
         return null;
     }
+}
+
+/**
+ * A title with break opportunities after `.` `-` `_` `/`, so a domain-like name in the display
+ * face ("pphat.netlify.app") wraps at its dots rather than mid-word.
+ */
+function breakable(title: string): React.ReactNode {
+    const parts = title.split(/(?<=[.\-_/])/);
+    return parts.map((part, i) => (
+        <React.Fragment key={i}>{part}{i < parts.length - 1 && <wbr />}</React.Fragment>
+    ));
 }
 
 // cache(): generateMetadata, the page and ProjectContent share one request per render.
@@ -264,7 +275,7 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
                 {/* title on the left; on lg a spec panel on the right: readouts, then the actions */}
                 <div className='grid gap-10 bg-background/60 p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12'>
                     <div className='flex min-w-0 flex-col gap-5'>
-                        <h1 className='text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl'>{data.title}</h1>
+                        <h1 className='font-display text-[clamp(2rem,5vw,3.5rem)] uppercase leading-[1.05] text-foreground [overflow-wrap:break-word] [text-wrap:balance]'>{breakable(data.title)}</h1>
                         {data.description && (
                             <p className='max-w-2xl text-lg leading-relaxed text-foreground/80'>{data.description}</p>
                         )}
@@ -277,7 +288,7 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
 
                     <div className='flex flex-col gap-3 self-end'>
                         <Readouts
-                            size='sm'
+                            size='md'
                             items={[
                                 { label: 'started', value: started ? <time dateTime={isoDate(data.createdAt)}>{started}</time> : '—' },
                                 { label: 'updated', value: updated ? <time dateTime={isoDate(data.updatedAt)}>{updated}</time> : '—' },
