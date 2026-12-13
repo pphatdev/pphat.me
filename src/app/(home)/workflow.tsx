@@ -4,6 +4,7 @@ import { WORKFLOW_STEPS } from "./workflow-data";
 import { DocksAway } from "./docks-away";
 import { Reveal } from "./reveal";
 import { at } from "./reveal-at";
+import { WorkflowStack } from "./workflow-stack";
 import { WorkflowTree } from "./workflow-tree";
 
 /** The agent skills I publish, on skills.pphat.me. */
@@ -14,6 +15,8 @@ const SKILLS_URL = "https://skills.pphat.me/authors/pphatdev";
  * top-down tree (`01 Imagine UI` → `02 Create Agent Architecture` with its 7 context folders →
  * `03 Implement Tasks` → `04 Review` → `05 Staging` → `06 Shipping`). The flow builds itself
  * card by card on first view, and the side docks step aside while the section holds the screen.
+ * From lg it is the draggable canvas; below lg the same flow as one static column (WorkflowStack),
+ * since the canvas world doesn't fit and a drag surface would trap the page's swipe-scroll.
  */
 export function SectionWorkflow({ agents }: { agents: StackItem[] }) {
     return (
@@ -47,7 +50,12 @@ export function SectionWorkflow({ agents }: { agents: StackItem[] }) {
 
                     {/* no frame: the tree sits straight on the page, above the agents row */}
                     <figure aria-label="Me & my agent flow" className="relative">
-                        <WorkflowTree />
+                        <div className="hidden lg:block">
+                            <WorkflowTree />
+                        </div>
+                        <div className="lg:hidden">
+                            <WorkflowStack />
+                        </div>
 
                         {/* The agents I work with, as a slim footer row */}
                         <ul aria-label="agents" className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-dashed border-border px-4 py-2.5 font-mono text-[11px] lowercase text-muted-foreground">

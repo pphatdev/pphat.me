@@ -745,8 +745,6 @@ function DraggableStageCard({
     onMouseEnter: () => void;
     onMouseLeave: () => void;
 }) {
-    const terminal = !!step.terminal;
-    const active = dragging || hovered;
     return (
         <div
             ref={nodeRef}
@@ -758,42 +756,11 @@ function DraggableStageCard({
                 width: rect.w,
                 transform: `translate3d(${rect.x}px, ${rect.y}px, 0)`,
             }}
-            className={`group absolute left-0 top-0 flex flex-col gap-2.5 border px-4 py-3.5 font-mono transition-colors ${reveal.className} ${
-                step.index >= 3 ? "min-h-[96px]" : ""
-            } ${
+            className={`absolute left-0 top-0 ${reveal.className} ${step.index >= 3 ? "min-h-[96px]" : ""} ${
                 dragging ? "z-20 cursor-grabbing" : "z-10 cursor-grab"
-            } ${
-                terminal
-                    ? active
-                        ? "border-primary bg-accent/50"
-                        : "border-primary/65 bg-accent/30"
-                    : active
-                      ? "border-primary bg-card"
-                      : "border-border bg-card/85"
-            }`}
+            } ${stageFrame(step, dragging || hovered)}`}
         >
-            <span
-                aria-hidden="true"
-                className={`absolute inset-y-0 left-0 w-0.5 bg-primary transition-opacity ${
-                    terminal || active ? "opacity-100" : "opacity-0"
-                }`}
-            />
-            <div className="flex items-center justify-between gap-3 text-[10px] uppercase tracking-widest">
-                <span
-                    className={`flex size-6 items-center justify-center border tabular-nums ${
-                        terminal || active ? "border-primary text-primary" : "border-border text-muted-foreground"
-                    }`}
-                >
-                    {terminal ? "✓" : pad2(step.index)}
-                </span>
-                <span className={step.actor === "agent" ? "text-primary" : "text-muted-foreground"}>{step.actor}</span>
-            </div>
-            <div>
-                <h3 className={`text-[13px] font-bold uppercase leading-snug tracking-wider ${terminal ? "text-primary" : "text-foreground"}`}>
-                    {step.label}
-                </h3>
-                {step.sub && <p className="mt-0.5 text-[11px] lowercase text-muted-foreground">{step.sub}</p>}
-            </div>
+            <StageFace step={step} active={dragging || hovered} />
         </div>
     );
 }
@@ -821,8 +788,6 @@ function DraggableDocCard({
     onMouseEnter: () => void;
     onMouseLeave: () => void;
 }) {
-    const isSkills = !!doc.twoCol;
-    const active = dragging || hovered;
     return (
         <div
             ref={nodeRef}
@@ -834,10 +799,70 @@ function DraggableDocCard({
                 width: rect.w,
                 transform: `translate3d(${rect.x}px, ${rect.y}px, 0)`,
             }}
-            className={`group absolute left-0 top-0 flex flex-col border p-3.5 font-mono transition-colors ${reveal.className} ${
+            className={`absolute left-0 top-0 border ${reveal.className} ${
                 dragging ? "z-20 cursor-grabbing" : "z-10 cursor-grab"
-            } ${active ? "border-primary bg-card" : "border-border bg-background"}`}
+            } ${docFrame(dragging || hovered)}`}
         >
+            <DocFace doc={doc} index={index} active={dragging || hovered} />
+        </div>
+    );
+}
+
+/** A stage card's frame (border, fill, padding), shared by the canvas and the stacked flow; the caller positions it. */
+export function stageFrame(step: WorkflowStep, active: boolean) {
+    const terminal = !!step.terminal;
+    return `group flex flex-col gap-2.5 border px-4 py-3.5 font-mono transition-colors ${
+        terminal
+            ? active
+                ? "border-primary bg-accent/50"
+                : "border-primary/65 bg-accent/30"
+            : active
+              ? "border-primary bg-card"
+              : "border-border bg-card/85"
+    }`;
+}
+
+/** What's inside a stage card: the accent edge, number/actor row and label. */
+export function StageFace({ step, active }: { step: WorkflowStep; active: boolean }) {
+    const terminal = !!step.terminal;
+    return (
+        <>
+            <span
+                aria-hidden="true"
+                className={`absolute inset-y-0 left-0 w-0.5 bg-primary transition-opacity ${
+                    terminal || active ? "opacity-100" : "opacity-0"
+                }`}
+            />
+            <div className="flex items-center justify-between gap-3 text-[10px] uppercase tracking-widest">
+                <span
+                    className={`flex size-6 items-center justify-center border tabular-nums ${
+                        terminal || active ? "border-primary text-primary" : "border-border text-muted-foreground"
+                    }`}
+                >
+                    {terminal ? "✓" : pad2(step.index)}
+                </span>
+                <span className={step.actor === "agent" ? "text-primary" : "text-muted-foreground"}>{step.actor}</span>
+            </div>
+            <div>
+                <h3 className={`text-[13px] font-bold uppercase leading-snug tracking-wider ${terminal ? "text-primary" : "text-foreground"}`}>
+                    {step.label}
+                </h3>
+                {step.sub && <p className="mt-0.5 text-[11px] lowercase text-muted-foreground">{step.sub}</p>}
+            </div>
+        </>
+    );
+}
+
+/** A folder card's frame (fill, padding) without its border, which the stacked grid draws as hairlines. */
+export function docFrame(active: boolean) {
+    return `group flex flex-col p-3.5 font-mono transition-colors ${active ? "border-primary bg-card" : "border-border bg-background"}`;
+}
+
+/** What's inside a folder card: name, index, role and its tree of contents. */
+export function DocFace({ doc, index, active }: { doc: WorkflowDoc; index: number; active: boolean }) {
+    const isSkills = !!doc.twoCol;
+    return (
+        <>
             <span
                 aria-hidden="true"
                 className={`absolute inset-y-0 left-0 w-0.5 bg-primary transition-opacity ${active ? "opacity-100" : "opacity-0"}`}
@@ -864,6 +889,6 @@ function DraggableDocCard({
                     </li>
                 ))}
             </ul>
-        </div>
+        </>
     );
 }

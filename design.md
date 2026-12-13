@@ -181,13 +181,18 @@ strip below, and let it sit on the page's own backdrop.
   `py-12 sm:py-16`, separated by `border-b border-border`, with `scroll-mt-24` for anchors.
 - **Home** (`src/app/(home)/page.tsx`), top to bottom:
   1. **Hero**: terminal, rotating words, stack marquees, over `TechField`.
-  2. **Workflow** (`workflow.tsx`, `workflow-tree.tsx`), in a full-width band with the content
+  2. **Workflow** (`workflow.tsx`, `workflow-tree.tsx`, `workflow-stack.tsx`), in a full-width band with the content
      held to the 6xl column: the section header "From idea to production with agents." with a
      button out to my public agent skills on skills.pphat.me, then "Me & My Agent" as a
      draggable, zoomable tree of six stages and the agent's seven context folders, with no frame,
      background or title strip, just the agents row below. On first view the header plays in and
      the flow builds itself card by card; while the section fills the screen the docks step
-     aside (see Motion).
+     aside (see Motion). Below `lg` the canvas can't fit and a drag surface would trap the
+     page's swipe-scroll, so the same flow is one static column (`WorkflowStack`): 01 → 02,
+     the folders in a 2-column `gap-px` grid (skills spans both) under a "writes" link, a dashed
+     primary "reads" link into 03, then 03 → 06 ✓ with `flow-dash` on the stems. Links sit on
+     the cards' number boxes so the column reads as one spine; both views share the card faces
+     (`StageFace`, `DocFace`).
   3. **Agents & stack** (`stack.tsx`): a six-column hairline grid (agents first, in primary, then
      design, frontend, backend, data, ship), logo + name rows, huge faint group number. At
      `2xl` two columns of the same logos drift up and down along the band's right edge, the
@@ -277,7 +282,7 @@ that are live pulse or light in sequence; nothing bounces.
 | --- | --- |
 | Page | `page-enter`: the sheet plots in top-down (clip, blur, settle) on route change; `scroll-smooth` on `<html>`. |
 | Shell | `nav-enter`, `dock-enter-right`: the rails slide in. They step aside (`html[data-docks="hidden"]`, set by `DocksAway`) while the workflow section fills the whole screen (top at or above the viewport's top, bottom at or below its bottom), and edge rulers take their place. |
-| Build | Every home section below the hero plays in on first view (`Reveal` + `.reveal`, `--at` steps of 110ms): the `GroupHeading` rule and headline lines are plotted left → right (`.reveal-wipe`), then the intro, button and topic chips rise in, then the section's items one after another: stack cells, the author sheet, journal rows, project cards, roadmap stops. In a `gap-px` grid the cell's content moves, never the cell, so the hairlines stay put. Hidden only once JS marks it pending, so nothing is lost without JS. In the workflow, `wf-build` / `wf-build-line`: the first time the workflow canvas is a third in view, the flow builds itself along the work: 01, its link, 02, the writes rail, each folder in turn, the reads rail, then 03 → 06 with their links, 120ms apart (cards rise 12px and fade in, links fade). Instant under reduced motion. |
+| Build | Every home section below the hero plays in on first view (`Reveal` + `.reveal`, `--at` steps of 110ms): the `GroupHeading` rule and headline lines are plotted left → right (`.reveal-wipe`), then the intro, button and topic chips rise in, then the section's items one after another: stack cells, the author sheet, journal rows, project cards, roadmap stops. In a `gap-px` grid the cell's content moves, never the cell, so the hairlines stay put. Hidden only once JS marks it pending, so nothing is lost without JS. In the workflow, `wf-build` / `wf-build-line`: the first time the workflow canvas is a third in view (the stacked column below `lg`: a tenth, 90ms apart), the flow builds itself along the work: 01, its link, 02, the writes rail, each folder in turn, the reads rail, then 03 → 06 with their links, 120ms apart (cards rise 12px and fade in, links fade). Instant under reduced motion. |
 | Ambient | `animate-pulse` status squares; `active-frame` (portrait frame breathes grey → accent while open to work); `node-light` / `flow-dash` on the workflow tree; `marquee`, `marquee-y` rows, including the `CoverBackdrop` cover rows. |
 | Scroll-driven | `ContentRulers`, `SideRulers follow`, the scroll-to-top progress; `ScrollTrack` holds the experience roadmap at its start until the whole roadmap is in view, then slides it left as its top rises to 12% of the viewport height (`lg` only; under reduced motion it holds still and scrolls by hand). |
 | Text | `scroll-line` (overlong terminal lines slide to their end and back); `word-in` / `word-out` and `hint-drop` in the hero. |
