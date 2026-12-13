@@ -24,6 +24,36 @@ const LABEL = 'flex items-center gap-2 font-mono text-[10px] uppercase tracking-
 const SUBMIT =
     'flex h-11 w-full items-center justify-between gap-3 bg-foreground px-5 font-mono text-xs font-bold uppercase tracking-widest text-background transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-wait';
 
+/**
+ * Advisory strength of a new password, 0–4: 8+ characters, 12+, mixed case, a digit or symbol.
+ * Under the minimum it is `short` whatever else it has. The API's only rule is the minimum.
+ */
+const STRENGTH = ['weak', 'weak', 'fair', 'good', 'strong'] as const;
+function strength(pw: string): { score: number; label: 'short' | (typeof STRENGTH)[number] } {
+    if (pw.length < MIN_PASSWORD) return { score: 0, label: 'short' };
+    const score = 1 + Number(pw.length >= 12) + Number(/[a-z]/.test(pw) && /[A-Z]/.test(pw)) + Number(/[\d\W_]/.test(pw));
+    return { score, label: STRENGTH[score] };
+}
+
+/** Four hairline cells that fill with the score; the accent once it is good. Text carries the meaning. */
+function StrengthMeter({ id, password }: { id: string; password: string }) {
+    const { score, label } = strength(password);
+    const fill = label === 'short' ? 'bg-destructive' : score >= 3 ? 'bg-primary' : 'bg-foreground/60';
+    const filled = label === 'short' ? 1 : score;
+    return (
+        <div className="flex items-center gap-3">
+            <div aria-hidden className="grid flex-1 grid-cols-4 gap-1">
+                {[0, 1, 2, 3].map((i) => (
+                    <span key={i} className={cn('h-1 transition-colors duration-200', i < filled ? fill : 'bg-border')} />
+                ))}
+            </div>
+            <p id={id} aria-live="polite" className="w-28 shrink-0 text-right font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                strength <span className={label === 'short' ? 'text-destructive' : score >= 3 ? 'text-primary' : 'text-foreground'}>{label}</span>
+            </p>
+        </div>
+    );
+}
+
 /** A numbered mono label, as on the contact form. */
 function FieldLabel({ htmlFor, n, children, aside }: { htmlFor: string; n: number; children: React.ReactNode; aside?: React.ReactNode }) {
     return (
@@ -47,6 +77,7 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [reveal, setReveal] = useState(false);
     const [code, setCode] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -154,16 +185,31 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
                             </div>
                             <div className="flex flex-col gap-2">
                                 <FieldLabel htmlFor={`${id}-password`} n={n + 2} aside={mode === 'register' ? `min ${MIN_PASSWORD} chars` : undefined}>password</FieldLabel>
-                                <input
-                                    id={`${id}-password`}
-                                    type="password"
-                                    autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
-                                    required
-                                    value={password}
-                                    disabled={busy}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    className={FIELD}
-                                />
+                                {/* show / hide sits inside the field's right edge */}
+                                <div className="relative">
+                                    <input
+                                        id={`${id}-password`}
+                                        type={reveal ? 'text' : 'password'}
+                                        autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+                                        required
+                                        value={password}
+                                        disabled={busy}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                        aria-describedby={mode === 'register' && password ? `${id}-strength` : undefined}
+                                        className={cn(FIELD, 'pr-16')}
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setReveal((r) => !r)}
+                                        aria-pressed={reveal}
+                                        aria-controls={`${id}-password`}
+                                        className="absolute inset-y-0 right-0 flex w-14 items-center justify-center border-l border-border font-mono text-[10px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+                                    >
+                                        {reveal ? 'hide' : 'show'}
+                                        <span className="sr-only"> password</span>
+                                    </button>
+                                </div>
+                                {mode === 'register' && password && <StrengthMeter id={`${id}-strength`} password={password} />}
                             </div>
                             <button type="submit" disabled={busy || !email || !password} aria-busy={busy} className={SUBMIT}>
                                 {busy ? (mode === 'register' ? 'creating…' : 'signing in…') : mode === 'register' ? 'create account' : 'sign in'}
