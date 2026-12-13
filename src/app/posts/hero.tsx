@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Brackets, Readouts, TitleStrip } from "@/shared/components/ui/tech";
 import { IndexSearch } from "@/shared/components/ui/index-search";
 import { TagFilter } from "@/shared/components/ui/tag-filter";
+import { CoverBackdrop } from "@/shared/components/ui/cover-backdrop";
 import type { TagCount } from "@/shared/libs/tags";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
@@ -10,7 +11,7 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
  * The journal's index sheet: title on the left; on lg a spec panel on the right (readouts, then
  * the search); the tag filter runs across the foot. Same parts as the project index.
  */
-export function PostsHero({ total, tags, active, query, shown, updated, page, pages }: {
+export function PostsHero({ total, tags, active, query, shown, updated, page, pages, covers = [] }: {
     /** every public post, or null when the catalogue failed to load */
     total: number | null;
     tags: TagCount[];
@@ -23,9 +24,13 @@ export function PostsHero({ total, tags, active, query, shown, updated, page, pa
     updated: string | null;
     page: number;
     pages: number;
+    /** post covers, scrolled slowly through the backdrop */
+    covers?: string[];
 }) {
     return (
-        <header className="relative mt-6 border bg-background bg-dot-grid sm:mt-10">
+        <div className="relative isolate pt-6 sm:pt-10">
+            <CoverBackdrop covers={covers} />
+        <header className="relative border bg-background bg-dot-grid">
             <Brackets size={10} />
             <TitleStrip
                 cells={[["dwg", "pst-000"], ["title", "journal index"], ["sheet", `${pad2(page)} / ${pad2(pages)}`]]}
@@ -56,5 +61,6 @@ export function PostsHero({ total, tags, active, query, shown, updated, page, pa
             </div>
             {tags.length > 0 && <TagFilter basePath="/posts" tags={tags} active={active} query={query} total={total} />}
         </header>
+        </div>
     );
 }
