@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { cache, Suspense } from 'react';
 
 import { safeSegment, upstream } from '@/app/api/lib/client';
-import { authorAvatar, authorHeadline, authorHref } from '@/shared/libs/author';
+import { authorAvatar, authorHref } from '@/shared/libs/author';
 import { getSkill } from '@/shared/libs/brands';
 import { slugFromNavigation } from '@/shared/libs/content';
 import { SITE_NAME, SITE_OG_IMAGE } from '@/shared/seo/site';
@@ -19,8 +19,7 @@ import { Spinner } from '@/shared/components/ui/loading';
 import { getMarkdownHeadings, MarkdownRenderer } from '@/shared/extension/markdown/renderer';
 import { CreditGroup, type Credit } from '../../posts/[slug]/credits';
 import { PostCoverImage } from './cover';
-import { Avatar, AvatarFallback, AvatarImage } from '@/shared/components/ui/avatar';
-import { Contributor, IProjectDetailResponse } from '@/shared/interfaces/projects';
+import { IProjectDetailResponse } from '@/shared/interfaces/projects';
 
 interface Params {
     params: Promise<{
@@ -213,59 +212,6 @@ function TagBand({ tags }: { tags: { id: number; tag: string }[] }) {
     );
 }
 
-/**
- * Who built it, at the foot of the write-up: one row per contributor in a framed sheet, with a
- * square portrait (grey until hovered), name, headline, bio and a link to their profile.
- */
-function AuthorSheet({ people }: { people: Contributor[] }) {
-    const rows = people.filter((p) => !!p.name);
-    if (!rows.length) return null;
-
-    return (
-        <section aria-labelledby='authors-h' className='relative mt-14 border border-border bg-background'>
-            <Brackets size={8} inset={-1} />
-            <h2 id='authors-h' className='flex h-9 items-center gap-3 border-b border-dashed border-border px-4 font-mono text-[10px] uppercase tracking-widest text-muted-foreground'>
-                <span><span aria-hidden='true' className='text-primary'>{'// '}</span>built by</span>
-                <span className='h-px flex-1 bg-border' aria-hidden='true' />
-                <span aria-hidden='true' className='tabular-nums text-muted-foreground/60'>{pad2(rows.length)}</span>
-            </h2>
-            <ul className='divide-y divide-dashed divide-border'>
-                {rows.map((person, i) => {
-                    const href = authorHref(person);
-                    const headline = authorHeadline(person);
-                    const initials = person.name.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('');
-                    return (
-                        <li key={person.id ?? i} className='group flex gap-4 p-4 sm:gap-5 sm:p-5'>
-                            <Avatar className='size-16 shrink-0 rounded-none border border-border sm:size-20'>
-                                <AvatarImage
-                                    src={authorAvatar(person)}
-                                    alt=''
-                                    referrerPolicy='no-referrer'
-                                    className='grayscale transition-[filter] duration-500 group-hover:grayscale-0 motion-reduce:transition-none'
-                                />
-                                <AvatarFallback className='rounded-none bg-muted font-mono text-sm text-muted-foreground'>{initials}</AvatarFallback>
-                            </Avatar>
-                            <div className='flex min-w-0 flex-1 flex-col gap-1.5'>
-                                <div className='flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1'>
-                                    <p className='text-lg font-bold leading-tight text-foreground'>{person.name}</p>
-                                    {href && (
-                                        <a href={href} target='_blank' rel='noopener noreferrer' className='font-mono text-[10px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-primary'>
-                                            profile <span aria-hidden='true'>↗</span>
-                                            <span className='sr-only'> of {person.name}</span>
-                                        </a>
-                                    )}
-                                </div>
-                                {headline && <p className='font-mono text-[11px] uppercase tracking-widest text-muted-foreground'>{headline}</p>}
-                                {person.bio && <p className='text-sm leading-relaxed text-muted-foreground'>{person.bio}</p>}
-                            </div>
-                        </li>
-                    );
-                })}
-            </ul>
-        </section>
-    );
-}
-
 async function ProjectContent({ params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;
     const project = await getProjectDetail(slug);
@@ -397,7 +343,6 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
                     {content
                         ? <MarkdownRenderer content={content} />
                         : <p className='border bg-hatch p-8 font-mono text-xs text-muted-foreground'>{'// no write-up yet'}</p>}
-                    <AuthorSheet people={data.contributors ?? []} />
                 </article>
             </div>
 
