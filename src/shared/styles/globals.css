@@ -19,7 +19,8 @@
   --font-sans: var(--font-jakarta), var(--font-kantumruy), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
   /* Kantumruy Pro after JetBrains Mono: Khmer text (post titles in the terminal) gets a matching face, not a system fallback */
   --font-mono: var(--font-jetbrains), var(--font-kantumruy), ui-monospace, SFMono-Regular, monospace;
-  --font-display: var(--font-bitcount), var(--font-jetbrains), monospace;
+  /* Kdam Thmor Pro after Bitcount: Khmer headlines get a geometric face instead of a system fallback */
+  --font-display: var(--font-bitcount), var(--font-kdam-thmor), var(--font-jetbrains), monospace;
 
   /* Colors */
   --color-background: hsl(var(--background));
@@ -256,7 +257,7 @@
 }
 
 /* Post body: number each section head like the contents list ("[01] Heading"): the h2s, or
-   the h1s in a body with no h2 (project write-ups), as getMarkdownHeadings picks them. */
+   the h1s in a body with no h2 (# write-ups), as getMarkdownHeadings picks them. */
 .post-body {
   counter-reset: post-h2;
 }
