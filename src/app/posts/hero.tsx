@@ -1,93 +1,60 @@
-'use client';
-import React, { useState, useEffect } from "react"
-import { useRouter, usePathname, useSearchParams } from "next/navigation"
-import { Brackets, TitleStrip } from "@/shared/components/ui/tech"
+import { Suspense } from "react";
+import { Brackets, Readouts, TitleStrip } from "@/shared/components/ui/tech";
+import { IndexSearch } from "@/shared/components/ui/index-search";
+import { TagFilter } from "@/shared/components/ui/tag-filter";
+import type { TagCount } from "@/shared/libs/tags";
 
-export const BlogHero = React.memo(() => {
-    const router = useRouter();
-    const pathname = usePathname();
-    const searchParams = useSearchParams();
-    const initialSearch = searchParams?.get('q') || "";
+const pad2 = (n: number) => String(n).padStart(2, "0");
 
-    const [searchQuery, setSearchQuery] = useState(initialSearch);
-    const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
-
-    // Debounce search query
-    useEffect(() => {
-        const handler = setTimeout(() => {
-            if (searchQuery !== debouncedSearch) {
-                setDebouncedSearch(searchQuery);
-            }
-        }, 300);
-        return () => clearTimeout(handler);
-    }, [searchQuery, debouncedSearch]);
-
-    const [isMounted, setIsMounted] = useState(false);
-
-    useEffect(() => {
-        setIsMounted(true);
-    }, []);
-
-    // Update URL when debouncedSearch changes
-    useEffect(() => {
-        if (!isMounted) return;
-
-        const params = new URLSearchParams(window.location.search);
-        const currentQ = params.get('q') || "";
-        
-        if (debouncedSearch === currentQ) return; // Prevent infinite loops
-
-        if (debouncedSearch) {
-            params.set('q', debouncedSearch);
-        } else {
-            params.delete('q');
-        }
-        
-        // Reset to page 1 on new search
-        params.delete('page');
-
-        router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-    }, [debouncedSearch, pathname, router, isMounted]);
-
-    const handleInputChange = React.useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-        setSearchQuery(e.target.value);
-    }, []);
-
-    const onClearSearch = React.useCallback(() => {
-        setSearchQuery("");
-    }, []);
-
+/**
+ * The journal's index sheet: title on the left; on lg a spec panel on the right (readouts, then
+ * the search); the tag filter runs across the foot. Same parts as the project index.
+ */
+export function PostsHero({ total, tags, active, query, shown, updated, page, pages }: {
+    /** every public post, or null when the catalogue failed to load */
+    total: number | null;
+    tags: TagCount[];
+    /** the selected tag key, if any */
+    active: string | null;
+    query: string;
+    /** posts matching the current search and tag */
+    shown: number | null;
+    /** the newest post's date */
+    updated: string | null;
+    page: number;
+    pages: number;
+}) {
     return (
         <header className="relative mt-6 border bg-background bg-dot-grid sm:mt-10">
             <Brackets size={10} />
-            <TitleStrip cells={[["dwg", "pst-000"], ["title", "journal index"], ["sheet", "01 / 01"]]} status="published" />
-            <div className="flex flex-wrap items-end justify-between gap-8 p-6 sm:p-12">
-                <div className="max-w-2xl">
+            <TitleStrip
+                cells={[["dwg", "pst-000"], ["title", "journal index"], ["sheet", `${pad2(page)} / ${pad2(pages)}`]]}
+                status={total !== null ? `${pad2(total)} published` : undefined}
+            />
+            <div className="grid gap-10 bg-background/60 p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+                <div className="flex min-w-0 flex-col">
                     <p className="mb-2.5 font-mono text-[13px] text-primary">{"// writing · index"}</p>
                     <h1 className="font-display text-5xl uppercase sm:text-7xl">Journal</h1>
-                    <p className="mt-4 text-base leading-relaxed text-foreground/80 sm:text-[17px]">
+                    <p className="mt-4 max-w-xl text-base leading-relaxed text-foreground/80 sm:text-[17px]">
                         Notes, tutorials and lessons from building for the web: React, Next.js, TypeScript and UI design.
                     </p>
                 </div>
-                <div role="search" className="flex w-full items-center border bg-card font-mono text-sm focus-within:border-primary sm:max-w-xs">
-                    <label htmlFor="post-search" className="shrink-0 pl-3 text-primary">$ find</label>
-                    <input
-                        id="post-search"
-                        type="search"
-                        placeholder="title, topic…"
-                        value={searchQuery}
-                        onChange={handleInputChange}
-                        className="h-11 min-w-0 flex-1 bg-transparent px-2.5 outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+                <div className="flex flex-col gap-3 self-end">
+                    <Readouts
+                        size="md"
+                        items={[
+                            { label: "posts", value: total !== null ? pad2(total) : "—" },
+                            { label: "topics", value: tags.length ? pad2(tags.length) : "—" },
+                            { label: "showing", value: shown !== null ? pad2(shown) : "—" },
+                            { label: "latest", value: updated ?? "—" },
+                        ]}
                     />
-                    {searchQuery && (
-                        <button type="button" onClick={onClearSearch} className="px-3 text-xs text-muted-foreground hover:text-foreground">
-                            clear
-                        </button>
-                    )}
+                    <Suspense fallback={<div className="h-[46px] border bg-card" />}>
+                        <IndexSearch id="post-search" placeholder="title, topic…" />
+                    </Suspense>
                 </div>
             </div>
+            {tags.length > 0 && <TagFilter basePath="/posts" tags={tags} active={active} query={query} total={total} />}
         </header>
-    )
-});
-
-BlogHero.displayName = 'BlogHero';
+    );
+}
