@@ -136,7 +136,7 @@ async function ProjectsContent({ searchParams }: Props) {
                     <Brackets size={10} inset={-1} />
                     <ul aria-label="Projects" className="grid grid-cols-1 gap-px bg-border md:grid-cols-2 lg:grid-cols-3">
                         {items.map((project, index) => (
-                            <ProjectTile key={project.id ?? project.slug} project={project} index={offset + index} featured={featured && index === 0} />
+                            <ProjectTile key={project.id ?? project.slug} project={project} index={offset + index} featured={featured && index === 0} compact />
                         ))}
                         <ProjectFillers count={items.length} featured={featured} />
                     </ul>

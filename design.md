@@ -118,7 +118,7 @@ Shared list cells in `src/shared/components/ui/`: `PostTile` / `PostGrid` with `
 `/posts` index: every tile leads with its 16:9 cover, hatched when there is none; the `featured`
 latest post spans the row with the cover beside the text) and `ProjectTile` (screenshot cell,
 optional `featured` 2 × 2, optional `compact`: a row below `md` with a small screenshot on the
-left, one tag, title and two lines, the card from `md`) with `ProjectFillers` (hatched cells that close the last row), used by
+left, one tag, title and two lines, the card from `md`; both users pass it) with `ProjectFillers` (hatched cells that close the last row), used by
 the home projects band and the `/projects` index.
 
 Index-page parts, shared by `/projects` and `/posts` (`src/shared/components/ui/`, tag logic in
@@ -281,7 +281,8 @@ strip below, and let it sit on the page's own backdrop.
 - **Index pages** (`/projects`, `/posts`): a hero sheet on `CoverBackdrop`: title strip, then the
   title and intro on the left and a spec panel on the right at `lg` (`Readouts size="md"`:
   total, tags, showing, latest/updated; then `IndexSearch`), with `TagFilter` along the foot. Below
-  it, the hairline grid of tiles (first featured on the unfiltered first sheet), a dashed foot
+  it, the hairline grid of tiles (first featured on the unfiltered first sheet; on `/projects`
+  the rest are `compact` rows below `md`, as on the home band), a dashed foot
   line (`01–12 of 15 · matching "x" · tagged #y`) and `← prev · sheet 01 / 02 · next →`.
 - **About** (`/about`): breadcrumb, then one sheet: title strip (`dwg aut-000 · about me · based
   phnom penh`, status `open to work` while `OPEN_TO_WORK`), `// about · profile`, "About **me.**"
