@@ -108,8 +108,10 @@ export function SectionExperience({ experiences }: { experiences: CompaniesProps
                 </div>
 
                 {/* wider than the text column at lg/xl: it breaks out into the margins (no rulers here).
-                    At lg the track is wider still and slides left as the page scrolls down. */}
-                <div className="lg:-mx-8 xl:-mx-16 2xl:-mx-32">
+                    At lg the track is wider still and slides left as the page scrolls down. At lg the bleed
+                    is the page gutter (px-6) and no more: without the rails' padding (short screens) any
+                    extra spills past the screen edge. */}
+                <div className="lg:-mx-6 xl:-mx-16 2xl:-mx-32">
                     <ScrollTrack className="py-2 lg:px-8 lg:py-4 lg:[mask-image:linear-gradient(to_right,transparent,black_2rem,black_calc(100%-2rem),transparent)]">
                         <ol
                             aria-label="Roadmap"
