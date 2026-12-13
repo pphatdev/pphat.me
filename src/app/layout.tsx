@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import "../shared/styles/globals.css"
-import { ThemeProvider } from '@/shared/extension/next-theme-provider';
+import { NameShim, ThemeProvider } from '@/shared/extension/next-theme-provider';
 import { bitcount, jetbrainsMono, kantumruyPro, kdamThmorPro, plusJakarta } from "@/shared/libs/fonts";
 import { cn } from "@/shared/libs/utils";
 import ProgressBarProvider from '@/shared/extension/progress-bar-provider';
@@ -67,17 +67,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     return (
         <html lang="en" suppressHydrationWarning className="h-full scroll-smooth scroll-pt-20 motion-reduce:scroll-auto" data-scroll-behavior="smooth">
             <head>
-                {/*
-                    Turbopack minifies next-themes' blocking inline script with esbuild
-                    keepNames, which emits __name(fn, "fn") calls but drops the helper
-                    definition. Shim it here so the theme-init script doesn't throw
-                    "__name is not defined" before hydration.
-                */}
-                <script
-                    dangerouslySetInnerHTML={{
-                        __html: 'var __name=function(t,n){try{Object.defineProperty(t,"name",{value:n,configurable:true})}catch(e){}return t};var __name2=__name;',
-                    }}
-                />
+                {/* Must precede the theme-init script; see NameShim. */}
+                <NameShim />
                 <DefaultHead />
                 <SiteStructuredData />
             </head>
