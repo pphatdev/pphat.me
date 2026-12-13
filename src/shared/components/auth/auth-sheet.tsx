@@ -34,7 +34,7 @@ const PERKS = [
 export function AuthSheet({ mode, next }: { mode: Mode; next?: string }) {
     const copy = COPY[mode];
     return (
-        <main className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
+        <main className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6">
             <nav aria-label="Breadcrumb" className="mt-6 font-mono text-xs text-muted-foreground sm:mt-10">
                 <Link href="/" className="text-muted-foreground hover:text-foreground">home</Link>
                 {' / '}
