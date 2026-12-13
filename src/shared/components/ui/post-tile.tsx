@@ -18,7 +18,7 @@ const isKhmer = (text: string) => /[ក-៿]/.test(text);
 
 /**
  * One cell of a `PostGrid`, styled like a skills.pphat.me catalog card: index, tags and reading
- * time, the title, a short summary, then date and the way in. The whole cell is one link.
+ * time, the title, a short summary, then date and the way in, under the cover. The whole cell is one link.
  * `featured` spans the full row with the cover beside the text (the newest post on the
  * unfiltered first sheet).
  */
@@ -35,21 +35,25 @@ export function PostTile({ article, index, featured = false }: { article: IArtic
                 href={`/posts/${encodeURIComponent(article.slug)}`}
                 className={cn("flex w-full flex-col transition-colors hover:bg-muted/25", featured && "md:flex-row")}
             >
-                {featured && (
-                    <span className="relative block aspect-video w-full shrink-0 overflow-hidden border-b border-border bg-muted md:aspect-[16/10] md:w-1/2 md:self-start md:border-b-0 md:border-r">
-                        {article.thumbnail ? (
-                            // pinned to the box, so the photo's own shape never sets the row's height
-                            <span className="absolute inset-0">
-                                <PostCoverImage src={article.thumbnail} alt="" className="aspect-auto rounded-none object-cover object-center ring-0 transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none" />
-                            </span>
-                        ) : (
-                            <span aria-hidden="true" className="absolute inset-0 bg-hatch" />
-                        )}
+                {/* every tile leads with its cover; the featured one sets it beside the text from md */}
+                <span className={cn(
+                    "relative block aspect-video w-full shrink-0 overflow-hidden border-b border-border bg-muted",
+                    featured && "md:aspect-[16/10] md:w-1/2 md:self-start md:border-b-0 md:border-r",
+                )}>
+                    {article.thumbnail ? (
+                        // pinned to the box, so the photo's own shape never sets the row's height
+                        <span className="absolute inset-0">
+                            <PostCoverImage src={article.thumbnail} alt="" className="aspect-auto rounded-none object-cover object-center ring-0 transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none" />
+                        </span>
+                    ) : (
+                        <span aria-hidden="true" className="absolute inset-0 bg-hatch" />
+                    )}
+                    {featured && (
                         <span className="absolute left-3 top-3 border border-primary bg-background/80 px-1.5 font-mono text-[10px] uppercase tracking-widest text-primary backdrop-blur-sm">
                             latest
                         </span>
-                    </span>
-                )}
+                    )}
+                </span>
 
                 <span className="flex flex-1 flex-col">
                     <span className={cn("flex flex-1 flex-col gap-3", featured ? "p-6 sm:p-8" : "p-5")}>
