@@ -62,18 +62,25 @@ function duration(role: Role): string {
 }
 
 /*
- * One stop on the roadmap. Vertical below lg (track down the left, node on it, text to the right),
- * horizontal at lg (year on top, track through the node row, text below). Each stop draws the
- * segment that leaves it, so segments from current roles are lit and the run into "next" dashed.
+ * One stop on the roadmap. Below lg it is vertical: the node sits in the stop's left gutter level
+ * with the year, and a line runs from it down to the next stop's node. Those live on the stop (the
+ * <li>), not in the box: the box plays in with `translate`, which would make it their containing
+ * block and cut the line at every box. At lg it is horizontal: year on top, track through the node
+ * row inside the box, text below. Each stop draws the segment that leaves it, so segments from
+ * current roles are lit and the run into "next" dashed.
  */
-const STOP = "relative flex flex-col gap-2 pb-10 pl-9 last:pb-0 lg:gap-0 lg:pb-0 lg:pl-0 lg:pr-6";
-const TRACK_V = "absolute bottom-0 left-[7px] top-6 border-l lg:hidden";
+const STOP = "relative flex flex-col pb-6 pl-7 last:pb-0 lg:pb-0 lg:pl-0 lg:pr-6";
+/** Below lg: node level with the year line (box padding + half the 24px year), line node → next node. */
+const NODE_V = "absolute left-0 top-5 z-10 flex size-4 items-center justify-center bg-background sm:top-6 lg:hidden";
+const TRACK_V = "absolute -bottom-5 left-[7px] top-9 border-l sm:-bottom-6 sm:top-10 lg:hidden";
 /** At lg each stop is one 18rem column, so the next node sits exactly 18rem to the right. */
-const TRACK_H = "absolute left-0 top-[7px] hidden w-[18rem] border-t lg:block";
+const TRACK_H = "absolute left-0 top-[7px] w-[18rem] border-t";
 /** The box around a whole stop: year, node and text. */
-const BOX = "flex min-w-0 flex-col gap-2 border p-5 transition-colors lg:flex-1 lg:gap-0";
+const BOX = "flex min-w-0 flex-col gap-2 border p-4 transition-colors sm:p-5 lg:flex-1 lg:gap-0";
 const YEAR = "flex items-baseline gap-2 lg:mb-6";
-const NODE = "absolute left-0 top-6 z-10 flex size-4 items-center justify-center bg-background lg:relative lg:top-0";
+const NODE_H = "relative z-10 flex size-4 items-center justify-center bg-background";
+/** Below lg the duration sits at the end of the year row, where it scans down the column. */
+const SPAN = "ml-auto font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70 lg:hidden";
 
 /**
  * Work history as a roadmap: each role a milestone on one track, oldest first and evenly spaced
@@ -126,16 +133,20 @@ export function SectionExperience({ experiences }: { experiences: CompaniesProps
                                 const extra = role.skills.length - SHOWN_SKILLS;
                                 return (
                                     <li key={`${role.company}-${role.title}`} className={STOP}>
+                                        {!last && <span aria-hidden="true" className={`${TRACK_V} ${segment}`} />}
+                                        <span aria-hidden="true" className={`${NODE_V} border ${role.current ? "border-primary" : "border-muted-foreground/50"}`}>
+                                            <i className={`size-1.5 ${role.current ? "bg-primary" : "bg-muted-foreground/60"}`} />
+                                        </span>
                                         <div style={at(3 + i)} className={`reveal ${BOX} bg-card/40 ${role.current ? "border-primary/40 hover:border-primary" : "border-border hover:border-muted-foreground/50"}`}>
                                             <span className={YEAR}>
                                                 <span className="font-display text-2xl leading-none tabular-nums text-foreground lg:text-3xl">{Math.floor(role.start / 12)}</span>
                                                 {role.current && <span className="font-mono text-[10px] uppercase tracking-widest text-primary">now</span>}
+                                                <span className={SPAN}>{duration(role)}</span>
                                             </span>
 
-                                            <span className="lg:relative lg:mb-6 lg:h-4">
-                                                {!last && <span aria-hidden="true" className={`${TRACK_V} ${segment}`} />}
+                                            <span className="relative mb-6 hidden h-4 lg:block">
                                                 {!last && <span aria-hidden="true" className={`${TRACK_H} ${segment}`} />}
-                                                <span aria-hidden="true" className={`${NODE} border ${role.current ? "border-primary" : "border-muted-foreground/50"}`}>
+                                                <span aria-hidden="true" className={`${NODE_H} border ${role.current ? "border-primary" : "border-muted-foreground/50"}`}>
                                                     <i className={`size-1.5 ${role.current ? "bg-primary" : "bg-muted-foreground/60"}`} />
                                                 </span>
                                             </span>
@@ -144,7 +155,7 @@ export function SectionExperience({ experiences }: { experiences: CompaniesProps
                                                 <span className="text-base font-bold leading-snug text-foreground">{role.title}</span>
                                                 <span className="text-sm text-muted-foreground">{role.company.replace(/\b(\w)(\w*)/g, (_, a: string, b: string) => a + b.toLowerCase())}</span>
                                                 <span className="mt-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/80">
-                                                    {role.label} <span className="whitespace-nowrap text-muted-foreground/50">· {duration(role)}</span>
+                                                    {role.label} <span className="hidden whitespace-nowrap text-muted-foreground/50 lg:inline">· {duration(role)}</span>
                                                 </span>
                                                 {role.skills.length > 0 && (
                                                     <ul aria-label={`Stack for ${role.title}`} className="mt-4 flex flex-wrap gap-1.5">
@@ -172,12 +183,13 @@ export function SectionExperience({ experiences }: { experiences: CompaniesProps
 
                             {OPEN_TO_WORK && (
                                 <li className={STOP}>
+                                    <span aria-hidden="true" className={`${NODE_V} border border-dashed border-primary`} />
                                     <div style={at(3 + roles.length)} className={`reveal ${BOX} border-dashed border-primary/60 bg-primary/5`}>
                                         <span className={YEAR}>
                                             <span className="font-display text-2xl uppercase leading-none text-primary lg:text-3xl">next</span>
                                         </span>
-                                        <span className="lg:relative lg:mb-6 lg:h-4">
-                                            <span aria-hidden="true" className={`${NODE} border border-dashed border-primary`} />
+                                        <span className="relative mb-6 hidden h-4 lg:block">
+                                            <span aria-hidden="true" className={`${NODE_H} border border-dashed border-primary`} />
                                         </span>
                                         <span className="flex min-w-0 flex-col gap-1.5">
                                             <span className="text-base font-bold leading-snug text-foreground">Your team, maybe?</span>

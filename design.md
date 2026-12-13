@@ -237,7 +237,11 @@ strip below, and let it sit on the page's own backdrop.
      current), then title, company, dates and duration, and its stack as a row of up to five logo
      tiles (name as tooltip and for screen readers) and `+N`. While `OPEN_TO_WORK` (in
      `profile.tsx`) is on, the track runs dashed to a last "next" stop (dashed accent box) linking
-     to `/contact`. Vertical (track down the left) below `lg`. At `lg` the stops are a fixed
+     to `/contact`. Below `lg` it is vertical: the node sits in the stop's 28px left gutter, level
+     with the year, and one line runs from node to node (lit from current roles, dashed into
+     "next"); the duration moves to the right end of the year row so it scans down the column.
+     Node and line hang on the stop (`<li>`), never inside the box: the box's reveal animates
+     `translate`, which would make it their containing block and cut the line at each box. At `lg` the stops are a fixed
      18rem, so the track is wider than the column, and `ScrollTrack` (`scroll-track.tsx`) slides
      it left as the page scrolls down; its edges fade it out (mask).
 
