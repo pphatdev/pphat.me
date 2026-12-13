@@ -113,6 +113,7 @@ async function ProjectsContent({ searchParams }: Props) {
             query={initialSearch}
             shown={projects?.pagination?.total ?? null}
             updated={newest(catalogue.map((p) => p.updatedAt))}
+            covers={catalogue.map((p) => p.thumbnail).filter(Boolean).slice(0, 12)}
         />
         <section aria-label="Projects" className="mt-12 pb-16">
             {error && <p className="border border-destructive/40 p-4 font-mono text-sm text-destructive">error: {error}</p>}
