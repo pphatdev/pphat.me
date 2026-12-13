@@ -8,9 +8,9 @@ import { safeSegment, upstream } from '@/app/api/lib/client';
 import { authorAvatar, authorHref } from '@/shared/libs/author';
 import { getSkill } from '@/shared/libs/brands';
 import { slugFromNavigation } from '@/shared/libs/content';
-import { SITE_NAME, SITE_OG_IMAGE } from '@/shared/seo/site';
+import { OG_IMAGES, resolveSocialImage, SITE_NAME, SITE_URL, twitterBase } from '@/shared/seo/site';
 import { isoDate, itemKeywords } from '@/shared/seo/content';
-import { getOrigin } from '@/shared/seo/origin';
+import { JsonLd, projectStructuredData } from '@/shared/seo/structured-data';
 import { appName } from '@/shared/data';
 
 import { Brackets, Readouts, TitleStrip } from '@/shared/components/ui/tech';
@@ -96,35 +96,36 @@ export async function generateMetadata(props: Params): Promise<Metadata> {
 
     if (!data) notFound();
 
-    const origin = await getOrigin();
+    const canonical = `/projects/${encodeURIComponent(data.slug)}`;
+    const social = resolveSocialImage(data.thumbnail, data.title, OG_IMAGES.projects);
 
     return {
-        title: `${data.title}`,
+        title: data.title,
         description: data.description,
         // The project's own keywords from the API, else its tags.
         keywords: itemKeywords(data),
         alternates: {
-            canonical: `/projects/${data.slug}`,
-            types: { 'text/markdown': `/projects/${encodeURIComponent(data.slug)}/llms.txt` },
+            canonical,
+            types: { 'text/markdown': `${canonical}/llms.txt` },
         },
         authors: data.contributors?.length
             ? data.contributors.map((author) => ({ name: author.name, url: author.url }))
-            : [{ name: appName, url: origin }],
+            : [{ name: appName, url: SITE_URL }],
         // openGraph replaces the layout's object wholesale, so repeat site fields.
         openGraph: {
-            title: `${data.title}`,
+            title: data.title,
             description: data.description,
             type: 'website',
-            url: `/projects/${data.slug}`,
+            url: canonical,
             siteName: SITE_NAME,
             locale: 'en_US',
-            images: data.thumbnail ? [{ url: data.thumbnail.toString() }] : [SITE_OG_IMAGE],
+            images: [social.og],
         },
         twitter: {
-            card: 'summary_large_image',
-            title: `${data.title}`,
+            ...twitterBase,
+            title: data.title,
             description: data.description,
-            images: [data.thumbnail ? data.thumbnail.toString() : SITE_OG_IMAGE.url],
+            images: [social.twitter],
         },
     };
 }
@@ -275,9 +276,13 @@ function NeighbourCard({ slug, project, direction }: { slug: string; project: Pr
             className={cn('group flex items-center gap-5 bg-card p-5 text-foreground transition-colors hover:bg-muted/25', next && 'flex-row-reverse text-right')}
         >
             <span className='relative aspect-video w-28 shrink-0 overflow-hidden border border-border bg-muted sm:w-32'>
-                {project?.thumbnail && (
-                    <PostCoverImage src={project.thumbnail} alt='' className='aspect-auto rounded-none object-cover object-top ring-0' />
-                )}
+                <PostCoverImage
+                    src={project?.thumbnail}
+                    alt=''
+                    sizes='128px'
+                    compactFallback
+                    className='object-top'
+                />
             </span>
             <span className='min-w-0 flex-1'>
                 <span className='block font-mono text-[10px] uppercase tracking-widest text-muted-foreground'>
@@ -321,6 +326,8 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
         .map((c, i) => ({ key: `c${c.id ?? i}`, name: c.name, avatar: authorAvatar(c), href: authorHref(c) ?? undefined }));
 
     return (
+        <>
+        <JsonLd data={projectStructuredData(data, itemKeywords(data))} />
         <main id='top' className='mx-auto w-full max-w-7xl px-4 sm:px-6'>
             <nav aria-label='Breadcrumb' className='mt-6 font-mono text-xs text-muted-foreground sm:mt-10'>
                 <Link href='/' className='text-muted-foreground hover:text-foreground'>home</Link>
@@ -376,7 +383,14 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
                 {/* the cover follows the intro, edge to edge */}
                 {data.thumbnail && (
                     <figure className='relative aspect-video overflow-hidden border-t border-border bg-muted md:aspect-21/9'>
-                        <PostCoverImage src={data.thumbnail} alt={data.title} className='aspect-auto rounded-none object-top ring-0' />
+                        <PostCoverImage
+                            src={data.thumbnail}
+                            alt={data.title}
+                            eager
+                            sizes='(min-width: 1280px) 1232px, 100vw'
+                            fallbackLabel={data.tags?.[0]?.tag ?? 'case study'}
+                            className='object-top'
+                        />
                     </figure>
                 )}
                 <StackBand stack={stack} tags={data.tags ?? []} />
@@ -417,5 +431,6 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
                 </nav>
             )}
         </main>
+        </>
     );
 }

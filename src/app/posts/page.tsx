@@ -8,15 +8,34 @@ import { upstream, parseUpstream } from "@/app/api/lib/client";
 import { IArticle, IArticleListResponse } from "@/shared/interfaces/articles";
 import { hasTag, tagKey, tallyTags } from "@/shared/libs/tags";
 import { Metadata } from "next";
-import { openGraphBase } from "@/shared/seo/site";
+import { OG_IMAGES, openGraphBase, SITE_URL, twitterBase } from "@/shared/seo/site";
+import { collectionPageStructuredData, JsonLd } from "@/shared/seo/structured-data";
 
 const description = "Articles by LEAT Sophat on front-end development, UI/UX design, and the tools and lessons from building for the web.";
 
 export const metadata: Metadata = {
     title: "Blog",
     description,
-    alternates: { canonical: "/posts" },
-    openGraph: { ...openGraphBase, title: "Blog | LEAT Sophat", description, url: "/posts" },
+    alternates: {
+        canonical: "/posts",
+        types: {
+            "application/rss+xml": "/blogs/rss.xml",
+            "application/atom+xml": "/blogs/atom.xml",
+        },
+    },
+    openGraph: {
+        ...openGraphBase,
+        title: "Blog | LEAT Sophat",
+        description,
+        url: "/posts",
+        images: [OG_IMAGES.posts],
+    },
+    twitter: {
+        ...twitterBase,
+        title: "Blog | LEAT Sophat",
+        description,
+        images: [{ url: OG_IMAGES.posts.url, alt: OG_IMAGES.posts.alt }],
+    },
 };
 
 // the featured first post takes a row of its own, so the first sheet still ends on full rows
@@ -107,6 +126,18 @@ async function BlogsContent({ searchParams }: Props) {
 
     return (
         <>
+            <JsonLd
+                data={collectionPageStructuredData({
+                    name: "Blog",
+                    path: "/posts",
+                    description,
+                    image: OG_IMAGES.posts.url,
+                    items: items.map((a) => ({
+                        name: a.title,
+                        url: `${SITE_URL}/posts/${encodeURIComponent(a.slug)}`,
+                    })),
+                })}
+            />
             <PostsHero
                 total={catalogueRes.data ? (catalogueRes.data.pagination?.total ?? catalogue.length) : null}
                 tags={tags}
