@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { ProjectHero } from "./hero";
 import { ProjectFillers, ProjectTile } from "@/shared/components/ui/project-tile";
 import { Brackets } from "@/shared/components/tech/Brackets";
+import { GutterRuler } from "./gutter-ruler";
 import { Spinner } from "@/shared/components/ui/loading";
 import Link from "next/link";
 import { upstream, parseUpstream } from "@/app/api/lib/client";
@@ -175,7 +176,9 @@ async function ProjectsContent({ searchParams }: Props) {
 
 export default function Projects({ searchParams }: Props) {
     return (
-        <main className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <main className="relative mx-auto w-full max-w-6xl px-4 sm:px-6">
+            {/* a numbered ruler in the left gutter, from the featured (first) tile's top to the bottom */}
+            <GutterRuler target='ul[aria-label="Projects"] > li' />
             <Suspense fallback={<>
                 <div className="mt-6 min-h-72 border sm:mt-10" />
                 <div className="flex min-h-96 items-center justify-center"><Spinner variant="bars" /></div>
