@@ -173,12 +173,24 @@ strip below, and let it sit on the page's own backdrop.
 ## 6. Layout
 
 - **Shell:** `Header`, a left nav rail and `RightDock`. The rails dock on screens at least 42.5rem
-  tall and 48rem wide (the `dock:` variant); elsewhere the nav is a top bar. Below `md` the bar spans
-  the screen and folds the links into a menu button (labelled with the current page) that drops a
-  numbered panel, RSS included. The footer carries a `SideRulers edges="top" scroll`.
+  tall and 48rem wide (the `dock:` variant); elsewhere the nav is a top bar. Portrait phones are tall
+  enough to dock but too narrow: two 3rem rails would take a quarter of the width, hence the width
+  test. Below `md` the bar spans the screen (`left-3 right-3`) and folds the links into a menu
+  button: two bars that cross into an ×, then the current page's number (accent) and label, or
+  "Menu" off the index. It drops a solid panel the bar's width: an `// index` caption, then one
+  44px row per page numbered as on the rails (01–05, then 06 RSS ↗), the current one marked by
+  an accent bar on its left edge. Following a link, Escape or a press outside closes it. Theme,
+  GitHub and the account menu stay in the bar. From `md` up an undocked screen (short) has the
+  full bar: five links, theme, GitHub, RSS, account.
+  The footer carries a `SideRulers edges="top" scroll`.
 - **Full-width bands** bleed past the rails with `dock:-mx-12 sm:dock:-mx-18` and pad back in with
   `dock:px-12 sm:dock:px-18`. Their content sits in `mx-auto max-w-6xl px-4 sm:px-6`; sections are
   `py-12 sm:py-16`, separated by `border-b border-border`, with `scroll-mt-24` for anchors.
+- **Breakouts** (a block wider than the column, like the experience roadmap) bleed by at most
+  the gutter at each breakpoint (`px-6`, so `-mx-6`, until `xl` adds the centred margin). The
+  rails' padding only exists on docked screens; on a short or narrow one anything past the
+  gutter spills off the screen and widens the page. Check a breakout undocked too (e.g.
+  1024×600).
 - **Home** (`src/app/(home)/page.tsx`), top to bottom:
   1. **Hero**: terminal, rotating words, stack marquees, over `TechField`.
   2. **Workflow** (`workflow.tsx`, `workflow-tree.tsx`, `workflow-stack.tsx`), in a full-width band with the content
@@ -210,7 +222,7 @@ strip below, and let it sit on the page's own backdrop.
      with tags, title, a two-line summary and a "case study" link.
   7. **Experience** (`experience.tsx`, also on `/about`, under the profile sheet), in a 6xl column without rulers: the
      header "The road so far.", then an unframed roadmap that breaks out past the column
-     (`lg:-mx-8 xl:-mx-16 2xl:-mx-32`): each role a milestone on one track, oldest first and
+     (`lg:-mx-6 xl:-mx-16 2xl:-mx-32`, see Breakouts): each role a milestone on one track, oldest first and
      evenly spaced (order, not scale). A stop is one box (accent border while current) holding its
      start year (with `now` while current), a small node on the track (lit in the accent while
      current), then title, company, dates and duration, and its stack as a row of up to five logo
@@ -305,6 +317,8 @@ for entrances: `cubic-bezier(0.16, 1, 0.3, 1)`.
 - Real links and buttons. External links get `target="_blank" rel="noopener noreferrer"`.
 - Sections carry `aria-labelledby`; lists of logos and agents carry `aria-label`.
 - Icon-only controls get an `aria-label`; decorative SVGs get `aria-hidden`.
+- Disclosures (the phone menu) are a real `button` with `aria-expanded` / `aria-controls`; the
+  panel's links leave the tab order while it is closed. The current page carries `aria-current`.
 
 ## 10. Adding something new
 
