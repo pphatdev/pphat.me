@@ -178,10 +178,13 @@ strip below, and let it sit on the page's own backdrop.
   enough to dock but too narrow: two 3rem rails would take a quarter of the width, hence the width
   test. Below `md` the bar spans the screen (`left-3 right-3`) and folds the links into a menu
   button: two bars that cross into an ×, then the current page's number (accent) and label, or
-  "Menu" off the index. It drops a solid panel the bar's width: an `// index` caption, then one
-  44px row per page numbered as on the rails (01–05, then 06 RSS ↗), the current one marked by
-  an accent bar on its left edge. Following a link, Escape or a press outside closes it. Theme,
-  GitHub and the account menu stay in the bar. From `md` up an undocked screen (short) has the
+  "Menu" off the index. It drops a sheet the bar's width, as tall as its contents (capped to the
+  screen, scrolling past it; no filler): a dashed `// index · pphat.me/<path>` strip with the
+  route count, then one row per page numbered as on the rails (01–05, big uppercase label, a
+  one-word note), the current one marked `● here` with an accent bar on its left edge, rows
+  playing in one after another; then a strip of three cells: theme, GitHub ↗, RSS. Following a
+  link, Escape or a press outside closes it, and the page holds still while it is open. The
+  account menu stays in the bar. From `md` up an undocked screen (short) has the
   full bar: five links, theme, GitHub, RSS, account.
   The footer carries a `SideRulers edges="top" scroll`.
 - **Account menu** (`layouts/account-menu.tsx`): signed out, a "Sign in" link (`07 sign in` on

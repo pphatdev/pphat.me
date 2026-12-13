@@ -134,7 +134,7 @@ function usePhoneMenu(pathname: string | null) {
         };
         document.addEventListener("keydown", onKey);
         document.addEventListener("pointerdown", onDown);
-        // The sheet covers the screen: hold the page still behind it.
+        // Hold the page still behind the open sheet (it may run to the foot of a short screen).
         const root = document.documentElement;
         const overflow = root.style.overflow;
         root.style.overflow = "hidden";
@@ -421,26 +421,24 @@ export default function Header() {
                 </nav>
 
                 {/*
-                 * Phone menu: a sheet from under the bar to the foot of the screen. Big numbered
+                 * Phone menu: a sheet that drops from the bar, as tall as its contents (capped to the
+                 * screen, scrolling past it): an index strip with the current path, big numbered
                  * routes on hairlines, each with a one-word note, then a strip of utilities.
                  */}
                 <div
                     id="phone-menu"
-                    className={`md:hidden absolute inset-x-0 top-full mt-2 h-[calc(100dvh-5rem)] sm:h-[calc(100dvh-5.5rem)] flex flex-col bg-card border border-border shadow-2xl shadow-black/20 dark:shadow-black/50 font-mono transition-[opacity,translate,visibility] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${menuOpen ? "opacity-100 translate-y-0 visible" : "opacity-0 -translate-y-2 invisible"}`}
+                    className={`md:hidden absolute inset-x-0 top-full mt-2 max-h-[calc(100dvh-5rem)] sm:max-h-[calc(100dvh-5.5rem)] flex flex-col bg-card border border-border shadow-2xl shadow-black/20 dark:shadow-black/50 font-mono transition-[opacity,translate,visibility] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${menuOpen ? "opacity-100 translate-y-0 visible" : "opacity-0 -translate-y-2 invisible"}`}
                 >
                     <Brackets size={8} inset={-1} />
-                    <div className="flex items-center justify-between px-4 h-9 text-[9px] uppercase tracking-widest text-muted-foreground/60 border-b border-dashed border-border">
-                        <span><span className="text-primary">{"//"}</span> index</span>
-                        <span className="tabular-nums">{index(links.length - 1)} routes</span>
+                    <div className="flex shrink-0 items-center justify-between gap-4 px-4 h-9 text-[9px] uppercase tracking-widest text-muted-foreground/60 border-b border-dashed border-border">
+                        <span className="min-w-0 truncate">
+                            <span className="text-primary">{"//"}</span> index <span aria-hidden>·</span> pphat.me<span className="text-primary">{pathname === "/" ? "/" : pathname}</span>
+                        </span>
+                        <span className="shrink-0 tabular-nums">{index(links.length - 1)} routes</span>
                     </div>
 
-                    {/* Routes sit at the foot of the sheet, in thumb reach; the space above is a dotted field with the current path */}
-                    <div className="relative flex-1 min-h-0 flex flex-col justify-end overflow-y-auto overscroll-contain">
-                        <div aria-hidden className="absolute inset-0 text-muted-foreground/25 bg-[radial-gradient(currentColor_1px,transparent_1px)] bg-size-[16px_16px]" />
-                        <p className="relative px-4 pt-6 pb-3 mt-auto text-[9px] uppercase tracking-widest text-muted-foreground/60">
-                            pphat.me<span className="text-primary">{pathname === "/" ? "/" : pathname}</span>
-                        </p>
-                    <ul className="relative border-t border-border bg-card">
+                    <div className="min-h-0 overflow-y-auto overscroll-contain">
+                    <ul className="relative bg-card">
                         {links.map((l, i) => {
                             const active = i === current;
                             return (
@@ -453,7 +451,7 @@ export default function Header() {
                                         href={l.href}
                                         tabIndex={menuOpen ? undefined : -1}
                                         aria-current={active ? "page" : undefined}
-                                        className={`group relative grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-2 px-4 py-4 transition-colors ${active ? "bg-muted/50" : "hover:bg-muted/30 active:bg-muted/50"}`}
+                                        className={`group relative grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-2 px-4 py-3.5 transition-colors ${active ? "bg-muted/50" : "hover:bg-muted/30 active:bg-muted/50"}`}
                                     >
                                         {active && <span aria-hidden className="absolute left-0 inset-y-0 w-0.5 bg-primary" />}
                                         <span className={`text-[10px] tabular-nums ${active ? "text-primary" : "text-muted-foreground/50"}`}>{index(i)}</span>
@@ -472,7 +470,7 @@ export default function Header() {
                     </div>
 
                     {/* Utilities: theme, GitHub and RSS as one strip of labelled cells */}
-                    <div className="grid grid-cols-3 border-t border-border divide-x divide-border text-[9px] font-bold uppercase tracking-widest text-muted-foreground">
+                    <div className="grid shrink-0 grid-cols-3 border-t border-border divide-x divide-border text-[9px] font-bold uppercase tracking-widest text-muted-foreground">
                         <div className="flex items-center justify-center gap-1">
                             <ThemeToggle className="w-8 h-8 text-muted-foreground hover:text-foreground" />
                             Theme
