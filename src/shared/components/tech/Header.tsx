@@ -386,7 +386,8 @@ export default function Header() {
                     <span className={`w-px my-3 bg-border dock:w-5 dock:h-px dock:my-0 dock:self-center ${dividerOrder} ${swapFade}`} aria-hidden />
 
                     <div className={`flex items-center gap-0.5 px-1.5 dock:gap-0 dock:px-0 ${groupOrder} ${swapFade}`}>
-                        <span className={`flex motion-reduce:transition-none! ${upright}`} style={uprightStyle}>
+                        {/* on phones the theme toggle is in the menu sheet */}
+                        <span className={`max-md:hidden flex motion-reduce:transition-none! ${upright}`} style={uprightStyle}>
                             <ThemeToggle className="w-8 h-8 text-muted-foreground hover:text-foreground hover:bg-muted/50 dock:hover:bg-transparent" />
                         </span>
                         <span aria-hidden className={SEG_SM} />
