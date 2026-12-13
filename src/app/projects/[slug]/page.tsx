@@ -14,6 +14,7 @@ import { getOrigin } from '@/shared/seo/origin';
 import { appName } from '@/shared/data';
 
 import { Brackets, Readouts, TitleStrip } from '@/shared/components/ui/tech';
+import { SideRulers } from '@/shared/components/tech/SideRulers';
 import { formatDate } from '@/shared/components/ui/post-tile';
 import { Spinner } from '@/shared/components/ui/loading';
 import { getMarkdownHeadings, MarkdownRenderer } from '@/shared/extension/markdown/renderer';
@@ -390,7 +391,15 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
                     </aside>
                 )}
 
-                <article id='write-up' className='min-w-0 max-w-3xl flex-[999_1_32rem]'>
+                <article id='write-up' className='relative min-w-0 max-w-3xl flex-[999_1_32rem]'>
+                    {/* a numbered ruler down the gap between the contents rail and the write-up, the
+                        write-up's full height; it follows the page scroll, its numbers reading the scroll
+                        position in px. Only beside the rail (lg, with sections). */}
+                    {headings.length > 0 && (
+                        <div aria-hidden='true' className='pointer-events-none absolute inset-y-0 right-full hidden w-16 lg:block'>
+                            <SideRulers edges='left' follow />
+                        </div>
+                    )}
                     {content
                         ? <MarkdownRenderer content={content} />
                         : <p className='border bg-hatch p-8 font-mono text-xs text-muted-foreground'>{'// no write-up yet'}</p>}
