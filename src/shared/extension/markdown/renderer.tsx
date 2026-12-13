@@ -179,6 +179,14 @@ function createMarkdownComponents(): Components {
         h4: withHeadingId('h4'),
         h5: withHeadingId('h5'),
         h6: withHeadingId('h6'),
+        // tables sit in a square hairline frame and scroll sideways rather than overflow
+        table({ children, ...props }) {
+            return (
+                <div className='my-8 overflow-x-auto border border-border'>
+                    <table {...props} className='my-0! w-full text-[15px]'>{children}</table>
+                </div>
+            );
+        },
         img({ src, alt, className, ...props }) {
             const safeSrc = typeof src === 'string' ? src : undefined;
             return <MarkdownImage src={safeSrc} alt={alt} className={className} {...props} />;
@@ -223,7 +231,8 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
             className={cn(
                 'post-body prose dark:prose-invert max-w-none text-[17px] leading-[1.75] text-foreground/85 sm:text-lg',
                 'prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-foreground prose-headings:scroll-mt-24',
-                'prose-h1:mt-2 prose-h1:text-3xl',
+                // project write-ups section with `#`, posts with `##`: both read as section heads
+                'prose-h1:mt-12 prose-h1:mb-4 prose-h1:text-[26px] prose-h1:leading-tight sm:prose-h1:text-[28px]',
                 'prose-h2:mt-12 prose-h2:mb-4 prose-h2:text-[26px] prose-h2:leading-tight sm:prose-h2:text-[28px]',
                 'prose-h3:text-xl prose-h3:mb-3 prose-h3:mt-8 prose-h3:leading-snug',
                 'prose-h4:text-lg prose-h4:mb-2 prose-h4:mt-6',
@@ -236,7 +245,9 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
                 'prose-pre:m-0 prose-pre:bg-transparent prose-pre:p-0 prose-pre:shadow-none prose-pre:ring-0 prose-pre:rounded-none prose-pre:text-inherit prose-pre:overflow-visible',
                 'prose-pre:before:content-none prose-pre:after:content-none',
                 'prose-img:rounded-none prose-img:border',
-                'prose-hr:border-dashed prose-th:font-mono prose-th:text-xs prose-th:uppercase',
+                'prose-hr:my-12 prose-hr:border-dashed prose-hr:border-border',
+                'prose-th:bg-muted/40 prose-th:px-3 prose-th:py-2 prose-th:font-mono prose-th:text-[10px] prose-th:font-normal prose-th:uppercase prose-th:tracking-widest prose-th:text-muted-foreground',
+                'prose-td:px-3 prose-td:py-2 prose-tr:border-dashed prose-thead:border-border',
                 'prose-ul:list-disc prose-ol:list-decimal prose-li:marker:text-primary',
                 'prose-li:mb-0',
                 className

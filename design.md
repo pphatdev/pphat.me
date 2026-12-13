@@ -109,6 +109,17 @@ Shared list cells in `src/shared/components/ui/`: `PostTile` / `PostGrid` (the `
 `ProjectTile` (screenshot cell, optional `featured` 2 × 2) with `ProjectFillers` (hatched cells that
 close the last row), used by the home projects band and the `/projects` index.
 
+Write-ups (post and project bodies) render through `MarkdownRenderer`
+(`src/shared/extension/markdown/`), with `@tailwindcss/typography` restyled to the sheet:
+
+| Part | What it is |
+| --- | --- |
+| Section heads | The h2s, or the h1s in a body with no h2 (project write-ups), numbered `[01]` in the accent, matching the page's `// contents` list (`getMarkdownHeadings(markdown, level)`). |
+| Code block | Dark code surface in both themes: a `// lang` header strip with a copy button, then the code. |
+| Image | Square hairline frame, held to 70vh tall, centred. |
+| Gallery | `<div class="blog-gallery">`. `data-layout="snap"`: a framed strip with Brackets, a `// gallery 01–03 / 07` header with square ← → controls, hairline cells captioned `fig 01`, and a 1px scroll gauge in the accent. Otherwise a masonry of framed figures (`data-columns` 2–4). Each figure is a button that opens the lightbox (portalled to `<body>`; ← → step, R rotates, Esc closes and returns focus). |
+| Tables | In a square frame that scrolls sideways; mono uppercase heads on a muted band. |
+
 A typical sheet: `relative border border-border bg-background` + `<Brackets />` + `<TitleStrip />`
 + content, with readouts or actions in a strip along the foot. A drawing that sits in a band
 (the workflow graph) drops the frame, the background and the title strip instead: keep a dashed
@@ -239,7 +250,7 @@ These come from the previous design. Don't use them in new sheet-style work.
 **Still used on secondary pages**, until those pages are restyled:
 
 - `framer-motion`: the about hero, `background/blur-fade`, `background/beams-with-collision`
-  and a few UI pieces;
+  and a few UI pieces (no longer the markdown gallery);
 - `ui/flip-words` and `ui/magnetic-area` on the 404 page;
 - `ui/cover` → `ui/sparkles` → `@tsparticles/*`, on the about hero;
 - `background/grid-pattern` on the 404 and contact pages;

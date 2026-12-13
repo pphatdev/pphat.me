@@ -29,19 +29,30 @@ export function brandImages(folder: string): Image[] {
         });
 }
 
-/** Look up a skill icon by title, trying the same folders/extensions as before. */
+/** Names people write (API tags, stack lists) whose logo file is spelled differently. */
+const ALIASES: Record<string, string> = {
+    'tailwind-css': 'tailwindcss',
+    expressjs: 'express',
+    nuxtjs: 'nuxt',
+    net: 'dotnet',
+    shadcn: 'shadcnui',
+};
+
+const candidatesFor = (name: string) => [
+    `stacks/${name}.svg`,
+    `design/${name}.svg`,
+    `office/${name}.svg`,
+    `deploy/${name}.svg`,
+    `ai/${name}.svg`,
+    `provider/${name}.svg`,
+    `stacks/${name}.png`,
+    `stacks/${name}.jpg`,
+];
+
+/** Look up a skill icon by title, trying the same folders/extensions as before, then an alias. */
 export function getSkill(title: string, fileName?: string): { title: string; svg?: string } {
     const name = (fileName || title).toLowerCase().replace(/\s+/g, '-').replace(/\./g, '');
-    const candidates = [
-        `stacks/${name}.svg`,
-        `design/${name}.svg`,
-        `office/${name}.svg`,
-        `deploy/${name}.svg`,
-        `ai/${name}.svg`,
-        `provider/${name}.svg`,
-        `stacks/${name}.png`,
-        `stacks/${name}.jpg`,
-    ];
-    const match = candidates.find((file) => fileSet.has(file));
+    const names = ALIASES[name] ? [name, ALIASES[name]] : [name];
+    const match = names.flatMap(candidatesFor).find((file) => fileSet.has(file));
     return match ? { title, svg: svgByFile[match] } : { title };
 }
