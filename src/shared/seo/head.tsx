@@ -8,6 +8,7 @@ import { SITE_NAME, SOCIAL_PROFILES } from './site';
 export default function DefaultHead() {
     return (
         <>
+            <link rel="icon" type="image/svg+xml" href="/logo/light.svg" />
             <link rel="icon" type="image/x-icon" href="/assets/icons/favicon.ico" />
             <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32x32.png" />
             <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16x16.png" />

@@ -10,15 +10,34 @@ import { IProjectListResponse, Project } from "@/shared/interfaces/projects";
 import { hasTag, tagKey, tallyTags } from "@/shared/libs/tags";
 import { formatDate } from "@/shared/components/ui/post-tile";
 import { Metadata } from "next";
-import { openGraphBase } from "@/shared/seo/site";
+import { OG_IMAGES, openGraphBase, SITE_URL, twitterBase } from "@/shared/seo/site";
+import { collectionPageStructuredData, JsonLd } from "@/shared/seo/structured-data";
 
 const description = "Projects by LEAT Sophat: web applications, e-commerce platforms, digital libraries, and design work built with React, Next.js, and TypeScript.";
 
 export const metadata: Metadata = {
     title: "Projects",
     description,
-    alternates: { canonical: "/projects" },
-    openGraph: { ...openGraphBase, title: "Projects | LEAT Sophat", description, url: "/projects" },
+    alternates: {
+        canonical: "/projects",
+        types: {
+            "application/rss+xml": "/projects/rss.xml",
+            "application/atom+xml": "/projects/atom.xml",
+        },
+    },
+    openGraph: {
+        ...openGraphBase,
+        title: "Projects | LEAT Sophat",
+        description,
+        url: "/projects",
+        images: [OG_IMAGES.projects],
+    },
+    twitter: {
+        ...twitterBase,
+        title: "Projects | LEAT Sophat",
+        description,
+        images: [{ url: OG_IMAGES.projects.url, alt: OG_IMAGES.projects.alt }],
+    },
 };
 
 // with the featured first tile (four cells at lg) the first sheet fills five even rows
@@ -107,6 +126,18 @@ async function ProjectsContent({ searchParams }: Props) {
 
     return (
         <>
+        <JsonLd
+            data={collectionPageStructuredData({
+                name: "Projects",
+                path: "/projects",
+                description,
+                image: OG_IMAGES.projects.url,
+                items: items.map((p) => ({
+                    name: p.title,
+                    url: `${SITE_URL}/projects/${encodeURIComponent(p.slug)}`,
+                })),
+            })}
+        />
         <ProjectHero
             total={catalogueRes.data ? catalogue.length : null}
             tags={tags}

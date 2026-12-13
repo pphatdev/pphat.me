@@ -43,10 +43,19 @@ export function PostTile({ article, index, featured = false }: { article: IArtic
                     {article.thumbnail ? (
                         // pinned to the box, so the photo's own shape never sets the row's height
                         <span className="absolute inset-0">
-                            <PostCoverImage src={article.thumbnail} alt="" className="aspect-auto rounded-none object-cover object-center ring-0 transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none" />
+                            <PostCoverImage
+                                src={article.thumbnail}
+                                alt=""
+                                eager={featured}
+                                sizes={featured ? "(min-width: 1024px) 640px, (min-width: 768px) 50vw, 100vw" : "(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"}
+                                fallbackLabel={tags[0]?.tag ?? "journal"}
+                                className="object-center transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none"
+                            />
                         </span>
                     ) : (
-                        <span aria-hidden="true" className="absolute inset-0 bg-hatch" />
+                        <span className="absolute inset-0">
+                            <PostCoverImage src={null} alt="" fallbackLabel={tags[0]?.tag ?? "journal"} />
+                        </span>
                     )}
                     {featured && (
                         <span className="absolute left-3 top-3 border border-primary bg-background/80 px-1.5 font-mono text-[10px] uppercase tracking-widest text-primary backdrop-blur-sm">

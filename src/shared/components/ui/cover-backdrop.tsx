@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { shouldBypassOptimizer } from "@/shared/libs/image";
 import { SideRulers } from "@/shared/components/tech/SideRulers";
 
 /** A row repeats its covers up to this many, so half the track always outruns a wide screen and loops clean. */
@@ -45,7 +46,7 @@ export function CoverBackdrop({ covers }: { covers: string[] }) {
                                 >
                                     {[...row, ...row].map((src, i) => (
                                         <div key={i} className="relative aspect-video h-full shrink-0 overflow-hidden border-r border-foreground/20">
-                                            <Image src={src} alt="" fill sizes="360px" className="object-cover object-top" />
+                                            <Image src={src} alt="" fill sizes="360px" loading="lazy" unoptimized={shouldBypassOptimizer(src)} className="object-cover object-top" />
                                         </div>
                                     ))}
                                 </div>

@@ -3,7 +3,8 @@ import { Metadata } from "next";
 import { OPEN_TO_WORK } from "@/app/(home)/profile";
 import { Brackets, Readouts, TitleStrip } from "@/shared/components/ui/tech";
 import contacts from "@/shared/data/contact.json";
-import { openGraphBase } from "@/shared/seo/site";
+import { OG_IMAGES, openGraphBase, twitterBase } from "@/shared/seo/site";
+import { contactPageStructuredData, JsonLd } from "@/shared/seo/structured-data";
 import { ContactForm } from "./contact-form";
 
 const description = "Get in touch with LEAT Sophat. I'm always open to discussing new projects, creative ideas or opportunities to be part of your vision.";
@@ -12,7 +13,19 @@ export const metadata: Metadata = {
     title: "Contact",
     description,
     alternates: { canonical: "/contact", types: { "text/markdown": "/contact/llms.txt" } },
-    openGraph: { ...openGraphBase, title: "Contact LEAT Sophat", description, url: "/contact" },
+    openGraph: {
+        ...openGraphBase,
+        title: "Contact LEAT Sophat",
+        description,
+        url: "/contact",
+        images: [OG_IMAGES.contact],
+    },
+    twitter: {
+        ...twitterBase,
+        title: "Contact LEAT Sophat",
+        description,
+        images: [{ url: OG_IMAGES.contact.url, alt: OG_IMAGES.contact.alt }],
+    },
 };
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
@@ -35,7 +48,9 @@ export default function Contact() {
     const channels = [...contacts].sort((a, b) => Number(b.href.startsWith("mailto:")) - Number(a.href.startsWith("mailto:")));
 
     return (
-        <main className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6">
+        <>
+            <JsonLd data={contactPageStructuredData(description)} />
+            <main className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6">
             <nav aria-label="Breadcrumb" className="mt-6 font-mono text-xs text-muted-foreground sm:mt-10">
                 <Link href="/" className="text-muted-foreground hover:text-foreground">home</Link>
                 {" / "}
@@ -101,5 +116,6 @@ export default function Contact() {
                 </div>
             </div>
         </main>
+        </>
     );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { openGraphBase, SITE_DESCRIPTION, SITE_TITLE } from "@/shared/seo/site";
+import { OG_IMAGES, openGraphBase, SITE_DESCRIPTION, SITE_TITLE, twitterBase } from "@/shared/seo/site";
 import { ContentRulers } from "@/shared/components/tech/ContentRulers";
 import { HeroSection } from "./hero";
 import { SectionAbout } from "./about";
@@ -80,9 +80,24 @@ export default async function Home() {
     );
 }
 
-// Home uses the layout's default title/description; it only needs its own
-// canonical and og:url (deliberately not set in the layout, see layout.tsx).
+// Home uses the layout's default title/description; it sets its own canonical,
+// llms.txt alternate, Open Graph, and Twitter card metadata explicitly.
 export const metadata: Metadata = {
-    alternates: { canonical: "/" },
-    openGraph: { ...openGraphBase, title: SITE_TITLE, description: SITE_DESCRIPTION, url: "/" },
+    alternates: {
+        canonical: "/",
+        types: { "text/markdown": "/llms.txt" },
+    },
+    openGraph: {
+        ...openGraphBase,
+        title: SITE_TITLE,
+        description: SITE_DESCRIPTION,
+        url: "/",
+        images: [OG_IMAGES.home],
+    },
+    twitter: {
+        ...twitterBase,
+        title: SITE_TITLE,
+        description: SITE_DESCRIPTION,
+        images: [{ url: OG_IMAGES.home.url, alt: OG_IMAGES.home.alt }],
+    },
 };

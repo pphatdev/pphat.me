@@ -17,8 +17,7 @@ import { IArticleDetailResponse } from '@/shared/interfaces/articles';
 import { appName } from '@/shared/data';
 import { ADMIN_URL } from '@/shared/libs/constants';
 import { slugFromNavigation } from '@/shared/libs/content';
-import { getOrigin } from '@/shared/seo/origin';
-import { SITE_NAME, SITE_OG_IMAGE } from '@/shared/seo/site';
+import { OG_IMAGES, resolveSocialImage, SITE_NAME, SITE_URL, twitterBase } from '@/shared/seo/site';
 import { isoDate, itemKeywords } from '@/shared/seo/content';
 import { JsonLd, postStructuredData } from '@/shared/seo/structured-data';
 
@@ -35,42 +34,49 @@ export async function generateMetadata(props: Params): Promise<Metadata> {
 
     if (!data) notFound();
 
-    const origin = await getOrigin();
+    const canonical = `/posts/${encodeURIComponent(data.slug)}`;
+    const social = resolveSocialImage(data.thumbnail, data.title, OG_IMAGES.posts);
+    const ogAuthors = data.authors?.length
+        ? data.authors.map((author) => author.name)
+        : data.owner?.name
+            ? [data.owner.name]
+            : [SITE_NAME];
 
     return {
-        title: `${data.title}`,
+        title: data.title,
         description: data.description,
         // The post's own keywords from the API, else its tags.
         keywords: itemKeywords(data),
         alternates: {
-            canonical: `/posts/${data.slug}`,
-            types: { 'text/markdown': `/posts/${encodeURIComponent(data.slug)}/llms.txt` },
+            canonical,
+            types: { 'text/markdown': `${canonical}/llms.txt` },
         },
         // Author profiles, else the post's owner (a member's own post), else the site.
         authors: data.authors?.length
             ? data.authors.map((author) => ({ name: author.name, url: author.url }))
             : data.owner?.name
                 ? [{ name: data.owner.name }]
-                : [{ name: appName, url: origin }],
+                : [{ name: appName, url: SITE_URL }],
         // openGraph replaces the layout's object wholesale, so repeat site fields.
         openGraph: {
-            title: `${data.title}`,
+            title: data.title,
             description: data.description,
             type: 'article',
-            url: `/posts/${data.slug}`,
+            url: canonical,
             siteName: SITE_NAME,
             locale: 'en_US',
             publishedTime: isoDate(data.createdAt),
             modifiedTime: isoDate(data.updatedAt),
-            authors: data.authors?.map((author) => author.name),
+            authors: ogAuthors,
             tags: data.tags?.map((tag) => tag.tag),
-            images: data.thumbnail ? [{ url: data.thumbnail.toString() }] : [SITE_OG_IMAGE],
+            section: data.tags?.[0]?.tag,
+            images: [social.og],
         },
         twitter: {
-            card: 'summary_large_image',
-            title: `${data.title}`,
+            ...twitterBase,
+            title: data.title,
             description: data.description,
-            images: [data.thumbnail ? data.thumbnail.toString() : SITE_OG_IMAGE.url],
+            images: [social.twitter],
         },
     };
 }
@@ -167,7 +173,14 @@ async function BlogContent({ params }: { params: Promise<{ slug: string }> }) {
                     {/* the cover opens the sheet, edge to edge under the title strip */}
                     {data.thumbnail && (
                         <figure className='relative aspect-video overflow-hidden border-b border-border bg-muted md:aspect-21/9'>
-                            <PostCoverImage src={data.thumbnail} alt={data.title} className='aspect-auto rounded-none object-center ring-0' />
+                            <PostCoverImage
+                                src={data.thumbnail}
+                                alt={data.title}
+                                eager
+                                sizes='(min-width: 1280px) 1232px, 100vw'
+                                fallbackLabel={data.tags?.[0]?.tag ?? 'journal'}
+                                className='object-center'
+                            />
                         </figure>
                     )}
                     {/* the tags run under the cover, one cell each */}
@@ -176,7 +189,7 @@ async function BlogContent({ params }: { params: Promise<{ slug: string }> }) {
                             {(data.tags ?? []).map((tag) => (
                                 <li key={tag.id} className='flex shrink-0 border-r border-dashed border-border'>
                                     <Link
-                                        href={`/posts?q=${encodeURIComponent(tag.tag)}`}
+                                        href={`/posts?tag=${encodeURIComponent(tag.tag)}`}
                                         className='group flex h-11 items-center gap-2 px-5 font-mono text-[12px] lowercase text-muted-foreground transition-colors hover:bg-muted/25 hover:text-foreground focus-visible:bg-muted/25 focus-visible:text-foreground'
                                     >
                                         <span aria-hidden='true' className='text-primary/70 transition-colors group-hover:text-primary'>#</span>

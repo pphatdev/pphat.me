@@ -9,11 +9,21 @@ import Header from "@/shared/components/tech/Header";
 import RightDock from "@/shared/components/tech/RightDock";
 import ScrollToTop from "@/shared/components/tech/ScrollToTop";
 import Footer from "@/shared/components/layouts/footer";
-import { Metadata } from "next";
+import { Metadata, Viewport } from "next";
 import {
-    SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_OG_IMAGE, SITE_TITLE, SITE_URL, TWITTER_HANDLE,
+    SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_OG_IMAGE, SITE_TITLE, SITE_URL, twitterBase,
 } from "@/shared/seo/site";
 import { SiteStructuredData } from "@/shared/seo/structured-data";
+
+export const viewport: Viewport = {
+    width: 'device-width',
+    initialScale: 1,
+    colorScheme: 'light dark',
+    themeColor: [
+        { media: '(prefers-color-scheme: light)', color: '#fafdfc' },
+        { media: '(prefers-color-scheme: dark)', color: '#0c1014' },
+    ],
+};
 
 // Site-wide defaults. Pages override title/description/canonical as needed;
 // a page's `title: "Projects"` renders as "Projects | LEAT Sophat".
@@ -26,9 +36,15 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     keywords: SITE_KEYWORDS,
     applicationName: SITE_NAME,
+    category: 'technology',
     authors: [{ name: SITE_NAME, url: SITE_URL }],
     creator: SITE_NAME,
     publisher: SITE_NAME,
+    formatDetection: {
+        email: false,
+        address: false,
+        telephone: false,
+    },
     // No `alternates.canonical` / `openGraph.url` here: children inherit them,
     // which would mark every page as a duplicate of "/". Each page sets its own.
     openGraph: {
@@ -42,10 +58,8 @@ export const metadata: Metadata = {
     // No twitter title/description: pages inherit this object as-is, which would
     // give every page the home title. X falls back to each page's og:title.
     twitter: {
-        card: 'summary_large_image',
-        site: TWITTER_HANDLE,
-        creator: TWITTER_HANDLE,
-        images: [SITE_OG_IMAGE.url],
+        ...twitterBase,
+        images: [{ url: SITE_OG_IMAGE.url, alt: SITE_OG_IMAGE.alt }],
     },
     robots: {
         index: true,

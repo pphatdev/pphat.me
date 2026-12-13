@@ -1,61 +1,98 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
+import { BrandGlyph } from "@/shared/components/tech/BrandMark";
+import { shouldBypassOptimizer } from "@/shared/libs/image";
 import { cn } from "@/shared/libs/utils";
 
-const PLACEHOLDER = '/assets/placeholder/rectangle.png';
-
-interface PostCoverImageProps {
-    src: string;
-    alt: string;
+/** Crisp blueprint-styled cover fallback when a post/project has no thumbnail or fails to load. */
+export function CoverFallback({
+    label,
+    compact = false,
+    className,
+}: {
+    label?: string;
+    compact?: boolean;
     className?: string;
+}) {
+    return (
+        <span
+            aria-hidden="true"
+            className={cn(
+                "relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-muted bg-dot-grid select-none",
+                className,
+            )}
+        >
+            <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.1),transparent_70%)]" />
+            <span className="pointer-events-none absolute left-2 top-2 size-2 border-l border-t border-primary/50" />
+            <span className="pointer-events-none absolute right-2 top-2 size-2 border-r border-t border-primary/50" />
+            <span className="pointer-events-none absolute bottom-2 left-2 size-2 border-b border-l border-primary/50" />
+            <span className="pointer-events-none absolute bottom-2 right-2 size-2 border-b border-r border-primary/50" />
+            <BrandGlyph
+                className={compact ? "h-5 opacity-45" : "h-8 opacity-45 sm:h-10"}
+                body="fill-foreground"
+                accent="fill-primary"
+            />
+            {!compact && label && (
+                <span className="mt-2.5 max-w-[80%] truncate font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground/80">
+                    <span className="text-primary">{"//"}</span> {label}
+                </span>
+            )}
+        </span>
+    );
 }
 
-const noop = () => () => {};
+interface PostCoverImageProps {
+    src?: string | null;
+    alt: string;
+    className?: string;
+    /** Prioritize above-the-fold LCP covers (detail banner, featured card); grid tiles stay lazy. */
+    eager?: boolean;
+    sizes?: string;
+    /** Optional short label shown on the blueprint fallback when missing or failed. */
+    fallbackLabel?: string;
+    /** Compact fallback styling for small thumbnails (e.g. previous/next cards). */
+    compactFallback?: boolean;
+}
 
-/** Cover image that fades in once loaded; falls back to a placeholder if `src` fails. */
-export function PostCoverImage({ src, alt, className }: PostCoverImageProps) {
-    // false on the server and during hydration, true after: no setState-in-effect
-    const mounted = useSyncExternalStore(noop, () => true, () => false);
-    const [loaded, setLoaded] = useState(false);
-    // the src that failed, so a new src is tried again without resetting state in an effect
-    const [failed, setFailed] = useState<string | null>(null);
-    const imgSrc = !src || failed === src ? PLACEHOLDER : src;
+/**
+ * Cover and thumbnail image component.
+ * Renders immediately visible during SSR (never blocks LCP with `opacity-0`),
+ * routes whitelisted hosts through Cloudflare Images optimization, and falls
+ * back gracefully to a branded blueprint card if `src` is missing or fails.
+ */
+export function PostCoverImage({
+    src,
+    alt,
+    className,
+    eager = false,
+    sizes = "(min-width: 1280px) 1232px, 100vw",
+    fallbackLabel,
+    compactFallback = false,
+}: PostCoverImageProps) {
+    // Track the specific src that failed so changing `src` automatically retries without an effect.
+    const [failedSrc, setFailedSrc] = useState<string | null>(null);
+    const trimmed = src?.trim() || "";
+
+    if (!trimmed || failedSrc === trimmed) {
+        return <CoverFallback label={fallbackLabel} compact={compactFallback} />;
+    }
 
     return (
-        <div className="relative h-full">
-            {/* Skeleton shimmer shown while loading */}
-            <div
-                className={cn(
-                    "absolute inset-0 bg-foreground/5 animate-pulse transition-opacity duration-500",
-                    loaded ? "opacity-0 pointer-events-none" : "opacity-100"
-                )}
-                aria-hidden="true"
-            />
-
+        <span className="relative block h-full w-full overflow-hidden bg-muted">
             <Image
-                src={imgSrc}
+                src={trimmed}
                 alt={alt}
-                width={800}
-                height={550}
-                priority
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 1024px"
-                className={cn(
-                    "w-full h-full object-cover max-sm:rounded-t-none aspect-video object-bottom transition-all duration-700 ease-out ring outline-offset-2 ring-foreground/10 rounded-2xl",
-                    mounted
-                        ? loaded ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-6"
-                        : "opacity-0",
-                    className
-                )}
-                unoptimized={imgSrc.startsWith("http")}
-                onLoad={() => setLoaded(true)}
-                onError={() => {
-                    setFailed(src);
-                    setLoaded(true);
-                }}
+                fill
+                sizes={sizes}
+                loading={eager ? "eager" : "lazy"}
+                fetchPriority={eager ? "high" : "auto"}
+                decoding={eager ? "sync" : "async"}
+                unoptimized={shouldBypassOptimizer(trimmed)}
+                className={cn("object-cover", className)}
+                onError={() => setFailedSrc(trimmed)}
             />
-
-        </div>
+        </span>
     );
 }

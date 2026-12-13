@@ -5,7 +5,8 @@ import { SectionExperience } from "@/app/(home)/experience";
 import { experiencesData } from "@/app/(home)/experience-data";
 import { OPEN_TO_WORK } from "@/app/(home)/profile";
 import { Brackets, Readouts, TitleStrip } from "@/shared/components/ui/tech";
-import { openGraphBase } from "@/shared/seo/site";
+import { OG_IMAGES, openGraphBase, twitterBase } from "@/shared/seo/site";
+import { JsonLd, profilePageStructuredData } from "@/shared/seo/structured-data";
 
 const description = "I am Leat Sophat (LEAT Sophat, PPhat), a Senior Front-end Developer and Freelance UI/UX Designer from Phnom Penh, Cambodia. Learn more about my journey, skills, and experience.";
 
@@ -13,7 +14,20 @@ export const metadata: Metadata = {
     title: "About",
     description,
     alternates: { canonical: "/about", types: { "text/markdown": "/about/llms.txt" } },
-    openGraph: { ...openGraphBase, title: "About LEAT Sophat", description, url: "/about", type: "profile" },
+    openGraph: {
+        ...openGraphBase,
+        title: "About LEAT Sophat",
+        description,
+        url: "/about",
+        type: "profile",
+        images: [OG_IMAGES.about],
+    },
+    twitter: {
+        ...twitterBase,
+        title: "About LEAT Sophat",
+        description,
+        images: [{ url: OG_IMAGES.about.url, alt: OG_IMAGES.about.alt }],
+    },
 };
 
 /** Photos along the foot of the sheet, as numbered figures. */
@@ -40,7 +54,9 @@ export default function About() {
         .reduce((a, b) => Math.min(a, b), Infinity);
 
     return (
-        <main className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6">
+        <>
+            <JsonLd data={profilePageStructuredData(description)} />
+            <main className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6">
             <nav aria-label="Breadcrumb" className="mt-6 font-mono text-xs text-muted-foreground sm:mt-10">
                 <Link href="/" className="text-muted-foreground hover:text-foreground">home</Link>
                 {" / "}
@@ -128,5 +144,6 @@ export default function About() {
 
             <SectionExperience experiences={experiencesData} />
         </main>
+        </>
     );
 }
