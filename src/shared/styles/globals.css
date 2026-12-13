@@ -383,8 +383,10 @@
   to { transform: translateX(-50%); }
 }
 
-/* A marquee row stops while the pointer is over it, so a chip can be read */
-.marquee-row:hover .marquee-track {
+/* A marquee row stops while the pointer is over it, so a chip can be read, and while a chip in
+   it has keyboard focus, so a focused link doesn't slide away */
+.marquee-row:hover .marquee-track,
+.marquee-row:focus-within .marquee-track {
   animation-play-state: paused;
 }
 
