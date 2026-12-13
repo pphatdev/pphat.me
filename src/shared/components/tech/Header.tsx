@@ -17,6 +17,9 @@ const links: { label: string; href: string; exact?: boolean; dockHidden?: boolea
     { label: "Contact", href: "/contact", dockHidden: true },
 ];
 
+/** One-word note beside each route in the phone menu. */
+const NOTES: Record<string, string> = { "/": "Start", "/posts": "Writing", "/projects": "Work", "/about": "Profile", "/contact": "Say hi" };
+
 const GITHUB_URL = "https://github.com/pphatdev";
 const RSS_URL = "/blogs/rss.xml";
 const index = (i: number) => String(i + 1).padStart(2, "0");
@@ -112,7 +115,8 @@ function useNavMode(enabled: boolean, rightRail: boolean): Mode {
 
 /**
  * Phone menu (below `md`): open state keyed to the page it was opened on, so following
- * a link closes it without an effect. Escape or a press outside the header closes it too.
+ * a link closes it without an effect. Escape or a press outside the header closes it too;
+ * while open the page behind does not scroll.
  */
 function usePhoneMenu(pathname: string | null) {
     const [openOn, setOpenOn] = useState<string | null>(null);
@@ -130,7 +134,12 @@ function usePhoneMenu(pathname: string | null) {
         };
         document.addEventListener("keydown", onKey);
         document.addEventListener("pointerdown", onDown);
+        // The sheet covers the screen: hold the page still behind it.
+        const root = document.documentElement;
+        const overflow = root.style.overflow;
+        root.style.overflow = "hidden";
         return () => {
+            root.style.overflow = overflow;
             document.removeEventListener("keydown", onKey);
             document.removeEventListener("pointerdown", onDown);
         };
@@ -242,7 +251,7 @@ const PLACE: Record<Mode, string> = {
  * Into a rail: slide to that top corner, then swing down. Out of a rail: the same
  * steps backwards. On the right the menu links flip 180° instantly mid-swing.
  * Below `md` (never docked) the links don't fit: the bar spans the screen and folds them
- * into a menu button (showing the current page) that drops a numbered panel.
+ * into a menu button (showing the current page) that drops a full-height numbered sheet.
  * Follows the site theme, except over the home hero (always dark), where it takes the `dark` class.
  */
 export default function Header() {
@@ -296,6 +305,11 @@ export default function Header() {
 
     return (
         <div className="dock-left fixed inset-0 z-50 pointer-events-none animate-[nav-enter_0.8s_cubic-bezier(0.16,1,0.3,1)_0.15s_both] motion-reduce:animate-none">
+            {/* Phone menu backdrop: dims and blurs the page; a press on it closes the menu (outside the header) */}
+            <div
+                aria-hidden
+                className={`md:hidden absolute inset-0 bg-background/60 backdrop-blur-sm transition-[opacity,visibility] duration-300 motion-reduce:transition-none ${menuOpen ? "opacity-100 visible pointer-events-auto" : "opacity-0 invisible"}`}
+            />
             {/* First load: the menu slides in from the left (screen space, so it works for the rail and the bar). */}
             <header
                 ref={menuRef}
@@ -372,11 +386,13 @@ export default function Header() {
                     <span className={`w-px my-3 bg-border dock:w-5 dock:h-px dock:my-0 dock:self-center ${dividerOrder} ${swapFade}`} aria-hidden />
 
                     <div className={`flex items-center gap-0.5 px-1.5 dock:gap-0 dock:px-0 ${groupOrder} ${swapFade}`}>
-                        <span className={`flex motion-reduce:transition-none! ${upright}`} style={uprightStyle}>
+                        {/* on phones the theme toggle is in the menu sheet */}
+                        <span className={`max-md:hidden flex motion-reduce:transition-none! ${upright}`} style={uprightStyle}>
                             <ThemeToggle className="w-8 h-8 text-muted-foreground hover:text-foreground hover:bg-muted/50 dock:hover:bg-transparent" />
                         </span>
                         <span aria-hidden className={SEG_SM} />
-                        <span className={`flex motion-reduce:transition-none! ${upright}`} style={uprightStyle}>
+                        {/* on phones GitHub is in the menu sheet */}
+                        <span className={`max-md:hidden flex motion-reduce:transition-none! ${upright}`} style={uprightStyle}>
                             <a
                                 href={GITHUB_URL}
                                 target="_blank"
@@ -404,32 +420,72 @@ export default function Header() {
                     </div>
                 </nav>
 
-                {/* Phone menu panel: the links, numbered as on the rails, then RSS */}
+                {/*
+                 * Phone menu: a sheet from under the bar to the foot of the screen. Big numbered
+                 * routes on hairlines, each with a one-word note, then a strip of utilities.
+                 */}
                 <div
                     id="phone-menu"
-                    className={`md:hidden absolute inset-x-0 top-full mt-2 bg-card border border-border shadow-lg shadow-black/10 dark:shadow-black/30 font-mono transition-[opacity,translate,visibility] duration-200 motion-reduce:transition-none ${menuOpen ? "opacity-100 translate-y-0 visible" : "opacity-0 -translate-y-1 invisible"}`}
+                    className={`md:hidden absolute inset-x-0 top-full mt-2 h-[calc(100dvh-5rem)] sm:h-[calc(100dvh-5.5rem)] flex flex-col bg-card border border-border shadow-2xl shadow-black/20 dark:shadow-black/50 font-mono transition-[opacity,translate,visibility] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${menuOpen ? "opacity-100 translate-y-0 visible" : "opacity-0 -translate-y-2 invisible"}`}
                 >
                     <Brackets size={8} inset={-1} />
-                    <p className="px-4 pt-3 pb-2 text-[9px] uppercase tracking-widest text-muted-foreground/60 border-b border-dashed border-border">
-                        <span className="text-primary">{"//"}</span> index
-                    </p>
-                    <ul>
-                        {[...links.map((l, i) => ({ ...l, n: index(i), active: i === current })), { label: "RSS", href: RSS_URL, n: index(links.length), active: false }].map(l => (
-                            <li key={l.href} className="border-b border-border last:border-b-0">
-                                <Link
-                                    href={l.href}
-                                    tabIndex={menuOpen ? undefined : -1}
-                                    aria-current={l.active ? "page" : undefined}
-                                    className={`group relative flex items-center gap-3 px-4 h-11 text-[11px] font-bold uppercase tracking-widest transition-colors ${l.active ? "text-foreground bg-muted/60" : "text-muted-foreground hover:text-foreground hover:bg-muted/30"}`}
+                    <div className="flex items-center justify-between px-4 h-9 text-[9px] uppercase tracking-widest text-muted-foreground/60 border-b border-dashed border-border">
+                        <span><span className="text-primary">{"//"}</span> index</span>
+                        <span className="tabular-nums">{index(links.length - 1)} routes</span>
+                    </div>
+
+                    {/* Routes sit at the foot of the sheet, in thumb reach; the space above is a dotted field with the current path */}
+                    <div className="relative flex-1 min-h-0 flex flex-col justify-end overflow-y-auto overscroll-contain">
+                        <div aria-hidden className="absolute inset-0 text-muted-foreground/25 bg-[radial-gradient(currentColor_1px,transparent_1px)] bg-size-[16px_16px]" />
+                        <p className="relative px-4 pt-6 pb-3 mt-auto text-[9px] uppercase tracking-widest text-muted-foreground/60">
+                            pphat.me<span className="text-primary">{pathname === "/" ? "/" : pathname}</span>
+                        </p>
+                    <ul className="relative border-t border-border bg-card">
+                        {links.map((l, i) => {
+                            const active = i === current;
+                            return (
+                                <li
+                                    key={l.href}
+                                    className={`border-b border-border last:border-b-0 transition-[opacity,translate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${menuOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"}`}
+                                    style={{ transitionDelay: menuOpen ? `${60 + i * 40}ms` : "0ms" }}
                                 >
-                                    {l.active && <span aria-hidden className="absolute left-0 inset-y-2 w-0.5 bg-primary" />}
-                                    <span className={`text-[9px] tabular-nums ${l.active ? "text-primary" : "text-muted-foreground/50"}`}>{l.n}</span>
-                                    {l.label}
-                                    <span aria-hidden className="ml-auto text-muted-foreground/50 transition-transform group-hover:translate-x-0.5">{l.href === RSS_URL ? "↗" : "→"}</span>
-                                </Link>
-                            </li>
-                        ))}
+                                    <Link
+                                        href={l.href}
+                                        tabIndex={menuOpen ? undefined : -1}
+                                        aria-current={active ? "page" : undefined}
+                                        className={`group relative grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-2 px-4 py-4 transition-colors ${active ? "bg-muted/50" : "hover:bg-muted/30 active:bg-muted/50"}`}
+                                    >
+                                        {active && <span aria-hidden className="absolute left-0 inset-y-0 w-0.5 bg-primary" />}
+                                        <span className={`text-[10px] tabular-nums ${active ? "text-primary" : "text-muted-foreground/50"}`}>{index(i)}</span>
+                                        <span className={`text-2xl font-bold uppercase tracking-tight leading-none transition-colors ${active ? "text-foreground" : "text-foreground/70 group-hover:text-foreground"}`}>
+                                            {l.label}
+                                        </span>
+                                        <span className="flex items-center gap-2 text-[9px] uppercase tracking-widest text-muted-foreground/60">
+                                            {active ? <span className="text-primary">● here</span> : NOTES[l.href]}
+                                            <span aria-hidden className="text-xs transition-transform group-hover:translate-x-0.5">→</span>
+                                        </span>
+                                    </Link>
+                                </li>
+                            );
+                        })}
                     </ul>
+                    </div>
+
+                    {/* Utilities: theme, GitHub and RSS as one strip of labelled cells */}
+                    <div className="grid grid-cols-3 border-t border-border divide-x divide-border text-[9px] font-bold uppercase tracking-widest text-muted-foreground">
+                        <div className="flex items-center justify-center gap-1">
+                            <ThemeToggle className="w-8 h-8 text-muted-foreground hover:text-foreground" />
+                            Theme
+                        </div>
+                        <a href={GITHUB_URL} target="_blank" rel="noreferrer" tabIndex={menuOpen ? undefined : -1} className="flex items-center justify-center gap-1 h-12 hover:text-foreground hover:bg-muted/30 transition-colors">
+                            <GithubIcon width={28} height={28} className="[&_[opacity='0.1']]:hidden" />
+                            GitHub <span aria-hidden>↗</span>
+                        </a>
+                        <a href={RSS_URL} tabIndex={menuOpen ? undefined : -1} className="flex items-center justify-center gap-1.5 h-12 hover:text-foreground hover:bg-muted/30 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 11a9 9 0 0 1 9 9" /><path d="M4 4a16 16 0 0 1 16 16" /><circle cx="5" cy="19" r="1" /></svg>
+                            RSS
+                        </a>
+                    </div>
                 </div>
             </header>
         </div>
