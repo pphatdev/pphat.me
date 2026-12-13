@@ -207,9 +207,9 @@ strip below, and let it sit on the page's own backdrop.
      the cards' number boxes so the column reads as one spine; both views share the card faces
      (`StageFace`, `DocFace`).
   3. **Agents & stack** (`stack.tsx`): a six-column hairline grid (agents first, in primary, then
-     design, frontend, backend, data, ship), logo + name rows, huge faint group number. From
-     1600px (where the margin beside the 7xl column fits them) two columns of the same logos drift up and down along the band's right edge, the
-     section's full height (pause on hover, still under reduced motion).
+     design, frontend, backend, data, ship), logo + name rows, huge faint group number. At
+     `2xl` (where the margin beside the 7xl column fits one) a column of the same logos runs down
+     each edge of the band, drifting opposite ways, the section's full height (pause on hover, still under reduced motion).
   4. **About me** (`about.tsx`, `profile.tsx`): `SideRulers edges="top" follow`, a sticky intro
      column, and the author sheet (`DWG AUT-001`): particle portrait, name, socials, summary, the
      "more about me" / "get in touch" actions, and a grid of tool logos linking to their sites.

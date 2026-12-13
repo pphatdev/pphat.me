@@ -83,15 +83,17 @@ export function SectionStack({ agents }: { agents: StackItem[] }) {
 
     return (
         <section id="stack" aria-labelledby="stack-h" className="relative scroll-mt-24 border-b border-border dock:-mx-12 sm:dock:-mx-18">
-            {/* down the band's right edge, the full height of the section; only where the margin
-                beside the 7xl column is wide enough (1600px) */}
-            <div aria-hidden="true" className="absolute inset-y-0 right-0 hidden border-x border-border min-[1600px]:flex dock:right-12 sm:dock:right-18">
-                {columns.map((items, i) => (
-                    <div key={i} className={`flex ${i ? "border-l border-dashed border-border" : ""}`}>
-                        <LogoColumn items={items} reverse={i === 1} seconds={COLUMN_SPEED[i]} />
-                    </div>
-                ))}
-            </div>
+            {/* one column of logos down each edge of the band, the section's full height (drifting
+                opposite ways); only where the margin beside the 7xl column fits one (2xl) */}
+            {columns.map((items, i) => (
+                <div
+                    key={i}
+                    aria-hidden="true"
+                    className={`absolute inset-y-0 hidden border-x border-border 2xl:flex ${i ? "right-0 dock:right-12 sm:dock:right-18" : "left-0 dock:left-12 sm:dock:left-18"}`}
+                >
+                    <LogoColumn items={items} reverse={i === 1} seconds={COLUMN_SPEED[i]} />
+                </div>
+            ))}
             <div className="dock:px-12 sm:dock:px-18">
                 <Reveal className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
                     <GroupHeading id="stack-h" label="agents & stack" count={total} className="reveal reveal-wipe" />
