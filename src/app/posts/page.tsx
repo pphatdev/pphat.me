@@ -116,6 +116,7 @@ async function BlogsContent({ searchParams }: Props) {
                 updated={newest(catalogue.map((a) => a.createdAt))}
                 page={currentPage}
                 pages={totalPages}
+                covers={catalogue.map((a) => a.thumbnail).filter((t): t is string => Boolean(t)).slice(0, 12)}
             />
             <section aria-label="Posts" className="mt-12 pb-16">
                 {error && <p className="border border-destructive/40 p-4 font-mono text-sm text-destructive">error: {error}</p>}

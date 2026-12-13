@@ -25,6 +25,8 @@ const LABEL = "hidden md:block absolute font-mono text-[9px] leading-none text-m
  * `scroll` runs the ruler like a tape, its numbers counting on: the right edge drifts
  * upward (like the right ruler on the hero backdrop), or downward with `reverse`; the top
  * edge drifts left → right, or right → left with `reverse`.
+ * `flip` (with `scroll`) turns the drift around while the page scrolls down, and back again when
+ * it scrolls up, as if the page dragged the tape the other way; the numbers stay on the tape.
  * It holds still under reduced motion.
  * `follow` ties the ruler to the page instead, its labels reading the page's scroll position
  * in px: a left/right ruler moves up as the page scrolls down, a top/bottom one moves left.
@@ -34,15 +36,17 @@ export function SideRulers({
     scroll = false,
     reverse = false,
     follow = false,
+    flip = false,
 }: {
     edges?: "sides" | "ends" | "top" | "bottom" | "left" | "right";
     scroll?: boolean;
     reverse?: boolean;
     follow?: boolean;
+    flip?: boolean;
 }) {
     if (follow && edges !== "sides" && edges !== "ends") return <PageRuler side={edges} />;
-    if (scroll && edges === "right") return <ScrollingRuler reverse={reverse} />;
-    if (scroll && edges === "top") return <ScrollingRuler horizontal reverse={reverse} />;
+    if (scroll && edges === "right") return <ScrollingRuler reverse={reverse} flip={flip} />;
+    if (scroll && edges === "top") return <ScrollingRuler horizontal reverse={reverse} flip={flip} />;
     return <StaticRulers edges={edges} />;
 }
 
@@ -131,12 +135,15 @@ function PageRuler({ side }: { side: "left" | "right" | "top" | "bottom" }) {
 /** Px per second the scrolling ruler moves up (same as the hero's right ruler). */
 const SPEED = 18;
 
+/** A tape label: 4 digits, wrapped so a tape that runs backwards past 0 reads 9984, never -16. */
+const tapeLabel = (n: number) => String(((n % 10000) + 10000) % 10000).padStart(4, "0");
+
 /**
  * A ruler that drifts forever; labels count on as each major tick passes.
  * Vertical: down the right edge, moving up (or down, with `reverse`). Horizontal: along
  * the top edge, moving right (or left, with `reverse`).
  */
-function ScrollingRuler({ horizontal = false, reverse = false }: { horizontal?: boolean; reverse?: boolean }) {
+function ScrollingRuler({ horizontal = false, reverse = false, flip = false }: { horizontal?: boolean; reverse?: boolean; flip?: boolean }) {
     const ref = useRef<HTMLDivElement>(null);
     const tape = useRef<HTMLDivElement>(null);
     const [length, setLength] = useState(0);
@@ -152,11 +159,20 @@ function ScrollingRuler({ horizontal = false, reverse = false }: { horizontal?: 
         let raf = 0;
         let visible = true;
         let shift = 0;
+        // 1: the usual way; -1: turned around (`flip`, while the page last scrolled down)
+        let dir = 1;
+        let lastY = window.scrollY;
+        const onScroll = () => {
+            const y = window.scrollY;
+            if (y !== lastY) dir = y > lastY ? -1 : 1;
+            lastY = y;
+        };
+        if (flip) window.addEventListener("scroll", onScroll, { passive: true });
         let last = performance.now();
         let lastBase = 0;
         const loop = (now: number) => {
             raf = requestAnimationFrame(loop);
-            shift += (SPEED * Math.min(now - last, 100)) / 1000;
+            shift += (dir * SPEED * Math.min(now - last, 100)) / 1000;
             last = now;
             const b = Math.floor(shift / MAJOR) * MAJOR;
             if (b !== lastBase) {
@@ -188,8 +204,9 @@ function ScrollingRuler({ horizontal = false, reverse = false }: { horizontal?: 
             ro.disconnect();
             io.disconnect();
             document.removeEventListener("visibilitychange", onVis);
+            window.removeEventListener("scroll", onScroll);
         };
-    }, [horizontal, reverse]);
+    }, [horizontal, reverse, flip]);
 
     // one extra major past the edge, so the tape never runs out as it slides
     const marks: number[] = [];
@@ -208,7 +225,7 @@ function ScrollingRuler({ horizontal = false, reverse = false }: { horizontal?: 
                         <span className="absolute top-0 inset-x-0" style={ticks("right", 10, MAJOR)} />
                         {marks.map(x => (
                             <span key={x} className={`${LABEL} top-3.5 -translate-x-1/2`} style={{ left: x }}>
-                                {String(reverse ? x + base : top - x + base).padStart(4, "0")}
+                                {tapeLabel(reverse ? x + base : top - x + base)}
                             </span>
                         ))}
                     </div>
@@ -229,7 +246,7 @@ function ScrollingRuler({ horizontal = false, reverse = false }: { horizontal?: 
                     <span className="absolute right-0 inset-y-0" style={ticks("down", 10, MAJOR)} />
                     {marks.map(y => (
                         <span key={y} className={`${LABEL} right-3.5 -translate-y-1/2`} style={{ top: y }}>
-                            {String(reverse ? bottom - y + base : y + base).padStart(4, "0")}
+                            {tapeLabel(reverse ? bottom - y + base : y + base)}
                         </span>
                     ))}
                 </div>
