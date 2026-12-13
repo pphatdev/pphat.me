@@ -23,18 +23,25 @@ function GoogleIcon() {
     );
 }
 
+/** The secondary button: bordered, with the foreground wipe on hover and focus (see design.md). */
 const buttonClass =
-    'inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-foreground/10 text-sm font-medium transition-colors hover:bg-foreground/5';
+    'group relative flex h-11 items-center justify-center gap-2.5 overflow-hidden border border-border font-mono text-xs uppercase tracking-widest text-foreground transition-colors duration-300 hover:border-foreground hover:text-background focus-visible:border-foreground focus-visible:text-background';
+const wipe =
+    'absolute inset-0 origin-left scale-x-0 bg-foreground transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none';
 
 /** GitHub / Google buttons. They both sign in and create the account on first use. */
 export function OAuthButtons({ returnTo }: { returnTo: string }) {
     return (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2.5">
             <a href={oauthUrl('github')} onClick={() => rememberReturnPath(returnTo)} className={buttonClass}>
-                <GithubIcon className="size-4" /> GitHub
+                <span aria-hidden className={wipe} />
+                <GithubIcon className="relative size-4" />
+                <span className="relative">github</span>
             </a>
             <a href={oauthUrl('google')} onClick={() => rememberReturnPath(returnTo)} className={buttonClass}>
-                <GoogleIcon /> Google
+                <span aria-hidden className={wipe} />
+                <span className="relative"><GoogleIcon /></span>
+                <span className="relative">google</span>
             </a>
         </div>
     );
