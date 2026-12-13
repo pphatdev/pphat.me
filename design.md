@@ -257,12 +257,21 @@ strip below, and let it sit on the page's own backdrop.
   primary "send message"; once sent, "Message **sent.**" and "send another".
 - **Sign in / create account** (`/login`, `/register`, `auth/auth-sheet.tsx`): breadcrumb, then one
   sheet (`dwg acc-001 · sign in` / `acc-002 · new reader`, `access readers`, status `secure`, still).
-  Left: `// account · reader`, "Sign **in.**" / "Join **in.**", the intro, then readouts (access,
-  methods 03, verify 6-digit code, cost free) and `// with an account`, what an account is for as
-  numbered rows (react, comment). Right: the auth panel (`auth-form.tsx`), framed like the
+  Left: `// account · reader`, "Sign **in.**" / "Join **in.**", the intro, then readouts and a
+  numbered list, both per mode (`COPY` in `auth-sheet.tsx`). Sign in: readouts access, methods
+  03, verify 6-digit code, cost free, and `// with an account`, what an account is for (react,
+  comment). Create account: readouts steps 02, verify email code, oauth 1 step, cost free, and
+  `// how it works`, the email route as an `ol` (01 details → 02 verify → 03 join in; GitHub and
+  Google skip 02). Right: the auth panel (`auth-form.tsx`), framed like the
   contact form: `// sign in` with a `step 01 / 02` counter; GitHub and Google as secondary (wipe)
   buttons, a dashed "or with email" rule, numbered square fields (register adds `01 name` and a
-  `min 8 chars` aside on the password), a full-width primary `sign in →` (busy: `signing in…`) and
+  `min 8 chars` aside on the password). The password field carries a `show` / `hide` toggle cell
+  on its right edge, split off by a hairline (`aria-pressed`, "show password" to screen readers).
+  On register, once typing starts, a strength meter sits under it: four `h-1` hairline cells and
+  `strength <label>`. Advisory only (the API's one rule is 8+): 8+ chars, 12+, mixed case, and a
+  digit or symbol each add a cell, `weak` → `fair` → `good` → `strong`; under 8 it is `short`
+  (one cell, `destructive`). Cells are `foreground/60` through fair and the accent from good; the
+  label is `aria-live="polite"` and the field's `aria-describedby`. Then a full-width primary `sign in →` (busy: `signing in…`) and
   `new here? create one →` under a dashed rule. The code step (new accounts, or sign-ins not yet
   verified) swaps the panel: `✉ code sent`, "Check your **email.**", the notice, a large centred
   6-digit field with a `0 / 6` counter, "verify & continue" and `← back`. Errors are the contact
