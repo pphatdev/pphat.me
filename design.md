@@ -183,6 +183,14 @@ strip below, and let it sit on the page's own backdrop.
   GitHub and the account menu stay in the bar. From `md` up an undocked screen (short) has the
   full bar: five links, theme, GitHub, RSS, account.
   The footer carries a `SideRulers edges="top" scroll`.
+- **Account menu** (`layouts/account-menu.tsx`): signed out, a "Sign in" link (`07 sign in` on
+  the dock). Signed in, a square avatar in a hairline frame (photo, or mono initials on a
+  primary tint) whose border turns accent on hover and while open; on the dock it carries the
+  rail's `07` and is turned back upright (`rail`), and its menu opens beside the rail rather
+  than below. The menu is a small sheet: square, `border-border`, a dashed `// reader` strip
+  with the role as a square tag (accent for admin), the avatar, name and email, then mono
+  uppercase rows on square hairline icon tiles (read posts, dashboard for admins, theme as a
+  three-cell `gap-px` switch) and a destructive "Sign out" row across the foot.
 - **Full-width bands** bleed past the rails with `dock:-mx-12 sm:dock:-mx-18` and pad back in with
   `dock:px-12 sm:dock:px-18`. Their content sits in `mx-auto max-w-7xl px-4 sm:px-6` (the site column: 80rem); sections are
   `py-12 sm:py-16`, separated by `border-b border-border`, with `scroll-mt-24` for anchors.
