@@ -39,6 +39,14 @@ Kantumruy Pro is the Khmer fallback in both text stacks. Conventions:
   ("From idea to production **with agents.**").
 - **Numbers**: `tabular-nums`, zero-padded to two digits (`01`, `09`).
 - List items and names inside mono UI are lowercase (`claude code`, `next.js`).
+- **Page titles** (index and detail heroes) are display face too, sized with a clamp. A title
+  that is one long token (`pphat.netlify.app`) breaks only after `.` `-` `_` `/` (`<wbr>`), never
+  mid-word.
+- **Khmer**: Bitcount and JetBrains Mono have no Khmer, so display text falls to Kdam Thmor Pro
+  and mono/sans to Kantumruy Pro. A Khmer title gets `lang="km"` and taller leading (`1.4`, or
+  `leading-normal` in a tile) for the stacked vowels and subscripts.
+- **Write-ups** (`MarkdownRenderer`): h1/h2 in the display face (uppercase, ~22–26px), h3–h6 in
+  mono uppercase, lists in mono, paragraphs in sans.
 
 ## 3. Colour
 
@@ -70,7 +78,8 @@ Rules:
 ## 4. Shape and surfaces
 
 - **Square corners.** No rounded cards or buttons, no shadows or gradient washes;
-  `rounded-full` only for status dots.
+  `rounded-full` only for status dots. The one wash is the index heroes' backdrop
+  (`CoverBackdrop`): a faint accent glow behind the sheet, never on it.
 - **Hairlines.** 1px `border-border` bounds a frame; dashed (`border-dashed`) for internal dividers
   and title strips. Grids of cells use `gap-px bg-border` on the parent with `bg-background` cells,
   so the gaps draw the lines. Close a short last row with a hatched filler cell, not a hole.
@@ -88,10 +97,10 @@ Server-safe building blocks in `src/shared/components/ui/tech.tsx` and `componen
 | `TitleStrip` | Dashed strip across a sheet's top: `dwg agt-001 · title … · rev …`, status square on the right. Scrolls sideways on narrow screens. |
 | `Brackets` | Four corner brackets around a `relative` frame (`size`, `inset`, optional `color`, e.g. `hsl(var(--primary))`). |
 | `GroupHeading` | Section heading: `// label ─────── 06`. |
-| `Readouts` | Lettered title block (A, B, C…) with a large display value and a note. |
+| `Readouts` | Lettered title block (A, B, C…) with a value and a note. `size`: `lg` (display face, the default), `md` (compact mono, for a hero's side panel), `sm` (sans). |
 | `Tag` | Small bordered mono tag. |
 | `LABEL` | The label class string. |
-| `SideRulers` | Numbered rulers on a section's edges (tick every 24px, labelled major every 96px): static, `scroll` (drifting tape), or `follow` (tied to page scroll; top/bottom edges slide left as the page scrolls down). |
+| `SideRulers` | Numbered rulers on a section's edges (tick every 24px, labelled major every 96px): static, `scroll` (drifting tape; with `flip` the tape turns around while the page scrolls down), or `follow` (tied to page scroll, the labels reading the scroll position in px; left/right edges move up and top/bottom edges slide left as the page scrolls down). |
 | `ContentRulers` | Sticky rulers either side of the 6xl content column, driven by scroll (`xl` only). |
 | `TechField` | Hero backdrop: blueprint grid, pointer crosshair and readout, flashing cells, rulers. |
 | `StackMarquee` | Scrolling rows of logo chips (the hero's stack rows); pause on hover. |
@@ -105,16 +114,30 @@ Home-page client helpers in `src/app/(home)/`, for motion that needs the DOM:
 | `ScrollTrack` | Holds a wide track at its start, then slides it left with page scroll (`lg`, the experience roadmap). |
 | `CellParticles` | Hover particle field behind a grid cell; the cell needs `relative isolate`. |
 
-Shared list cells in `src/shared/components/ui/`: `PostTile` / `PostGrid` (the `/posts` index) and
-`ProjectTile` (screenshot cell, optional `featured` 2 × 2) with `ProjectFillers` (hatched cells that
-close the last row), used by the home projects band and the `/projects` index.
+Shared list cells in `src/shared/components/ui/`: `PostTile` / `PostGrid` with `PostFillers` (the
+`/posts` index: every tile leads with its 16:9 cover, hatched when there is none; the `featured`
+latest post spans the row with the cover beside the text) and `ProjectTile` (screenshot cell,
+optional `featured` 2 × 2) with `ProjectFillers` (hatched cells that close the last row), used by
+the home projects band and the `/projects` index.
+
+Index-page parts, shared by `/projects` and `/posts` (`src/shared/components/ui/`, tag logic in
+`src/shared/libs/tags.ts`):
+
+| Part | What it is |
+| --- | --- |
+| `IndexSearch` | `$ find` box (client): writes `?q=` after 300ms, keeps the tag, drops the page. |
+| `TagFilter` | Full-width band across the hero's foot: `// filter`, `all NN`, then every tag (logo or `#`, count) most used first, the selected one inverted. Links to `?tag=<key>`; selecting it again clears it. |
+| `TagRail` | The band's scroller (client): touch and trackpad scroll natively; a mouse can drag it (a drag never fires the link), the wheel turns it sideways while it can move, ← → buttons step it; edges fade only where there is more; the selected tag scrolls into view. |
+| `tallyTags` / `tagKey` | Tags counted over the whole catalogue, spellings merged (`TailwindCSS`, `Tailwind CSS` → `tailwindcss`), each shown in its most used spelling. The API ignores its own `tags` filter, so pages filter here. |
+| `CoverBackdrop` | Index-hero backdrop: the covers in two full-bleed rows drifting opposite ways (~16s a cover; a short list repeats to 8 a row so it loops clean), grayscale at 12% (16% dark), fading out top and bottom, an accent glow, and a `SideRulers` tape along the top. Render it first in a `relative isolate` wrapper; the hero sheet on it stays solid. Decorative (`aria-hidden`). |
+| `GutterRuler` | `src/app/projects/`: a numbered ruler in the left gutter from the first (featured) tile's top to the foot of the index, pagination included; measured on the client, from 1440px. |
 
 Write-ups (post and project bodies) render through `MarkdownRenderer`
 (`src/shared/extension/markdown/`), with `@tailwindcss/typography` restyled to the sheet:
 
 | Part | What it is |
 | --- | --- |
-| Section heads | The h2s, or the h1s in a body with no h2 (project write-ups), numbered `[01]` in the accent, matching the page's `// contents` list (`getMarkdownHeadings(markdown, level)`). |
+| Section heads | The h2s, or the h1s in a body with no h2 (`#` write-ups), in the display face and numbered `[01]` in the accent, matching the page's `// contents` list and `sections` readout (`getMarkdownHeadings(markdown, level)`, falling back to h1). Each after the first opens with a dashed rule. |
 | Code block | Dark code surface in both themes: a `// lang` header strip with a copy button, then the code. |
 | Image | Square hairline frame, held to 70vh tall, centred. |
 | Gallery | `<div class="blog-gallery">`. `data-layout="snap"`: a framed strip with Brackets, a `// gallery 01–03 / 07` header with square ← → controls, hairline cells captioned `fig 01`, and a 1px scroll gauge in the accent. Otherwise a masonry of framed figures (`data-columns` 2–4). Each figure is a button that opens the lightbox (portalled to `<body>`; ← → step, R rotates, Esc closes and returns focus). |
@@ -131,6 +154,9 @@ strip below, and let it sit on the page's own backdrop.
   `border-primary text-primary`.
 - **Buttons** (mono, uppercase, `tracking-widest`, `h-9`):
   - primary: `bg-foreground text-background`, hover dims (`hover:opacity-85`);
+  - accent (one per sheet, its main action, e.g. a case study's live demo): `bg-primary
+    text-primary-foreground`, `h-11`; hover and focus turn it `foreground` / `background`, the `↗`
+    nudges up-right;
   - secondary: bordered, `group relative overflow-hidden`. On hover and keyboard focus, an
     absolutely placed `bg-foreground` span wipes in from the left (`origin-left scale-x-0 →
     scale-x-100`, 300ms), the border and text invert to `foreground` / `background` (the label
@@ -175,7 +201,7 @@ strip below, and let it sit on the page's own backdrop.
      "Things I've shipped." with an "all projects" button, then a hairline grid of screenshot
      cards, greyscale and dimmed until hovered, the first one featured across 2 × 2 cells, each
      with tags, title, a two-line summary and a "case study" link.
-  7. **Experience** (`experience.tsx`, also on `/about`), in a 6xl column without rulers: the
+  7. **Experience** (`experience.tsx`, also on `/about`, under the profile sheet), in a 6xl column without rulers: the
      header "The road so far.", then an unframed roadmap that breaks out past the column
      (`lg:-mx-8 xl:-mx-16 2xl:-mx-32`): each role a milestone on one track, oldest first and
      evenly spaced (order, not scale). A stop is one box (accent border while current) holding its
@@ -186,6 +212,32 @@ strip below, and let it sit on the page's own backdrop.
      to `/contact`. Vertical (track down the left) below `lg`. At `lg` the stops are a fixed
      18rem, so the track is wider than the column, and `ScrollTrack` (`scroll-track.tsx`) slides
      it left as the page scrolls down; its edges fade it out (mask).
+
+- **Index pages** (`/projects`, `/posts`): a hero sheet on `CoverBackdrop`: title strip, then the
+  title and intro on the left and a spec panel on the right at `lg` (`Readouts size="md"`:
+  total, tags, showing, latest/updated; then `IndexSearch`), with `TagFilter` along the foot. Below
+  it, the hairline grid of tiles (first featured on the unfiltered first sheet), a dashed foot
+  line (`01–12 of 15 · matching "x" · tagged #y`) and `← prev · sheet 01 / 02 · next →`.
+- **About** (`/about`): breadcrumb, then one sheet: title strip (`dwg aut-000 · about me · based
+  phnom penh`, status `open to work` while `OPEN_TO_WORK`), `// about · profile`, "About **me.**"
+  (`me.` in the accent), the names in a mono line, a two-paragraph intro; a spec panel at `lg`
+  (`Readouts size="md"`: role, at, based, since; role and since come from the work log in
+  `experience-data`), then "get in touch" (primary) and "journal" (secondary, the wipe). Along the
+  sheet's foot, three photos as a `gap-px` row of numbered figures (`fig 01 · place`), grayscale
+  until hovered. Below the sheet, the experience roadmap (`SectionExperience`).
+- **Detail pages** (`/projects/[slug]`, `/posts/[slug]`): breadcrumb, then one header sheet.
+  - Project: title strip (`dwg · type · read NN min · status`), `// case study`, the title (last
+    word or dotted segment in the accent), description and actions (live demo filled, source
+    with the wipe, a dashed `n/a` when missing), readouts and "Built by" beside them; then the
+    cover edge to edge and the stack band (stack, then tags; logo or `#`). Below, the
+    `// contents` rail (scroll-spy, reading progress, back to top; `lg`), the write-up, and
+    prev/next cards with the neighbours' covers.
+  - Both: beside the rail (`lg`, when the write-up has sections), a `SideRulers edges="left"
+    follow` fills the gap between the rail and the write-up (64px on projects, 56px on posts) for
+    the write-up's full height, its ticks against the rail.
+  - Post: title strip, the cover edge to edge, a band of `#` tag cells, then the title,
+    description and credits on the left and readouts plus a full-width `edit post ↗` on the
+    right; below, `// contents`, the write-up, reactions and comments.
 
 ## 7. Assets
 
@@ -207,7 +259,7 @@ that are live pulse or light in sequence; nothing bounces.
 | Page | `page-enter`: the sheet plots in top-down (clip, blur, settle) on route change; `scroll-smooth` on `<html>`. |
 | Shell | `nav-enter`, `dock-enter-right`: the rails slide in. They step aside (`html[data-docks="hidden"]`, set by `DocksAway`) while the workflow section fills the whole screen (top at or above the viewport's top, bottom at or below its bottom), and edge rulers take their place. |
 | Build | Every home section below the hero plays in on first view (`Reveal` + `.reveal`, `--at` steps of 110ms): the `GroupHeading` rule and headline lines are plotted left → right (`.reveal-wipe`), then the intro, button and topic chips rise in, then the section's items one after another: stack cells, the author sheet, journal rows, project cards, roadmap stops. In a `gap-px` grid the cell's content moves, never the cell, so the hairlines stay put. Hidden only once JS marks it pending, so nothing is lost without JS. In the workflow, `wf-build` / `wf-build-line`: the first time the workflow canvas is a third in view, the flow builds itself along the work: 01, its link, 02, the writes rail, each folder in turn, the reads rail, then 03 → 06 with their links, 120ms apart (cards rise 12px and fade in, links fade). Instant under reduced motion. |
-| Ambient | `animate-pulse` status squares; `active-frame` (portrait frame breathes grey → accent while open to work); `node-light` / `flow-dash` on the workflow tree; `marquee`, `marquee-y` rows. |
+| Ambient | `animate-pulse` status squares; `active-frame` (portrait frame breathes grey → accent while open to work); `node-light` / `flow-dash` on the workflow tree; `marquee`, `marquee-y` rows, including the `CoverBackdrop` cover rows. |
 | Scroll-driven | `ContentRulers`, `SideRulers follow`, the scroll-to-top progress; `ScrollTrack` holds the experience roadmap at its start until the whole roadmap is in view, then slides it left as its top rises to 12% of the viewport height (`lg` only; under reduced motion it holds still and scrolls by hand). |
 | Text | `scroll-line` (overlong terminal lines slide to their end and back); `word-in` / `word-out` and `hint-drop` in the hero. |
 | Hover | Fills wipe in from the left with the text inverting; cells take `bg-muted/25`; list items go `muted-foreground` → `foreground`. The stack cells also light a particle field around the pointer (`cell-particles.tsx`): square dots on a 12px grid that drift out and twinkle, a few in the accent (more in the agents cell), and fade back as a trail; mouse and pen only, drawn only while something is lit. |
@@ -216,7 +268,7 @@ that are live pulse or light in sequence; nothing bounces.
 **Reduced motion is required.** Every animation must stop or hold under
 `prefers-reduced-motion: reduce`: CSS ones in the `@media (prefers-reduced-motion: reduce)` block
 at the end of `globals.css`, JS ones by checking `matchMedia`. Rulers hold still, marquees and
-scrolling lines become scrollable, the portrait frame holds on the accent, `TechField` goes static,
+scrolling lines become scrollable, the index heroes' cover rows hold still, the portrait frame holds on the accent, `TechField` goes static,
 the portrait's particles change colour without flying, the stack cells' particles light without
 drifting, the workflow header and flow show at once, and the experience roadmap scrolls by hand.
 
@@ -245,14 +297,14 @@ for entrances: `cubic-bezier(0.16, 1, 0.3, 1)`.
 These come from the previous design. Don't use them in new sheet-style work.
 
 **Unused, safe to delete:** `ui/experience-card` (the old experience list; the roadmap replaced it),
-`ui/gradient-text` (the old project detail title).
+`ui/gradient-text` (the old project detail title), `ui/cover` → `ui/sparkles` → `@tsparticles/*`
+(the old about hero).
 
 **Still used on secondary pages**, until those pages are restyled:
 
-- `framer-motion`: the about hero, `background/blur-fade`, `background/beams-with-collision`
-  and a few UI pieces (no longer the markdown gallery);
+- `framer-motion`: `background/blur-fade`, `background/beams-with-collision` and a few UI pieces
+  (no longer the markdown gallery or the about page);
 - `ui/flip-words` and `ui/magnetic-area` on the 404 page;
-- `ui/cover` → `ui/sparkles` → `@tsparticles/*`, on the about hero;
 - `background/grid-pattern` on the 404 and contact pages;
 - the `border-beam` and `ripple` animations (`background/border-beam.tsx`,
   `background/ripple.tsx`) and the `--color-1` … `--color-5` rainbow variables
