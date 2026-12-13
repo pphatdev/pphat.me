@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import ThemeToggle from "./ThemeToggle";
 import { GithubIcon } from "./github-icon";
 import { Brackets } from "./Brackets";
+import { EventLogoLink } from "./EventLogo";
 import { AccountMenu } from "@/shared/components/layouts/account-menu";
 
 /** `dockHidden`: left off the rail on docked screens, where the right dock (RightDock) has it. */
@@ -297,9 +298,12 @@ export default function Header() {
 
     /* Rail layout (dock only): icons at the bar's start; indicator on the outer edge. */
     const swapFade = `transition-opacity duration-150 ${fading ? "dock:opacity-0" : ""}`;
-    // Rails: icons move to the bar's start so they end up at the bottom.
+    // Rails: icons move to the bar's start so they end up at the bottom;
+    // the event brand logo moves to the bar's end so it stands upright at the top of the rail.
     const groupOrder = layout !== "top" ? "dock:-order-2" : "";
     const dividerOrder = layout !== "top" ? "dock:-order-1" : "";
+    const brandDividerOrder = layout !== "top" ? "dock:order-1" : "";
+    const brandOrder = layout !== "top" ? "dock:order-2" : "";
     // Links' top edge faces outward on both rails (left: bar turned -90°; right: link group also flipped 180°).
     const edge = layout !== "top" ? "bottom-0 dock:top-0 dock:bottom-auto" : "bottom-0";
 
@@ -331,6 +335,17 @@ export default function Header() {
                     </span>
                     <span aria-hidden className="hidden dock:block absolute right-full mr-1 top-1/2 w-[100vh] h-px bg-border" />
                     <span aria-hidden className="hidden dock:block absolute left-full ml-1 top-1/2 w-[100vh] h-px bg-border" />
+
+                    {/* Seasonal brand logo: left end of the bar, or upright at the top of the docked rail */}
+                    <div className={`flex items-center justify-center shrink-0 ${brandOrder} ${swapFade}`}>
+                        <span className={`flex motion-reduce:transition-none! ${upright}`} style={uprightStyle}>
+                            <EventLogoLink
+                                className="group flex items-center justify-center h-12 px-2 sm:px-2.5 dock:w-12 dock:px-0 hover:bg-muted/40 dock:hover:bg-transparent transition-colors"
+                                logoClassName="size-8 sm:size-9 dock:size-11 transition-transform duration-200 group-hover:scale-110 motion-reduce:transition-none"
+                            />
+                        </span>
+                    </div>
+                    <span className={`w-px my-3 bg-border dock:w-5 dock:h-px dock:my-0 dock:self-center ${brandDividerOrder} ${swapFade}`} aria-hidden />
 
                     {/* Phone: one button stands in for the links, labelled with the current page */}
                     <button
