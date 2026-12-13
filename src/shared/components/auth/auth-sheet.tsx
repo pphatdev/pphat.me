@@ -1,16 +1,50 @@
 import Link from 'next/link';
-import { Brackets, Readouts, TitleStrip } from '@/shared/components/ui/tech';
+import { Brackets, Readouts, TitleStrip, type Readout } from '@/shared/components/ui/tech';
 import { AuthForm } from './auth-form';
 
 type Mode = 'login' | 'register';
 
-const COPY: Record<Mode, { crumb: string; dwg: string; title: string; headline: [string, string]; intro: string }> = {
+type Row = { label: string; note: string };
+type Copy = {
+    crumb: string;
+    dwg: string;
+    title: string;
+    headline: [string, string];
+    intro: string;
+    readouts: Readout[];
+    /** The numbered list under the readouts: its caption and rows. */
+    list: { caption: string; rows: Row[] };
+};
+
+/** What an account is for: the two things a signed-in reader can do on a post. */
+const PERKS: Row[] = [
+    { label: 'react', note: 'leave a reaction on any post' },
+    { label: 'comment', note: 'join the thread under a post' },
+];
+
+/** Signing up with email, start to finish (GitHub / Google skip step 02). */
+const STEPS: Row[] = [
+    { label: 'details', note: 'your name, email and a password' },
+    { label: 'verify', note: 'a 6-digit code to your inbox' },
+    { label: 'join in', note: 'react and comment on any post' },
+];
+
+const FREE = { label: 'cost', value: <span className="text-primary">free</span> };
+
+const COPY: Record<Mode, Copy> = {
     login: {
         crumb: 'sign in',
         dwg: 'acc-001',
         title: 'sign in',
         headline: ['Sign', 'in.'],
         intro: 'Welcome back. Sign in to react to posts and join the conversation in the comments.',
+        readouts: [
+            { label: 'access', value: 'readers' },
+            { label: 'methods', value: '03' },
+            { label: 'verify', value: '6-digit code' },
+            FREE,
+        ],
+        list: { caption: '// with an account', rows: PERKS },
     },
     register: {
         crumb: 'create account',
@@ -18,14 +52,15 @@ const COPY: Record<Mode, { crumb: string; dwg: string; title: string; headline: 
         title: 'new reader',
         headline: ['Join', 'in.'],
         intro: 'One account to react to posts and join the conversation in the comments. GitHub or Google sets it up in one step.',
+        readouts: [
+            { label: 'steps', value: '02' },
+            { label: 'verify', value: 'email code' },
+            { label: 'oauth', value: '1 step' },
+            FREE,
+        ],
+        list: { caption: '// how it works', rows: STEPS },
     },
 };
-
-/** What an account is for: the two things a signed-in reader can do on a post. */
-const PERKS = [
-    { label: 'react', note: 'leave a reaction on any post' },
-    { label: 'comment', note: 'join the thread under a post' },
-];
 
 /**
  * Sign in and create account are one sheet: why and how on the left, the auth panel on the right.
@@ -64,28 +99,19 @@ export function AuthSheet({ mode, next }: { mode: Mode; next?: string }) {
 
                     {/* how */}
                     <div className="flex min-w-0 flex-col gap-6">
-                        <Readouts
-                            size="md"
-                            className="max-w-md"
-                            items={[
-                                { label: 'access', value: 'readers' },
-                                { label: 'methods', value: '03' },
-                                { label: 'verify', value: '6-digit code' },
-                                { label: 'cost', value: <span className="text-primary">free</span> },
-                            ]}
-                        />
+                        <Readouts size="md" className="max-w-md" items={copy.readouts} />
 
                         <div className="max-w-md">
-                            <p className="border-b border-foreground pb-2.5 font-mono text-xs text-muted-foreground">{'// with an account'}</p>
-                            <ul className="font-mono text-sm">
-                                {PERKS.map((perk, i) => (
-                                    <li key={perk.label} className="flex items-center gap-3 border-b border-dashed border-border py-3 text-muted-foreground">
+                            <p className="border-b border-foreground pb-2.5 font-mono text-xs text-muted-foreground">{copy.list.caption}</p>
+                            <ol className="font-mono text-sm">
+                                {copy.list.rows.map((row, i) => (
+                                    <li key={row.label} className="flex items-center gap-3 border-b border-dashed border-border py-3 text-muted-foreground">
                                         <span className="tabular-nums text-xs text-primary">{String(i + 1).padStart(2, '0')}</span>
-                                        <span className="w-20 shrink-0 text-foreground">{perk.label}</span>
-                                        <span className="min-w-0 flex-1 text-xs">{perk.note}</span>
+                                        <span className="w-20 shrink-0 text-foreground">{row.label}</span>
+                                        <span className="min-w-0 flex-1 text-xs">{row.note}</span>
                                     </li>
                                 ))}
-                            </ul>
+                            </ol>
                         </div>
                     </div>
                 </div>
