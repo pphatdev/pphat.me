@@ -25,7 +25,7 @@ mapped in `@theme inline`.
 
 | Token | Face | Use |
 | --- | --- | --- |
-| `font-display` | **Bitcount Grid Double** (dot matrix) → JetBrains Mono | Large uppercase only: headlines (`text-4xl`+), readout values (`text-3xl`), huge faint index numbers |
+| `font-display` | **Bitcount Grid Double** (dot matrix) → Kdam Thmor Pro (Khmer) → JetBrains Mono | Large uppercase only: headlines (`text-4xl`+), readout values (`text-3xl`), huge faint index numbers |
 | `font-mono` | **JetBrains Mono** → Kantumruy Pro | Labels, title strips, readouts, tags, lists, buttons, nav, code |
 | `font-sans` | **Plus Jakarta Sans** → Kantumruy Pro | Body copy, paragraphs |
 

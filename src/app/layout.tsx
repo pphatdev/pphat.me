@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import "../shared/styles/globals.css"
 import { ThemeProvider } from '@/shared/extension/next-theme-provider';
-import { bitcount, jetbrainsMono, kantumruyPro, plusJakarta } from "@/shared/libs/fonts";
+import { bitcount, jetbrainsMono, kantumruyPro, kdamThmorPro, plusJakarta } from "@/shared/libs/fonts";
 import { cn } from "@/shared/libs/utils";
 import ProgressBarProvider from '@/shared/extension/progress-bar-provider';
 import DefaultHead from '@/shared/seo/head';
@@ -81,7 +81,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                 <DefaultHead />
                 <SiteStructuredData />
             </head>
-            <body className={cn(plusJakarta.variable, jetbrainsMono.variable, bitcount.variable, kantumruyPro.variable, 'relative m-0 flex min-h-full flex-col p-0 font-sans antialiased dock:px-12 sm:dock:px-18')} style={{ overflowX: 'hidden' }}>
+            <body className={cn(plusJakarta.variable, jetbrainsMono.variable, bitcount.variable, kantumruyPro.variable, kdamThmorPro.variable, 'relative m-0 flex min-h-full flex-col p-0 font-sans antialiased dock:px-12 sm:dock:px-18')} style={{ overflowX: 'hidden' }}>
                 <ThemeProvider
                     attribute="class"
                     enableSystem
