@@ -78,27 +78,6 @@
   --color-sidebar-border: hsl(var(--sidebar-border));
   --color-sidebar-ring: hsl(var(--sidebar-ring));
 
-  --animate-ripple: ripple var(--duration, 2s) ease calc(var(--i, 0) * 0.2s) infinite;
-  --animate-border-beam: border-beam calc(var(--duration)*1s) infinite linear;
-
-  @keyframes ripple {
-
-    0%,
-    100% {
-      transform: translate(-50%, -50%) scale(1);
-    }
-
-    50% {
-      transform: translate(-50%, -50%) scale(0.9);
-    }
-  }
-
-  @keyframes border-beam {
-    100% {
-      offset-distance: 100%;
-    }
-  }
-
   @keyframes spinner-bars-animation {
     0% {
       y: 1px;
@@ -156,11 +135,6 @@
     --code-muted: 205 10% 56%;
     --code-accent: 199 92% 60%;
 
-    --color-1: 0 100% 63%;
-    --color-2: 270 100% 63%;
-    --color-3: 210 100% 63%;
-    --color-4: 195 100% 63%;
-    --color-5: 90 100% 63%;
 
     --sidebar-background: 150 20% 99%;
     --sidebar-foreground: 200 20% 10%;

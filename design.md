@@ -311,15 +311,9 @@ for entrances: `cubic-bezier(0.16, 1, 0.3, 1)`.
 
 ## 11. Legacy
 
-These come from the previous design. Don't use them in new sheet-style work.
+The previous design's components (gradient titles, rainbow and border-beam effects, sparkles,
+flip words, blur fades, grid patterns, the magnetic area, the old experience and article cards)
+were removed once every page became a sheet; build from the parts above instead.
 
-**Unused, safe to delete:** `ui/experience-card` (the old experience list; the roadmap replaced it)
-with `ui/magnetic-area`, `ui/article-card` with `ui/badge`, `ui/gradient-text` (the old project
-detail title), `ui/cover` → `ui/sparkles` → `@tsparticles/*` (the old about hero),
-`background/border-beam` and `background/rainbow-effects` with the `--color-1` … `--color-5`
-rainbow variables (the old contact page), `background/ripple` with its `ripple` animation,
-`ui/flip-words`, `background/blur-fade`, `background/beams-with-collision` and
-`background/grid-pattern` (the old 404), `ui/theme-switch` (imported nowhere).
-
-**Still used:** `framer-motion`, only by `icons/copy` (the code block's copy button); drop the
-dependency once that is rewritten.
+`framer-motion` is left only in `icons/copy` (the code block's copy button); drop the dependency
+once that is rewritten.
