@@ -32,7 +32,7 @@ export function MarkdownCodeBlock({ code, language, className, children }: Markd
     return (
         <figure className="not-prose group/code-block my-7 border border-code-border bg-code text-sm text-code-foreground scheme-dark">
             <figcaption className="flex items-center justify-between border-b border-code-border bg-code-header px-3.5 py-2 font-mono text-[11px] text-code-muted">
-                <span>{language || 'code'}</span>
+                <span><span className="text-code-accent">{'//'}</span> {(language || 'code').toLowerCase()}</span>
                 <button
                     type="button"
                     onClick={handleCopy}

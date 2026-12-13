@@ -255,16 +255,19 @@
   background-image: repeating-linear-gradient(135deg, hsl(var(--foreground) / 0.07) 0 1px, transparent 1px 8px);
 }
 
-/* Post body: number each h2 like the contents list ("[01] Heading"). */
+/* Post body: number each section head like the contents list ("[01] Heading"): the h2s, or
+   the h1s in a body with no h2 (project write-ups), as getMarkdownHeadings picks them. */
 .post-body {
   counter-reset: post-h2;
 }
 
-.post-body h2 {
+.post-body h2,
+.post-body:not(:has(h2)) h1 {
   counter-increment: post-h2;
 }
 
-.post-body h2::before {
+.post-body h2::before,
+.post-body:not(:has(h2)) h1::before {
   content: "[" counter(post-h2, decimal-leading-zero) "]";
   margin-right: 0.875rem;
   font-family: var(--font-jetbrains), monospace;
