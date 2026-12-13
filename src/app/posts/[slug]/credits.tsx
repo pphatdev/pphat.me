@@ -5,7 +5,7 @@ import { authorAvatar, authorHref } from '@/shared/libs/author';
 import { cn } from '@/shared/libs/utils';
 
 /** One credited person, whatever the source (author profile, owner, contributor). */
-interface Credit {
+export interface Credit {
     key: string;
     name: string;
     avatar?: string;
@@ -13,7 +13,7 @@ interface Credit {
 }
 
 /** Avatar URLs come from user profiles; only render http(s) ones. */
-function safeAvatar(url: string | null | undefined): string | undefined {
+export function safeAvatar(url: string | null | undefined): string | undefined {
     if (!url) return undefined;
     try {
         const parsed = new URL(url);
@@ -78,7 +78,7 @@ function Names({ people }: { people: Credit[] }) {
     );
 }
 
-function CreditGroup({ label, people, className }: { label: string; people: Credit[]; className?: string }) {
+export function CreditGroup({ label, people, className }: { label: string; people: Credit[]; className?: string }) {
     return (
         <div className={cn('flex min-w-0 items-center gap-3', className)} aria-label={label}>
             <AvatarStack people={people} />

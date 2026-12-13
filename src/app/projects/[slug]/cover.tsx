@@ -1,8 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { cn } from "@/shared/libs/utils";
+
+const PLACEHOLDER = '/assets/placeholder/rectangle.png';
 
 interface PostCoverImageProps {
     src: string;
@@ -10,16 +12,16 @@ interface PostCoverImageProps {
     className?: string;
 }
 
+const noop = () => () => {};
+
+/** Cover image that fades in once loaded; falls back to a placeholder if `src` fails. */
 export function PostCoverImage({ src, alt, className }: PostCoverImageProps) {
-    const [mounted, setMounted] = useState(false);
+    // false on the server and during hydration, true after: no setState-in-effect
+    const mounted = useSyncExternalStore(noop, () => true, () => false);
     const [loaded, setLoaded] = useState(false);
-    const [imgSrc, setImgSrc] = useState(src || '/assets/placeholder/rectangle.png');
-
-    useEffect(() => { setMounted(true); }, []);
-
-    useEffect(() => {
-        setImgSrc(src || '/assets/placeholder/rectangle.png');
-    }, [src]);
+    // the src that failed, so a new src is tried again without resetting state in an effect
+    const [failed, setFailed] = useState<string | null>(null);
+    const imgSrc = !src || failed === src ? PLACEHOLDER : src;
 
     return (
         <div className="relative h-full">
@@ -49,7 +51,7 @@ export function PostCoverImage({ src, alt, className }: PostCoverImageProps) {
                 unoptimized={imgSrc.startsWith("http")}
                 onLoad={() => setLoaded(true)}
                 onError={() => {
-                    setImgSrc('/assets/placeholder/rectangle.png');
+                    setFailed(src);
                     setLoaded(true);
                 }}
             />

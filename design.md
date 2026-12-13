@@ -105,6 +105,10 @@ Home-page client helpers in `src/app/(home)/`, for motion that needs the DOM:
 | `ScrollTrack` | Holds a wide track at its start, then slides it left with page scroll (`lg`, the experience roadmap). |
 | `CellParticles` | Hover particle field behind a grid cell; the cell needs `relative isolate`. |
 
+Shared list cells in `src/shared/components/ui/`: `PostTile` / `PostGrid` (the `/posts` index) and
+`ProjectTile` (screenshot cell, optional `featured` 2 × 2) with `ProjectFillers` (hatched cells that
+close the last row), used by the home projects band and the `/projects` index.
+
 A typical sheet: `relative border border-border bg-background` + `<Brackets />` + `<TitleStrip />`
 + content, with readouts or actions in a strip along the foot. A drawing that sits in a band
 (the workflow graph) drops the frame, the background and the title strip instead: keep a dashed
@@ -229,16 +233,16 @@ for entrances: `cubic-bezier(0.16, 1, 0.3, 1)`.
 
 These come from the previous design. Don't use them in new sheet-style work.
 
-**Unused, safe to delete:** `ui/experience-card` (the old experience list; the roadmap replaced it).
+**Unused, safe to delete:** `ui/experience-card` (the old experience list; the roadmap replaced it),
+`ui/gradient-text` (the old project detail title).
 
 **Still used on secondary pages**, until those pages are restyled:
 
 - `framer-motion`: the about hero, `background/blur-fade`, `background/beams-with-collision`
   and a few UI pieces;
-- `ui/gradient-text` on project detail, `ui/flip-words` on the 404 page, `ui/magnetic-area`
-  on the 404 page;
-- `ui/cover` → `ui/sparkles` → `@tsparticles/*`, on the about hero and project detail;
-- `background/grid-pattern` on the 404, contact and projects pages;
+- `ui/flip-words` and `ui/magnetic-area` on the 404 page;
+- `ui/cover` → `ui/sparkles` → `@tsparticles/*`, on the about hero;
+- `background/grid-pattern` on the 404 and contact pages;
 - the `border-beam` and `ripple` animations (`background/border-beam.tsx`,
   `background/ripple.tsx`) and the `--color-1` … `--color-5` rainbow variables
   (`background/rainbow-effects.tsx`).
