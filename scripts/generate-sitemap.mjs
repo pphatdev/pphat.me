@@ -34,13 +34,13 @@ const BASE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://pphat.me').replac
 const API_BASE = (process.env.NEXT_PUBLIC_APP_API || 'https://api.pphat.me').replace(/\/$/, '');
 const API_KEY = process.env.NEXT_PPHAT_API_KEY || process.env.PPHAT_API_KEY || '';
 
-// Per-route overrides for priority / changefreq. Unlisted routes get defaults.
+// Per-route overrides for priority / changefreq / OG cover image. Unlisted routes get defaults.
 const ROUTE_META = {
-    '/': { changefreq: 'weekly', priority: 1.0 },
-    '/posts': { changefreq: 'weekly', priority: 0.9 },
-    '/projects': { changefreq: 'monthly', priority: 0.8 },
-    '/about': { changefreq: 'monthly', priority: 0.8 },
-    '/contact': { changefreq: 'monthly', priority: 0.8 },
+    '/': { changefreq: 'weekly', priority: 1.0, image: '/assets/cover/og-home.png', title: 'LEAT Sophat — Senior Front-end Developer & UI/UX Designer' },
+    '/posts': { changefreq: 'weekly', priority: 0.9, image: '/assets/cover/og-posts.png', title: 'Blog | LEAT Sophat' },
+    '/projects': { changefreq: 'monthly', priority: 0.8, image: '/assets/cover/og-projects.png', title: 'Projects | LEAT Sophat' },
+    '/about': { changefreq: 'monthly', priority: 0.8, image: '/assets/cover/og-about.png', title: 'About LEAT Sophat' },
+    '/contact': { changefreq: 'monthly', priority: 0.8, image: '/assets/cover/og-contact.png', title: 'Contact LEAT Sophat' },
 };
 const DEFAULT_META = { changefreq: 'monthly', priority: 0.5 };
 
@@ -141,14 +141,34 @@ async function fetchList(path) {
     return items;
 }
 
-function urlEntry({ path, lastmod, changefreq, priority }) {
+function absoluteImage(value) {
+    if (!value || typeof value !== 'string') return null;
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+    try {
+        return new URL(trimmed, `${BASE_URL}/`).toString();
+    } catch {
+        return null;
+    }
+}
+
+function urlEntry({ path, lastmod, changefreq, priority, image, title }) {
     const p = Math.max(0, Math.min(1, priority)).toFixed(1);
+    const imgUrl = absoluteImage(image);
     return [
         '  <url>',
         `    <loc>${xmlEscape(`${BASE_URL}${path}`)}</loc>`,
         `    <lastmod>${lastmod}</lastmod>`,
         `    <changefreq>${changefreq}</changefreq>`,
         `    <priority>${p}</priority>`,
+        ...(imgUrl
+            ? [
+                '    <image:image>',
+                `      <image:loc>${xmlEscape(imgUrl)}</image:loc>`,
+                ...(title ? [`      <image:title>${xmlEscape(title)}</image:title>`] : []),
+                '    </image:image>',
+            ]
+            : []),
         '  </url>',
     ].join('\n');
 }
@@ -156,7 +176,7 @@ function urlEntry({ path, lastmod, changefreq, priority }) {
 function wrap(entries) {
     return [
         '<?xml version="1.0" encoding="UTF-8"?>',
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
         entries.join('\n'),
         '</urlset>',
         '',
@@ -198,19 +218,23 @@ async function main() {
     const postRoutes = articles
         .filter((a) => a.published && a.slug)
         .map((a) => ({
-            path: `/posts/${a.slug}`,
+            path: `/posts/${encodeURIComponent(a.slug)}`,
             lastmod: formatDate(a.updatedAt || a.createdAt),
             changefreq: 'monthly',
             priority: 0.7,
+            image: a.thumbnail || '/assets/cover/og-posts.png',
+            title: a.title || undefined,
         }));
 
     const projectRoutes = projects
         .filter((p) => p.published && p.slug)
         .map((p) => ({
-            path: `/projects/${p.slug}`,
+            path: `/projects/${encodeURIComponent(p.slug)}`,
             lastmod: formatDate(p.updatedAt || p.createdAt),
             changefreq: 'monthly',
             priority: 0.6,
+            image: p.thumbnail || '/assets/cover/og-projects.png',
+            title: p.title || undefined,
         }));
 
     const discovered = discoverStaticRoutes();
@@ -233,7 +257,7 @@ async function main() {
     writeFileSync(
         join(process.cwd(), 'public/blogs/sitemap.xml'),
         wrap([
-            { path: '/posts', lastmod: today, changefreq: 'weekly', priority: 1.0 },
+            { path: '/posts', lastmod: today, changefreq: 'weekly', priority: 1.0, image: '/assets/cover/og-posts.png', title: 'Blog | LEAT Sophat' },
             ...postRoutes,
         ].map(urlEntry)),
         'utf-8',
@@ -243,7 +267,7 @@ async function main() {
     writeFileSync(
         join(process.cwd(), 'public/projects/sitemap.xml'),
         wrap([
-            { path: '/projects', lastmod: today, changefreq: 'monthly', priority: 0.9 },
+            { path: '/projects', lastmod: today, changefreq: 'monthly', priority: 0.9, image: '/assets/cover/og-projects.png', title: 'Projects | LEAT Sophat' },
             ...projectRoutes,
         ].map(urlEntry)),
         'utf-8',
