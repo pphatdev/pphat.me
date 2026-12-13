@@ -248,6 +248,19 @@ strip below, and let it sit on the page's own backdrop.
   (`contact-form.tsx`): numbered mono labels, square fields capped at the API's limits, a message
   counter, inline `✗` errors (focus goes to the first), an `error:` alert that takes focus, a
   primary "send message"; once sent, "Message **sent.**" and "send another".
+- **Sign in / create account** (`/login`, `/register`, `auth/auth-sheet.tsx`): breadcrumb, then one
+  sheet (`dwg acc-001 · sign in` / `acc-002 · new reader`, `access readers`, status `secure`, still).
+  Left: `// account · reader`, "Sign **in.**" / "Join **in.**", the intro, then readouts (access,
+  methods 03, verify 6-digit code, cost free) and `// with an account`, what an account is for as
+  numbered rows (react, comment). Right: the auth panel (`auth-form.tsx`), framed like the
+  contact form: `// sign in` with a `step 01 / 02` counter; GitHub and Google as secondary (wipe)
+  buttons, a dashed "or with email" rule, numbered square fields (register adds `01 name` and a
+  `min 8 chars` aside on the password), a full-width primary `sign in →` (busy: `signing in…`) and
+  `new here? create one →` under a dashed rule. The code step (new accounts, or sign-ins not yet
+  verified) swaps the panel: `✉ code sent`, "Check your **email.**", the notice, a large centred
+  6-digit field with a `0 / 6` counter, "verify & continue" and `← back`. Errors are the contact
+  form's `error:` alert and take focus. Source order is intro, panel, details, so on a phone the
+  panel follows the intro; from `lg` it spans the right column (`lg:row-span-2`). Not indexed.
 - **404** (`not-found.tsx`): one sheet (`dwg err-404 · page not found`, status `missing`, still).
   Left: `// error · 404`, "Page not **found.**", a line of copy, then a terminal on the code
   surface (`missing-path.tsx`): `$ open /path ✗ 404`, and `$ find --closest` with the nearest real
