@@ -13,6 +13,13 @@ import { getSkill } from "@/shared/libs/brands";
 import type { StackItem } from "@/shared/components/tech/StackMarquee";
 import { getFeaturedProjects, getLatestPosts } from "./latest-post";
 
+/**
+ * Render on request, not at build: Workers Builds has no API key, so a build-time render bakes
+ * an empty journal and project list into the page cache until it revalidates. The API data is
+ * still cached for an hour by each fetch's `revalidate`.
+ */
+export const dynamic = "force-dynamic";
+
 /** Home is the author's profile sheet (after skills.pphat.me's `/authors/[login]`). */
 export default async function Home() {
     const [posts, projects] = await Promise.all([getLatestPosts(24), getFeaturedProjects(9)]);
