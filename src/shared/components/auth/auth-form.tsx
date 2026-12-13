@@ -1,12 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
-import { Input } from '@/shared/components/ui/input';
-import { Label } from '@/shared/components/ui/label';
+import { Brackets } from '@/shared/components/ui/tech';
 import { setReader, type Reader } from '@/shared/hooks/use-reader';
+import { cn } from '@/shared/libs/utils';
 import { OAuthButtons } from './oauth-buttons';
 import { safeReturnPath } from './return-path';
 
@@ -19,8 +18,29 @@ async function post<T>(url: string, body: unknown): Promise<{ ok: boolean; data:
     return { ok: res.ok, data };
 }
 
-/** Email sign-in / registration with the emailed 6-digit code step, plus GitHub/Google. */
+const FIELD =
+    'h-11 w-full border border-border bg-background px-3.5 text-[15px] text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus-visible:border-primary disabled:opacity-60 aria-[invalid=true]:border-destructive';
+const LABEL = 'flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground';
+const SUBMIT =
+    'flex h-11 w-full items-center justify-between gap-3 bg-foreground px-5 font-mono text-xs font-bold uppercase tracking-widest text-background transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-wait';
+
+/** A numbered mono label, as on the contact form. */
+function FieldLabel({ htmlFor, n, children, aside }: { htmlFor: string; n: number; children: React.ReactNode; aside?: React.ReactNode }) {
+    return (
+        <label htmlFor={htmlFor} className={LABEL}>
+            <span className="tabular-nums text-muted-foreground/50">{String(n).padStart(2, '0')}</span>
+            {children}
+            {aside && <span className="ml-auto normal-case tracking-normal text-muted-foreground/60">{aside}</span>}
+        </label>
+    );
+}
+
+/**
+ * The auth panel: GitHub / Google, or email and password, then the emailed 6-digit code
+ * step (new accounts, and sign-ins that still need verifying). Framed like the contact form.
+ */
 export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
+    const id = useId();
     const router = useRouter();
     const returnTo = safeReturnPath(next);
     const [step, setStep] = useState<'form' | 'code'>('form');
@@ -31,6 +51,12 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [notice, setNotice] = useState<string | null>(null);
+    const alertRef = useRef<HTMLParagraphElement>(null);
+
+    // Move focus to a new error so it is read out and in view.
+    useEffect(() => {
+        if (error) alertRef.current?.focus();
+    }, [error]);
 
     const signedIn = (user: Reader) => {
         setReader(user);
@@ -80,99 +106,115 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
         }
     };
 
-    const title = step === 'code' ? 'Check your email' : mode === 'register' ? 'Create an account' : 'Sign in';
-    const other = mode === 'register' ? { href: '/login', label: 'Sign in', prompt: 'Already have an account?' } : { href: '/register', label: 'Create one', prompt: 'New here?' };
+    const back = () => {
+        setError(null);
+        setCode('');
+        setStep('form');
+    };
+
+    const other = mode === 'register' ? { href: '/login', label: 'sign in', prompt: 'have an account?' } : { href: '/register', label: 'create one', prompt: 'new here?' };
     const nextQuery = returnTo !== '/' ? `?next=${encodeURIComponent(returnTo)}` : '';
+    const n = mode === 'register' ? 1 : 0; // field numbers shift past the name field
+    const heading = step === 'code' ? 'verify' : mode === 'register' ? 'create account' : 'sign in';
 
     return (
-        <div className="mx-auto w-full max-w-sm rounded-3xl border border-foreground/10 bg-background/80 p-6 shadow-lg shadow-primary/5 backdrop-blur-xl">
-            <h1 className="text-2xl font-semibold">{title}</h1>
-            <p className="mt-1 text-sm text-foreground/60">
-                {step === 'code' ? notice : 'React to posts and join the conversation.'}
-            </p>
+        <section aria-labelledby={`${id}-h`} className="relative border border-border bg-background">
+            <Brackets size={8} inset={-1} />
+            <div className="flex h-10 items-center justify-between border-b border-dashed border-border px-5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                <h2 id={`${id}-h`}><span className="text-primary">{'//'}</span> {heading}</h2>
+                <span className="tabular-nums text-muted-foreground/60">step {step === 'code' ? '02' : '01'} / 02</span>
+            </div>
 
-            {error && (
-                <p role="alert" className="mt-4 rounded-xl border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
-                    {error}
-                </p>
-            )}
+            <div className="flex flex-col gap-5 p-6 sm:p-8">
+                {error && (
+                    <p ref={alertRef} tabIndex={-1} role="alert" className="border border-destructive/40 bg-destructive/5 p-4 font-mono text-xs text-destructive outline-none">
+                        error: {error}
+                    </p>
+                )}
 
-            {step === 'form' ? (
-                <>
-                    <div className="mt-5">
+                {step === 'form' ? (
+                    <>
                         <OAuthButtons returnTo={returnTo} />
-                    </div>
-                    <div className="my-5 flex items-center gap-3 text-xs text-foreground/50">
-                        <span className="h-px flex-1 bg-foreground/10" /> or with email <span className="h-px flex-1 bg-foreground/10" />
-                    </div>
-                    <form onSubmit={submit} className="grid gap-4" noValidate>
-                        {mode === 'register' && (
-                            <div className="grid gap-2">
-                                <Label htmlFor="auth-name">Name</Label>
-                                <Input id="auth-name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className="rounded-xl" />
+                        <p className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                            <span aria-hidden className="h-px flex-1 border-t border-dashed border-border" />
+                            or with email
+                            <span aria-hidden className="h-px flex-1 border-t border-dashed border-border" />
+                        </p>
+
+                        <form onSubmit={submit} noValidate aria-busy={busy} className="flex flex-col gap-5">
+                            {mode === 'register' && (
+                                <div className="flex flex-col gap-2">
+                                    <FieldLabel htmlFor={`${id}-name`} n={1}>name</FieldLabel>
+                                    <input id={`${id}-name`} autoComplete="name" placeholder="Jane Doe" value={name} disabled={busy} onChange={(e) => setName(e.target.value)} className={FIELD} />
+                                </div>
+                            )}
+                            <div className="flex flex-col gap-2">
+                                <FieldLabel htmlFor={`${id}-email`} n={n + 1}>email</FieldLabel>
+                                <input id={`${id}-email`} type="email" autoComplete="email" placeholder="jane@example.com" required value={email} disabled={busy} onChange={(e) => setEmail(e.target.value)} className={FIELD} />
                             </div>
-                        )}
-                        <div className="grid gap-2">
-                            <Label htmlFor="auth-email">Email</Label>
-                            <Input id="auth-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="rounded-xl" />
+                            <div className="flex flex-col gap-2">
+                                <FieldLabel htmlFor={`${id}-password`} n={n + 2} aside={mode === 'register' ? `min ${MIN_PASSWORD} chars` : undefined}>password</FieldLabel>
+                                <input
+                                    id={`${id}-password`}
+                                    type="password"
+                                    autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+                                    required
+                                    value={password}
+                                    disabled={busy}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    className={FIELD}
+                                />
+                            </div>
+                            <button type="submit" disabled={busy || !email || !password} aria-busy={busy} className={SUBMIT}>
+                                {busy ? (mode === 'register' ? 'creating…' : 'signing in…') : mode === 'register' ? 'create account' : 'sign in'}
+                                <span aria-hidden>→</span>
+                            </button>
+                        </form>
+
+                        <p className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border pt-5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                            {other.prompt}
+                            <Link href={`${other.href}${nextQuery}`} className="group flex items-center gap-2 text-foreground underline decoration-primary/50 underline-offset-4 hover:decoration-primary">
+                                {other.label}
+                                <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
+                            </Link>
+                        </p>
+                    </>
+                ) : (
+                    <form onSubmit={verify} aria-busy={busy} className="flex flex-col gap-5">
+                        <div className="flex flex-col gap-3" role="status">
+                            <p className="font-mono text-xs text-primary">✉ code sent</p>
+                            <p className="font-display text-3xl uppercase leading-[1.05]">Check your <span className="text-primary">email.</span></p>
+                            <p className="text-[15px] leading-relaxed text-muted-foreground">{notice}</p>
                         </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="auth-password">Password</Label>
-                            <Input
-                                id="auth-password"
-                                type="password"
-                                autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
-                                required
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                className="rounded-xl"
+                        <div className="flex flex-col gap-2">
+                            <FieldLabel htmlFor={`${id}-code`} n={1} aside={`${code.length} / 6`}>6-digit code</FieldLabel>
+                            <input
+                                id={`${id}-code`}
+                                inputMode="numeric"
+                                autoComplete="one-time-code"
+                                maxLength={6}
+                                placeholder="••••••"
+                                value={code}
+                                disabled={busy}
+                                onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                                className={cn(FIELD, 'h-14 text-center font-mono text-2xl tracking-[0.5em] placeholder:tracking-[0.5em]')}
+                                autoFocus
                             />
-                            {mode === 'register' && <p className="text-xs text-foreground/50">At least {MIN_PASSWORD} characters.</p>}
                         </div>
+                        <button type="submit" disabled={busy || code.length !== 6} aria-busy={busy} className={SUBMIT}>
+                            {busy ? 'verifying…' : 'verify & continue'}
+                            <span aria-hidden>→</span>
+                        </button>
                         <button
-                            type="submit"
-                            disabled={busy || !email || !password}
-                            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-medium text-primary-foreground transition-opacity disabled:opacity-50"
+                            type="button"
+                            onClick={back}
+                            className="self-start font-mono text-[10px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
                         >
-                            {busy && <Loader2 className="size-4 animate-spin" />}
-                            {mode === 'register' ? 'Create account' : 'Sign in'}
+                            <span aria-hidden>← </span>back
                         </button>
                     </form>
-                    <p className="mt-5 text-center text-sm text-foreground/60">
-                        {other.prompt}{' '}
-                        <Link href={`${other.href}${nextQuery}`} className="font-medium text-primary hover:underline">
-                            {other.label}
-                        </Link>
-                    </p>
-                </>
-            ) : (
-                <form onSubmit={verify} className="mt-5 grid gap-4">
-                    <div className="grid gap-2">
-                        <Label htmlFor="auth-code">6-digit code</Label>
-                        <Input
-                            id="auth-code"
-                            inputMode="numeric"
-                            autoComplete="one-time-code"
-                            maxLength={6}
-                            value={code}
-                            onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                            className="rounded-xl text-center font-mono text-lg tracking-[0.4em]"
-                            autoFocus
-                        />
-                    </div>
-                    <button
-                        type="submit"
-                        disabled={busy || code.length !== 6}
-                        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-medium text-primary-foreground transition-opacity disabled:opacity-50"
-                    >
-                        {busy && <Loader2 className="size-4 animate-spin" />}
-                        Verify &amp; continue
-                    </button>
-                    <button type="button" onClick={() => setStep('form')} className="text-sm text-foreground/60 hover:underline">
-                        Back
-                    </button>
-                </form>
-            )}
-        </div>
+                )}
+            </div>
+        </section>
     );
 }
