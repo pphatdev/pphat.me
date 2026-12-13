@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import { Brackets, Readouts, Tag, TitleStrip } from '@/shared/components/ui/tech';
+import { Brackets, Readouts, TitleStrip } from '@/shared/components/ui/tech';
 import { formatDate } from '@/shared/components/ui/post-tile';
 import { cn } from '@/shared/libs/utils';
 import { ViewTracker } from './view-tracker';
@@ -163,51 +163,63 @@ async function BlogContent({ params }: { params: Promise<{ slug: string }> }) {
                         status='published'
                         cells={[['doc', 'pst'], ['title', 'journal entry'], ...(updated ? [['updated', updated] as [string, string]] : [])]}
                     />
-                    <div className='flex flex-col gap-5 bg-background/60 p-6 sm:p-12'>
-                        {(data.tags?.length ?? 0) > 0 && (
-                            <ul className='flex flex-wrap gap-1.5' aria-label='Tags'>
-                                {(data.tags ?? []).map((tag) => (
-                                    <li key={tag.id}>
-                                        <Link href={`/posts?q=${encodeURIComponent(tag.tag)}`} className='block'>
-                                            <Tag className='bg-card hover:border-primary'>{tag.tag}</Tag>
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                        <h1 lang={khmerTitle ? 'km' : undefined} className={cn('max-w-4xl font-display text-[clamp(1.75rem,4vw,3rem)] uppercase text-foreground [overflow-wrap:break-word] [text-wrap:balance]', khmerTitle ? 'leading-[1.4]' : 'leading-[1.1]')}>{data.title}</h1>
-                        {data.description && (
-                            <p className='max-w-3xl text-lg leading-relaxed text-foreground/80'>{data.description}</p>
-                        )}
-                        <Readouts
-                            size='md'
-                            className='max-w-3xl'
-                            items={[
-                                { label: 'published', value: published ? <time dateTime={data.createdAt}>{published}</time> : '—' },
-                                { label: 'reading', value: data.stats?.readingMins !== undefined ? `${data.stats.readingMins} min` : '—' },
-                                { label: 'sections', value: headings.length || '—' },
-                                { label: 'updated', value: updated ? <time dateTime={data.updatedAt}>{updated}</time> : '—' },
-                            ]}
-                        />
-                        <div className='flex flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground'>
-                            <Credits article={data} />
+                    {/* the cover opens the sheet, edge to edge under the title strip */}
+                    {data.thumbnail && (
+                        <figure className='relative aspect-video overflow-hidden border-b border-border bg-muted md:aspect-21/9'>
+                            <PostCoverImage src={data.thumbnail} alt={data.title} className='aspect-auto rounded-none object-center ring-0' />
+                        </figure>
+                    )}
+                    {/* the tags run under the cover, one cell each */}
+                    {(data.tags?.length ?? 0) > 0 && (
+                        <ul aria-label='Tags' className='flex overflow-x-auto border-b border-dashed border-border bg-background/70 backdrop-blur-sm'>
+                            {(data.tags ?? []).map((tag) => (
+                                <li key={tag.id} className='flex shrink-0 border-r border-dashed border-border'>
+                                    <Link
+                                        href={`/posts?q=${encodeURIComponent(tag.tag)}`}
+                                        className='group flex h-11 items-center gap-2 px-5 font-mono text-[12px] lowercase text-muted-foreground transition-colors hover:bg-muted/25 hover:text-foreground focus-visible:bg-muted/25 focus-visible:text-foreground'
+                                    >
+                                        <span aria-hidden='true' className='text-primary/70 transition-colors group-hover:text-primary'>#</span>
+                                        <span className='whitespace-nowrap'>{tag.tag}</span>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    {/* title on the left; on lg a spec panel on the right: readouts, then the edit action */}
+                    <div className='grid gap-10 bg-background/60 p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12'>
+                        <div className='flex min-w-0 flex-col gap-5'>
+                            <h1 lang={khmerTitle ? 'km' : undefined} className={cn('font-display text-[clamp(1.75rem,4vw,3rem)] uppercase text-foreground [overflow-wrap:break-word] [text-wrap:balance]', khmerTitle ? 'leading-[1.4]' : 'leading-[1.1]')}>{data.title}</h1>
+                            {data.description && (
+                                <p className='max-w-2xl text-lg leading-relaxed text-foreground/80'>{data.description}</p>
+                            )}
+                            <div className='mt-auto border-t border-dashed border-border pt-5 text-sm text-muted-foreground'>
+                                <Credits article={data} />
+                            </div>
+                        </div>
+
+                        <div className='flex flex-col gap-3 self-end'>
+                            <Readouts
+                                size='md'
+                                items={[
+                                    { label: 'published', value: published ? <time dateTime={data.createdAt}>{published}</time> : '—' },
+                                    { label: 'updated', value: updated ? <time dateTime={data.updatedAt}>{updated}</time> : '—' },
+                                    { label: 'reading', value: data.stats?.readingMins !== undefined ? `${data.stats.readingMins} min` : '—' },
+                                    { label: 'sections', value: headings.length ? String(headings.length).padStart(2, '0') : '—' },
+                                ]}
+                            />
                             <a
                                 href={editHref}
                                 target='_blank'
                                 rel='noopener noreferrer nofollow'
-                                className='font-mono text-xs'
+                                className='group relative flex h-10 items-center justify-between gap-2 overflow-hidden border border-border bg-background px-3.5 font-mono text-xs uppercase tracking-widest text-foreground transition-colors duration-300 hover:border-foreground hover:text-background focus-visible:border-foreground focus-visible:text-background'
                             >
-                                edit post ↗
+                                <span aria-hidden='true' className='absolute inset-0 origin-left scale-x-0 bg-foreground transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none' />
+                                <span className='relative'>edit post</span>
+                                <span aria-hidden='true' className='relative transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5'>↗</span>
                             </a>
                         </div>
                     </div>
                 </header>
-
-                {data.thumbnail && (
-                    <figure className='relative mt-6 aspect-21/9 overflow-hidden border bg-muted'>
-                        <PostCoverImage src={data.thumbnail} alt={data.title} className='aspect-auto rounded-none object-center ring-0' />
-                    </figure>
-                )}
 
                 {/* Records the read for stats; the count isn't shown on the post. */}
                 <ViewTracker slug={data.slug} />
