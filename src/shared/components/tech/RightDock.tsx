@@ -43,7 +43,7 @@ export default function RightDock() {
                     );
                 })}
                 <span aria-hidden className="self-center w-5 h-px bg-border" />
-                <AccountMenu index="07" className="h-full rounded-none px-2 py-0 font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-transparent hover:text-foreground" />
+                <AccountMenu index="07" rail className="h-full rounded-none px-2 py-0 font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-transparent hover:text-foreground" />
             </nav>
         </div>
     );
