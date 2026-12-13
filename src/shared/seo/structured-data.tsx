@@ -1,10 +1,12 @@
 import { appName, appPositions } from '@/shared/data';
-import { SITE_DESCRIPTION, SITE_URL, SOCIAL_PROFILES } from './site';
+import { OG_IMAGES, SITE_DESCRIPTION, SITE_EMAIL, SITE_URL, SOCIAL_PROFILES } from './site';
 import { isoDate } from './content';
+
+const KHMER_RE = /[\u1780-\u17FF]/;
 
 /**
  * Site-wide JSON-LD: who the site is about (Person) and the site itself
- * (WebSite). Helps search engines show the name, role and profile links.
+ * (WebSite + SearchAction). Helps search engines build rich author & sitelinks data.
  */
 export function SiteStructuredData() {
     const graph = {
@@ -16,8 +18,31 @@ export function SiteStructuredData() {
                 name: appName,
                 alternateName: ['Leat Sophat', 'PPhat', 'pphatdev'],
                 url: SITE_URL,
-                image: `${SITE_URL}/assets/avatars/hero.webp`,
+                email: `mailto:${SITE_EMAIL}`,
+                description: SITE_DESCRIPTION,
+                image: {
+                    '@type': 'ImageObject',
+                    url: `${SITE_URL}/assets/gallery/WEBP/IMG_1915.webp`,
+                    width: 1110,
+                    height: 1110,
+                },
                 jobTitle: appPositions[0].replace(/\.$/, ''),
+                worksFor: {
+                    '@type': 'Organization',
+                    name: 'TURBOTECH',
+                    url: 'https://turbotech.com.kh/',
+                },
+                knowsAbout: [
+                    'Front-end Development',
+                    'UI/UX Design',
+                    'React',
+                    'Next.js',
+                    'TypeScript',
+                    'Tailwind CSS',
+                    'Laravel',
+                    'Design Systems',
+                    'Web Performance',
+                ],
                 address: {
                     '@type': 'PostalAddress',
                     addressLocality: 'Phnom Penh',
@@ -30,9 +55,18 @@ export function SiteStructuredData() {
                 '@id': `${SITE_URL}/#website`,
                 url: SITE_URL,
                 name: appName,
+                alternateName: ['pphat.me', 'PPhat'],
                 description: SITE_DESCRIPTION,
-                inLanguage: 'en',
+                inLanguage: ['en', 'km'],
                 publisher: { '@id': `${SITE_URL}/#person` },
+                potentialAction: {
+                    '@type': 'SearchAction',
+                    target: {
+                        '@type': 'EntryPoint',
+                        urlTemplate: `${SITE_URL}/posts?q={search_term_string}`,
+                    },
+                    'query-input': 'required name=search_term_string',
+                },
             },
         ],
     };
@@ -59,6 +93,18 @@ export function absoluteUrl(value: string): string {
     }
 }
 
+function breadcrumbs(items: { name: string; url: string }[]) {
+    return {
+        '@type': 'BreadcrumbList',
+        itemListElement: items.map((item, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: item.name,
+            item: item.url,
+        })),
+    };
+}
+
 interface PostLike {
     title: string;
     slug: string;
@@ -75,16 +121,18 @@ interface PostLike {
 
 /**
  * BlogPosting + BreadcrumbList for a post page. Lets search engines show the
- * headline, date, author and image, and the Home › Blog › Post trail.
+ * headline, date, author, cover image, language and Home › Blog › Post trail.
  */
 export function postStructuredData(post: PostLike, keywords: string[]) {
     const url = `${SITE_URL}/posts/${encodeURIComponent(post.slug)}`;
+    const imageUrl = absoluteUrl(post.thumbnail?.trim() || OG_IMAGES.posts.url);
     const authors = post.authors?.length
         ? post.authors.map((a) => ({ '@type': 'Person', name: a.name, ...(a.url ? { url: a.url } : {}) }))
         : post.owner?.name
             ? [{ '@type': 'Person', name: post.owner.name }]
             : [{ '@id': `${SITE_URL}/#person` }];
     const words = post.content ? post.content.trim().split(/\s+/).filter(Boolean).length : undefined;
+    const inLanguage = KHMER_RE.test(post.title) ? 'km' : 'en';
 
     return {
         '@context': 'https://schema.org',
@@ -96,26 +144,185 @@ export function postStructuredData(post: PostLike, keywords: string[]) {
                 url,
                 headline: post.title.slice(0, 110),
                 description: post.description || undefined,
-                image: [absoluteUrl(post.thumbnail || '/assets/screenshots/home.png')],
+                image: [imageUrl],
+                thumbnailUrl: imageUrl,
                 datePublished: isoDate(post.createdAt),
                 dateModified: isoDate(post.updatedAt) ?? isoDate(post.createdAt),
                 author: authors,
                 publisher: { '@id': `${SITE_URL}/#person` },
                 isPartOf: { '@id': `${SITE_URL}/#website` },
-                inLanguage: 'en',
+                inLanguage,
                 keywords: keywords.length ? keywords.join(', ') : undefined,
                 articleSection: post.tags?.[0]?.tag || undefined,
                 wordCount: words,
                 timeRequired: post.stats?.readingMins ? `PT${post.stats.readingMins}M` : undefined,
             },
+            breadcrumbs([
+                { name: 'Home', url: SITE_URL },
+                { name: 'Blog', url: `${SITE_URL}/posts` },
+                { name: post.title, url },
+            ]),
+        ],
+    };
+}
+
+interface ProjectLike {
+    title: string;
+    slug: string;
+    description?: string | null;
+    thumbnail?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    contributors?: { name: string; url?: string }[] | null;
+    details?: {
+        repoUrl?: string | null;
+        demoUrl?: string | null;
+        techStack?: string[] | null;
+    } | null;
+}
+
+/**
+ * SoftwareSourceCode / CreativeWork + BreadcrumbList for a project case-study page.
+ */
+export function projectStructuredData(project: ProjectLike, keywords: string[]) {
+    const url = `${SITE_URL}/projects/${encodeURIComponent(project.slug)}`;
+    const imageUrl = absoluteUrl(project.thumbnail?.trim() || OG_IMAGES.projects.url);
+    const authors = project.contributors?.length
+        ? project.contributors.map((c) => ({ '@type': 'Person', name: c.name, ...(c.url ? { url: c.url } : {}) }))
+        : [{ '@id': `${SITE_URL}/#person` }];
+    const hasRepo = Boolean(project.details?.repoUrl && /^https?:\/\//i.test(project.details.repoUrl));
+    const demoUrl = project.details?.demoUrl && /^https?:\/\//i.test(project.details.demoUrl)
+        ? project.details.demoUrl
+        : undefined;
+    const techStack = project.details?.techStack?.filter(Boolean) ?? [];
+
+    return {
+        '@context': 'https://schema.org',
+        '@graph': [
             {
-                '@type': 'BreadcrumbList',
-                itemListElement: [
-                    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
-                    { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_URL}/posts` },
-                    { '@type': 'ListItem', position: 3, name: post.title, item: url },
-                ],
+                '@type': hasRepo ? 'SoftwareSourceCode' : 'CreativeWork',
+                '@id': `${url}#project`,
+                mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+                name: project.title,
+                headline: project.title.slice(0, 110),
+                description: project.description || undefined,
+                url,
+                image: [imageUrl],
+                thumbnailUrl: imageUrl,
+                datePublished: isoDate(project.createdAt),
+                dateModified: isoDate(project.updatedAt) ?? isoDate(project.createdAt),
+                author: authors,
+                creator: authors,
+                publisher: { '@id': `${SITE_URL}/#person` },
+                isPartOf: { '@id': `${SITE_URL}/#website` },
+                inLanguage: KHMER_RE.test(project.title) ? 'km' : 'en',
+                keywords: keywords.length ? keywords.join(', ') : undefined,
+                ...(hasRepo ? { codeRepository: project.details!.repoUrl } : {}),
+                ...(demoUrl ? { sameAs: demoUrl } : {}),
+                ...(techStack.length ? { programmingLanguage: techStack } : {}),
             },
+            breadcrumbs([
+                { name: 'Home', url: SITE_URL },
+                { name: 'Projects', url: `${SITE_URL}/projects` },
+                { name: project.title, url },
+            ]),
+        ],
+    };
+}
+
+/** ProfilePage + BreadcrumbList for /about. */
+export function profilePageStructuredData(description: string) {
+    const url = `${SITE_URL}/about`;
+    return {
+        '@context': 'https://schema.org',
+        '@graph': [
+            {
+                '@type': 'ProfilePage',
+                '@id': `${url}#page`,
+                url,
+                name: `About ${appName}`,
+                description,
+                primaryImageOfPage: absoluteUrl(OG_IMAGES.about.url),
+                mainEntity: { '@id': `${SITE_URL}/#person` },
+                isPartOf: { '@id': `${SITE_URL}/#website` },
+            },
+            breadcrumbs([
+                { name: 'Home', url: SITE_URL },
+                { name: 'About', url },
+            ]),
+        ],
+    };
+}
+
+/** ContactPage + BreadcrumbList for /contact. */
+export function contactPageStructuredData(description: string) {
+    const url = `${SITE_URL}/contact`;
+    return {
+        '@context': 'https://schema.org',
+        '@graph': [
+            {
+                '@type': 'ContactPage',
+                '@id': `${url}#page`,
+                url,
+                name: `Contact ${appName}`,
+                description,
+                primaryImageOfPage: absoluteUrl(OG_IMAGES.contact.url),
+                mainEntity: { '@id': `${SITE_URL}/#person` },
+                isPartOf: { '@id': `${SITE_URL}/#website` },
+            },
+            breadcrumbs([
+                { name: 'Home', url: SITE_URL },
+                { name: 'Contact', url },
+            ]),
+        ],
+    };
+}
+
+/** CollectionPage + BreadcrumbList for /posts and /projects index pages. */
+export function collectionPageStructuredData({
+    name,
+    path,
+    description,
+    image,
+    items = [],
+}: {
+    name: string;
+    path: string;
+    description: string;
+    image: string;
+    items?: { name: string; url: string }[];
+}) {
+    const url = `${SITE_URL}${path}`;
+    return {
+        '@context': 'https://schema.org',
+        '@graph': [
+            {
+                '@type': 'CollectionPage',
+                '@id': `${url}#page`,
+                url,
+                name,
+                description,
+                primaryImageOfPage: absoluteUrl(image),
+                isPartOf: { '@id': `${SITE_URL}/#website` },
+                ...(items.length
+                    ? {
+                        mainEntity: {
+                            '@type': 'ItemList',
+                            numberOfItems: items.length,
+                            itemListElement: items.map((item, i) => ({
+                                '@type': 'ListItem',
+                                position: i + 1,
+                                name: item.name,
+                                url: item.url,
+                            })),
+                        },
+                    }
+                    : {}),
+            },
+            breadcrumbs([
+                { name: 'Home', url: SITE_URL },
+                { name, url },
+            ]),
         ],
     };
 }
