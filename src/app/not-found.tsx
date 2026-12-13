@@ -1,8 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { Brackets, Readouts, TitleStrip } from '@/shared/components/ui/tech';
-import menu from '@/shared/data/menu.json';
-import { MissingPath } from './missing-path';
+import { Brackets, TitleStrip } from '@/shared/components/ui/tech';
+import { MissingPath, NotFoundReadouts, WhereNext } from './missing-path';
 
 export const metadata: Metadata = {
     title: `404 - Page Not Found`,
@@ -11,12 +10,11 @@ export const metadata: Metadata = {
     robots: { index: false, follow: true },
 };
 
-const pad2 = (n: number) => String(n).padStart(2, '0');
-
-/** 404 is an error sheet: what went wrong and the path asked for on the left, where to go next on the right. */
+/**
+ * 404 is an error sheet: what went wrong, the path asked for and the nearest real page on the left;
+ * where the visitor was and where to go next on the right.
+ */
 export default function NotFound() {
-    const pages = menu.navbar;
-
     return (
         <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-10 sm:px-6 sm:py-16">
             <div className="relative border bg-background bg-dot-grid">
@@ -32,7 +30,7 @@ export default function NotFound() {
                         <p className="max-w-lg text-base leading-relaxed text-foreground/80 sm:text-[17px]">
                             There&apos;s no sheet at this address. It may have moved, or the link has a typo.
                         </p>
-                        <div className="max-w-lg">
+                        <div className="max-w-xl">
                             <MissingPath />
                         </div>
                         <div className="flex flex-wrap gap-2.5 font-mono text-xs uppercase tracking-widest">
@@ -51,32 +49,10 @@ export default function NotFound() {
                         {/* the code itself, huge and faint, above the readouts */}
                         <div className="flex flex-col gap-4">
                             <span aria-hidden="true" className="select-none self-end font-display text-[6rem] leading-[0.8] text-foreground/10 sm:text-[8rem]">404</span>
-                            <Readouts
-                                size="md"
-                                items={[
-                                    { label: 'code', value: <span className="text-destructive">404</span> },
-                                    { label: 'status', value: 'not found' },
-                                    { label: 'index', value: 'noindex' },
-                                    { label: 'pages', value: pad2(pages.length) },
-                                ]}
-                            />
+                            <NotFoundReadouts />
                         </div>
 
-                        <nav aria-label="Where to next">
-                            <p className="border-b border-foreground pb-2.5 font-mono text-xs text-muted-foreground">{'// where to next'}</p>
-                            <ul className="font-mono text-sm">
-                                {pages.map((page, i) => (
-                                    <li key={page.link}>
-                                        <Link href={page.link} className="group flex items-center gap-3 border-b border-dashed border-border py-2.5 text-muted-foreground transition-colors hover:text-foreground">
-                                            <span className="tabular-nums text-xs text-primary">{pad2(i + 1)}</span>
-                                            <span className="lowercase text-foreground">{page.name}</span>
-                                            <span className="text-xs">{page.link}</span>
-                                            <span aria-hidden="true" className="ml-auto transition-transform group-hover:translate-x-0.5">→</span>
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        </nav>
+                        <WhereNext />
                     </div>
                 </div>
             </div>

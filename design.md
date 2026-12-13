@@ -221,11 +221,15 @@ strip below, and let it sit on the page's own backdrop.
   counter, inline `✗` errors (focus goes to the first), an `error:` alert that takes focus, a
   primary "send message"; once sent, "Message **sent.**" and "send another".
 - **404** (`not-found.tsx`): one sheet (`dwg err-404 · page not found`, status `missing`, still).
-  Left: `// error · 404`, "Page not **found.**", a line of copy, the requested path as a terminal
-  line on the code surface (`$ open /path ✗ 404`, `missing-path.tsx`), then "back home" (primary)
-  and "read the journal" (secondary). Right: a huge faint `404` in the display face, readouts
-  (code, status, index, pages) and `// where to next`, the nav pages from `data/menu.json` as
-  numbered rows.
+  Left: `// error · 404`, "Page not **found.**", a line of copy, then a terminal on the code
+  surface (`missing-path.tsx`): `$ open /path ✗ 404`, and `$ find --closest` with the nearest real
+  page as a link (`→ did you mean /projects/maskify ✓ open`) or `no close match`. The match is the
+  nav pages, published projects and public posts (fetched once through `/api/projects` and
+  `/api/articles`) within a quarter of the path's length in edits (at least 2), so typos and old
+  routes (`/blogs/x` → `/posts/x`) find their page; the result is announced politely. Then "back
+  home" (primary) and "read the journal" (secondary). Right: a huge faint `404` in the display
+  face, readouts (code, status, section, closest) and `// where to next`, the nav pages from
+  `data/menu.json` as numbered rows, the section the visitor was in marked `you were here`.
 - **Index pages** (`/projects`, `/posts`): a hero sheet on `CoverBackdrop`: title strip, then the
   title and intro on the left and a spec panel on the right at `lg` (`Readouts size="md"`:
   total, tags, showing, latest/updated; then `IndexSearch`), with `TagFilter` along the foot. Below
