@@ -12,7 +12,9 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 /**
  * Projects: the section header (headline, one-line intro, all-projects button), then the first
  * project as a large featured cell and the rest as screenshot cards around it, in one hairline
- * grid (3 columns at lg, 2 at md): with nine projects it fills four even rows.
+ * grid (3 columns at lg, 2 at md): with nine projects it fills four even rows. Below md the rest
+ * are compact rows (`compact`: small screenshot, one tag, title, two lines), so nine projects
+ * stay a short scroll on a phone.
  */
 export function SectionProjects({ projects, total }: { projects: Project[]; total: number }) {
     return (
@@ -50,7 +52,7 @@ export function SectionProjects({ projects, total }: { projects: Project[]; tota
                             <Brackets size={10} inset={-1} />
                             <ul aria-label="Selected projects" className="grid grid-cols-1 gap-px bg-border md:grid-cols-2 lg:grid-cols-3">
                                 {projects.map((project, i) => (
-                                    <ProjectTile key={project.id ?? project.slug} project={project} index={i} featured={i === 0} className="reveal" style={at(4 + i)} />
+                                    <ProjectTile key={project.id ?? project.slug} project={project} index={i} featured={i === 0} compact className="reveal" style={at(4 + i)} />
                                 ))}
                             </ul>
                             <p className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border px-4 py-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70 sm:px-6">
