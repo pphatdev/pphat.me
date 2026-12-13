@@ -220,6 +220,12 @@ strip below, and let it sit on the page's own backdrop.
   (`contact-form.tsx`): numbered mono labels, square fields capped at the API's limits, a message
   counter, inline `✗` errors (focus goes to the first), an `error:` alert that takes focus, a
   primary "send message"; once sent, "Message **sent.**" and "send another".
+- **404** (`not-found.tsx`): one sheet (`dwg err-404 · page not found`, status `missing`, still).
+  Left: `// error · 404`, "Page not **found.**", a line of copy, the requested path as a terminal
+  line on the code surface (`$ open /path ✗ 404`, `missing-path.tsx`), then "back home" (primary)
+  and "read the journal" (secondary). Right: a huge faint `404` in the display face, readouts
+  (code, status, index, pages) and `// where to next`, the nav pages from `data/menu.json` as
+  numbered rows.
 - **Index pages** (`/projects`, `/posts`): a hero sheet on `CoverBackdrop`: title strip, then the
   title and intro on the left and a spec panel on the right at `lg` (`Readouts size="md"`:
   total, tags, showing, latest/updated; then `IndexSearch`), with `TagFilter` along the foot. Below
@@ -303,15 +309,13 @@ for entrances: `cubic-bezier(0.16, 1, 0.3, 1)`.
 
 These come from the previous design. Don't use them in new sheet-style work.
 
-**Unused, safe to delete:** `ui/experience-card` (the old experience list; the roadmap replaced it),
-`ui/gradient-text` (the old project detail title), `ui/cover` → `ui/sparkles` → `@tsparticles/*`
-(the old about hero), `background/border-beam` and `background/rainbow-effects` with the
-`--color-1` … `--color-5` rainbow variables (the old contact page), and `background/ripple` with
-its `ripple` animation (imported nowhere).
+**Unused, safe to delete:** `ui/experience-card` (the old experience list; the roadmap replaced it)
+with `ui/magnetic-area`, `ui/article-card` with `ui/badge`, `ui/gradient-text` (the old project
+detail title), `ui/cover` → `ui/sparkles` → `@tsparticles/*` (the old about hero),
+`background/border-beam` and `background/rainbow-effects` with the `--color-1` … `--color-5`
+rainbow variables (the old contact page), `background/ripple` with its `ripple` animation,
+`ui/flip-words`, `background/blur-fade`, `background/beams-with-collision` and
+`background/grid-pattern` (the old 404), `ui/theme-switch` (imported nowhere).
 
-**Still used on secondary pages**, until those pages are restyled:
-
-- `framer-motion`: `background/blur-fade`, `background/beams-with-collision` and a few UI pieces
-  (no longer the markdown gallery or the about page);
-- `ui/flip-words` and `ui/magnetic-area` on the 404 page;
-- `background/grid-pattern` on the 404 page.
+**Still used:** `framer-motion`, only by `icons/copy` (the code block's copy button); drop the
+dependency once that is rewritten.
