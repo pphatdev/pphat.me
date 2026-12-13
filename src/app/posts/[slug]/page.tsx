@@ -4,6 +4,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { Brackets, Readouts, TitleStrip } from '@/shared/components/ui/tech';
+import { SideRulers } from '@/shared/components/tech/SideRulers';
 import { formatDate } from '@/shared/components/ui/post-tile';
 import { cn } from '@/shared/libs/utils';
 import { ViewTracker } from './view-tracker';
@@ -243,7 +244,15 @@ async function BlogContent({ params }: { params: Promise<{ slug: string }> }) {
                         </aside>
                     )}
 
-                    <article className='min-w-0 max-w-3xl flex-[999_1_32rem]'>
+                    <article className='relative min-w-0 max-w-3xl flex-[999_1_32rem]'>
+                        {/* a numbered ruler down the gap between the contents rail and the post, the post's
+                            full height; it follows the page scroll, its numbers reading the scroll position
+                            in px. Only beside the rail (lg, with sections), as on project pages. */}
+                        {headings.length > 0 && (
+                            <div aria-hidden='true' className='pointer-events-none absolute inset-y-0 right-full hidden w-14 lg:block'>
+                                <SideRulers edges='left' follow />
+                            </div>
+                        )}
                         <MarkdownRenderer content={data.content} />
                         <div className='mt-12 border-t border-dashed pt-8'>
                             <Reactions slug={data.slug} />
