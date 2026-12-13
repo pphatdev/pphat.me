@@ -213,6 +213,13 @@ strip below, and let it sit on the page's own backdrop.
      18rem, so the track is wider than the column, and `ScrollTrack` (`scroll-track.tsx`) slides
      it left as the page scrolls down; its edges fade it out (mask).
 
+- **Contact** (`/contact`): breadcrumb, then one sheet (`dwg ctc-000 · get in touch · based phnom
+  penh · utc+7`, open to work). Left: `// contact · inbox`, "Get in **touch.**", the intro, readouts
+  (status, based, time, channels) and `// elsewhere`, the channels from `data/contact.json` as
+  numbered rows (email first, `→`; profiles `↗`). Right: the `// message` panel
+  (`contact-form.tsx`): numbered mono labels, square fields capped at the API's limits, a message
+  counter, inline `✗` errors (focus goes to the first), an `error:` alert that takes focus, a
+  primary "send message"; once sent, "Message **sent.**" and "send another".
 - **Index pages** (`/projects`, `/posts`): a hero sheet on `CoverBackdrop`: title strip, then the
   title and intro on the left and a spec panel on the right at `lg` (`Readouts size="md"`:
   total, tags, showing, latest/updated; then `IndexSearch`), with `TagFilter` along the foot. Below
@@ -298,14 +305,13 @@ These come from the previous design. Don't use them in new sheet-style work.
 
 **Unused, safe to delete:** `ui/experience-card` (the old experience list; the roadmap replaced it),
 `ui/gradient-text` (the old project detail title), `ui/cover` → `ui/sparkles` → `@tsparticles/*`
-(the old about hero).
+(the old about hero), `background/border-beam` and `background/rainbow-effects` with the
+`--color-1` … `--color-5` rainbow variables (the old contact page), and `background/ripple` with
+its `ripple` animation (imported nowhere).
 
 **Still used on secondary pages**, until those pages are restyled:
 
 - `framer-motion`: `background/blur-fade`, `background/beams-with-collision` and a few UI pieces
   (no longer the markdown gallery or the about page);
 - `ui/flip-words` and `ui/magnetic-area` on the 404 page;
-- `background/grid-pattern` on the 404 and contact pages;
-- the `border-beam` and `ripple` animations (`background/border-beam.tsx`,
-  `background/ripple.tsx`) and the `--color-1` … `--color-5` rainbow variables
-  (`background/rainbow-effects.tsx`).
+- `background/grid-pattern` on the 404 page.
