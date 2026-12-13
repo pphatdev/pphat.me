@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 
 import { Brackets, Readouts, Tag, TitleStrip } from '@/shared/components/ui/tech';
 import { formatDate } from '@/shared/components/ui/post-tile';
+import { cn } from '@/shared/libs/utils';
 import { ViewTracker } from './view-tracker';
 import { Reactions } from './reactions';
 import { Comments } from './comments';
@@ -135,9 +136,13 @@ async function BlogContent({ params }: { params: Promise<{ slug: string }> }) {
     const prevSlug = slugFromNavigation(articleRes.navigation?.prev);
     const nextSlug = slugFromNavigation(articleRes.navigation?.next);
 
-    const headings = getMarkdownHeadings(data.content ?? '');
+    // Posts written with # headings get their h1s listed, as the counter numbers them.
+    const h2 = getMarkdownHeadings(data.content ?? '');
+    const headings = h2.length ? h2 : getMarkdownHeadings(data.content ?? '', 1);
     const published = formatDate(data.createdAt);
     const updated = formatDate(data.updatedAt);
+    // Khmer stacks vowels and subscripts above and below the line: give it room, and tag it for screen readers.
+    const khmerTitle = /[\u1780-\u17FF]/.test(data.title);
     const editHref = `${ADMIN_URL}/articles/${encodeURIComponent(data.slug)}`;
 
     return (
@@ -170,11 +175,12 @@ async function BlogContent({ params }: { params: Promise<{ slug: string }> }) {
                                 ))}
                             </ul>
                         )}
-                        <h1 className='max-w-4xl text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl'>{data.title}</h1>
+                        <h1 lang={khmerTitle ? 'km' : undefined} className={cn('max-w-4xl font-display text-[clamp(1.75rem,4vw,3rem)] uppercase text-foreground [overflow-wrap:break-word] [text-wrap:balance]', khmerTitle ? 'leading-[1.4]' : 'leading-[1.1]')}>{data.title}</h1>
                         {data.description && (
                             <p className='max-w-3xl text-lg leading-relaxed text-foreground/80'>{data.description}</p>
                         )}
                         <Readouts
+                            size='md'
                             className='max-w-3xl'
                             items={[
                                 { label: 'published', value: published ? <time dateTime={data.createdAt}>{published}</time> : '—' },
