@@ -25,6 +25,10 @@ export function SectionWorkflow({ agents }: { agents: StackItem[] }) {
         <section id="workflow" aria-labelledby="workflow-h" className="relative scroll-mt-24 border-b border-border dock:-mx-12 sm:dock:-mx-18">
             <DocksAway />
             <OffscreenPause />
+            {/* background: slides in from the left as the section arrives, ahead of the flow's cards */}
+            <Reveal className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+                <div aria-hidden="true" className="reveal reveal-slide bg-dot-grid size-full bg-card" />
+            </Reveal>
             <div className="dock:px-12 sm:dock:px-18">
                 <Reveal className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
                     <div className="mb-5 flex flex-col gap-4">
