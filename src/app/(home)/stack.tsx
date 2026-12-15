@@ -54,7 +54,7 @@ function LogoColumn({ items, reverse = false, seconds }: { items: StackItem[]; r
                 }}
             >
                 {[...half, ...half].map((item, i) => (
-                    <li key={i} title={item.title} className="flex size-12 shrink-0 items-center justify-center border-b border-dashed border-border text-muted-foreground/70 transition-colors hover:text-foreground">
+                    <li key={i} title={item.title} className="flex size-12 shrink-0 items-center justify-center border-b border-dashed border-border text-muted-foreground transition-colors hover:text-foreground">
                         <span className="size-6 [&>svg]:size-full [&_[opacity='0.1']]:hidden" dangerouslySetInnerHTML={{ __html: item.svg! }} />
                     </li>
                 ))}
@@ -105,17 +105,15 @@ export function SectionStack({ agents }: { agents: StackItem[] }) {
                                     <span aria-hidden="true" className={`flex size-7 items-center justify-center border text-[10px] tabular-nums ${i === 0 ? "border-primary text-primary" : "border-border text-muted-foreground"}`}>
                                         {pad2(i + 1)}
                                     </span>
-                                    <span className="text-[10px] tabular-nums text-muted-foreground/60">{pad2(items.length)}</span>
+                                    <span className="text-[10px] tabular-nums text-muted-foreground">{pad2(items.length)}</span>
                                 </span>
 
                                 {/* the group number, huge and faint behind the list */}
-                                <span aria-hidden="true" className="pointer-events-none absolute -bottom-2 -right-1 select-none font-display text-7xl leading-none text-muted-foreground/10 transition-colors group-hover:text-muted-foreground/20">
-                                    {pad2(i + 1)}
-                                </span>
+                                <span aria-hidden="true" className="pointer-events-none absolute -bottom-2 -right-1 select-none font-display text-7xl leading-none text-muted-foreground/10 transition-colors group-hover:text-muted-foreground/20 before:content-[attr(data-n)]" data-n={pad2(i + 1)} />
 
                                 <span className="reveal relative flex flex-col gap-1" style={at(1 + i)}>
                                     <h3 className={`text-base font-bold uppercase tracking-widest ${i === 0 ? "text-primary" : "text-foreground"}`}>{label}</h3>
-                                    <span className="text-[10px] uppercase tracking-widest text-muted-foreground/60">{note}</span>
+                                    <span className="text-[10px] uppercase tracking-widest text-muted-foreground">{note}</span>
                                 </span>
 
                                 <ul aria-label={`${label}`} className="reveal relative flex flex-col gap-2.5" style={at(1.5 + i)}>

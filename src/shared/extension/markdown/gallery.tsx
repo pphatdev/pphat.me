@@ -292,7 +292,7 @@ export function MarkdownGallery({
                 </button>
                 {(showCaptions && caption) || isSnapLayout ? (
                     <figcaption className='flex items-baseline gap-2 border-t border-dashed border-border px-3 py-2'>
-                        <span className='shrink-0 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/60 tabular-nums'>fig {pad2(index + 1)}</span>
+                        <span className='shrink-0 font-mono text-[10px] uppercase tracking-widest text-muted-foreground tabular-nums'>fig {pad2(index + 1)}</span>
                         {showCaptions && caption && <span className='line-clamp-2 text-[13px] leading-snug text-muted-foreground'>{caption}</span>}
                     </figcaption>
                 ) : null}
@@ -312,7 +312,7 @@ export function MarkdownGallery({
                             <span><span className='text-primary'>{'//'}</span> gallery</span>
                             <span className='tabular-nums text-foreground'>
                                 {pad2(snapIndex + 1)}{snapLast > snapIndex && <>–{pad2(snapLast + 1)}</>}
-                                {' '}<span className='text-muted-foreground/60'>/ {pad2(items.length)}</span>
+                                {' '}<span className='text-muted-foreground'>/ {pad2(items.length)}</span>
                             </span>
                             <span className='ml-auto flex gap-1'>
                                 <button type='button' onClick={() => handleSnapScroll('prev')} className={CONTROL} aria-label='Scroll gallery back' disabled={snapIndex === 0}>←</button>

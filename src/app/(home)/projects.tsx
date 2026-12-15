@@ -55,7 +55,7 @@ export function SectionProjects({ projects, total }: { projects: Project[]; tota
                                     <ProjectTile key={project.id ?? project.slug} project={project} index={i} featured={i === 0} compact className="reveal" style={at(4 + i)} />
                                 ))}
                             </ul>
-                            <p className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border px-4 py-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70 sm:px-6">
+                            <p className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border px-4 py-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground sm:px-6">
                                 <span>{projects.length} of {total}</span>
                                 <Link href="/projects" className="text-foreground/80 transition-colors hover:text-primary">see every project →</Link>
                             </p>

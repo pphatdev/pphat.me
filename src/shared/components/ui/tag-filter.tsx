@@ -32,14 +32,14 @@ export function TagFilter({ basePath, tags, active, query, total }: {
 
     return (
         <nav aria-label="Filter by tag" className="flex border-t border-dashed border-border bg-background/70 backdrop-blur-sm">
-            <span aria-hidden="true" className="hidden shrink-0 items-center border-r border-dashed border-border px-4 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70 sm:flex">
+            <span aria-hidden="true" className="hidden shrink-0 items-center border-r border-dashed border-border px-4 font-mono text-[10px] uppercase tracking-widest text-muted-foreground sm:flex">
                 {"// filter"}
             </span>
             <TagRail label="Tags">
                 <li className="flex shrink-0 border-r border-dashed border-border">
                     <Link href={href(null)} scroll={false} aria-current={!active ? "page" : undefined} className={cn(cell, !active ? on : idle)}>
                         all
-                        {total !== null && <span className="tabular-nums opacity-60">{pad2(total)}</span>}
+                        {total !== null && <span className="tabular-nums">{pad2(total)}</span>}
                     </Link>
                 </li>
                 {tags.map((t) => {
@@ -52,10 +52,10 @@ export function TagFilter({ basePath, tags, active, query, total }: {
                                     // trusted inline SVG from the build-time brands snapshot (libs/brands.ts)
                                     <span aria-hidden="true" className="-mx-0.5 size-4 shrink-0 [&>svg]:size-full [&_[opacity='0.1']]:hidden" dangerouslySetInnerHTML={{ __html: svg }} />
                                 ) : (
-                                    <span aria-hidden="true" className={cn("transition-colors", isOn ? "text-background/70" : "text-primary/70 group-hover:text-primary")}>#</span>
+                                    <span aria-hidden="true" className={cn("transition-colors", isOn ? "text-background/70" : "text-primary")}>#</span>
                                 )}
                                 {t.label}
-                                <span className="tabular-nums opacity-60">{pad2(t.count)}</span>
+                                <span className="tabular-nums">{pad2(t.count)}</span>
                             </Link>
                         </li>
                     );

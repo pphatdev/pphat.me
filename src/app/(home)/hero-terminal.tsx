@@ -359,9 +359,9 @@ export function HeroTerminal({ posts, totalPosts, name, role, agents, stack }: {
                         {/* a rotating hint (empty prompt) drops in from above letter by letter each time it
                             changes (HINT_STAGGER_MS apart); completions while typing don't move */}
                         {input ? (
-                            <span className="text-muted-foreground/60">{ghost}</span>
+                            <span className="text-muted-foreground">{ghost}</span>
                         ) : (
-                            <span key={ghost} className="text-muted-foreground/60">
+                            <span key={ghost} className="text-muted-foreground">
                                 {[...ghost].map((ch, i) => (
                                     <span key={i} className="hint-drop inline-block" style={{ animationDelay: `${i * HINT_STAGGER_MS}ms` }}>{ch}</span>
                                 ))}

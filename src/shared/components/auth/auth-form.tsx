@@ -19,7 +19,7 @@ async function post<T>(url: string, body: unknown): Promise<{ ok: boolean; data:
 }
 
 const FIELD =
-    'h-11 w-full border border-border bg-background px-3.5 text-[15px] text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus-visible:border-primary disabled:opacity-60 aria-[invalid=true]:border-destructive';
+    'h-11 w-full border border-border bg-background px-3.5 text-[15px] text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-primary disabled:opacity-60 aria-[invalid=true]:border-destructive';
 const LABEL = 'flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground';
 const SUBMIT =
     'flex h-11 w-full items-center justify-between gap-3 bg-foreground px-5 font-mono text-xs font-bold uppercase tracking-widest text-background transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-wait';
@@ -58,9 +58,9 @@ function StrengthMeter({ id, password }: { id: string; password: string }) {
 function FieldLabel({ htmlFor, n, children, aside }: { htmlFor: string; n: number; children: React.ReactNode; aside?: React.ReactNode }) {
     return (
         <label htmlFor={htmlFor} className={LABEL}>
-            <span className="tabular-nums text-muted-foreground/50">{String(n).padStart(2, '0')}</span>
+            <span className="tabular-nums text-muted-foreground">{String(n).padStart(2, '0')}</span>
             {children}
-            {aside && <span className="ml-auto normal-case tracking-normal text-muted-foreground/60">{aside}</span>}
+            {aside && <span className="ml-auto normal-case tracking-normal text-muted-foreground">{aside}</span>}
         </label>
     );
 }
@@ -153,7 +153,7 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
             <Brackets size={8} inset={-1} />
             <div className="flex h-10 items-center justify-between border-b border-dashed border-border px-5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                 <h2 id={`${id}-h`}><span className="text-primary">{'//'}</span> {heading}</h2>
-                <span className="tabular-nums text-muted-foreground/60">step {step === 'code' ? '02' : '01'} / 02</span>
+                <span className="tabular-nums text-muted-foreground">step {step === 'code' ? '02' : '01'} / 02</span>
             </div>
 
             <div className="flex flex-col gap-5 p-6 sm:p-8">
@@ -166,7 +166,7 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
                 {step === 'form' ? (
                     <>
                         <OAuthButtons returnTo={returnTo} />
-                        <p className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                        <p className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                             <span aria-hidden className="h-px flex-1 border-t border-dashed border-border" />
                             or with email
                             <span aria-hidden className="h-px flex-1 border-t border-dashed border-border" />
@@ -217,7 +217,7 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
                             </button>
                         </form>
 
-                        <p className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border pt-5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                        <p className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border pt-5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                             {other.prompt}
                             <Link href={`${other.href}${nextQuery}`} className="group flex items-center gap-2 text-foreground underline decoration-primary/50 underline-offset-4 hover:decoration-primary">
                                 {other.label}

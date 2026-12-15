@@ -68,8 +68,12 @@ Rules:
 
 - **One accent.** `primary` marks the live thing: the `//` kicker, the active step, the status
   square, the hover bar on a list row, the emphasised words of a headline. Don't add a second hue.
-- **Hierarchy by opacity**, not new greys: `muted-foreground` and its opacities (`/60` labels,
-  `/50`–`/30` indexes and ruler numbers, `/10` huge background numerals) on `border` hairlines.
+- **Readable text is full strength**: `foreground` (down to `/70`), `muted-foreground` or `primary`
+  with no opacity. Dimmed `muted-foreground` fails WCAG AA (4.5:1) in light mode below about `/90`.
+  Rank labels by size, case and tracking instead.
+- **Faint is for decoration only**: ruler numbers (`/30`), drifting names (`/35`), huge background
+  numerals (`/10`). Set them as CSS content (`before:content-[attr(data-label)]`) in an
+  `aria-hidden` element, not as text.
 - Brand logos are the only other colour; portraits stay grayscale until interacted with.
 - **Code / terminal surfaces** (`code`, `code-header`, `code-border`, `code-foreground`,
   `code-muted`, `code-accent`) stay dark in both themes.

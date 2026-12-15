@@ -57,7 +57,7 @@ function PostRow({ article, index }: { article: IArticle; index: number }) {
                 <span className="flex min-w-0 flex-col gap-2.5">
                     <span className="text-lg font-bold leading-snug text-foreground group-hover:text-primary sm:text-xl">{article.title}</span>
                     {article.description && <span className="line-clamp-2 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">{article.description}</span>}
-                    <span className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/80">
+                    <span className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                         {topic && <span className="border border-border px-1.5">{topic}</span>}
                         {minutes !== undefined && <span className="tabular-nums">{minutes} min read</span>}
                     </span>
@@ -124,7 +124,7 @@ export function SectionTopics({ groups, posts, total }: { groups: TopicGroup[]; 
                                     className="inline-flex h-7 items-center gap-2 border border-border px-2.5 font-mono text-[11px] lowercase text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
                                 >
                                     {topic}
-                                    <span className="tabular-nums text-muted-foreground/60">{pad2(list.length)}</span>
+                                    <span className="tabular-nums text-muted-foreground">{pad2(list.length)}</span>
                                 </Link>
                             ))}
                         </nav>
@@ -138,7 +138,7 @@ export function SectionTopics({ groups, posts, total }: { groups: TopicGroup[]; 
                             <PostRow key={post.id || post.slug} article={post} index={i} />
                         ))}
                     </ol>
-                    <p className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border px-4 py-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70 sm:px-6">
+                    <p className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border px-4 py-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground sm:px-6">
                         <span>latest {shown.length} of {total}</span>
                         <Link href="/posts" className="text-foreground/80 transition-colors hover:text-primary">read the archive →</Link>
                     </p>

@@ -23,7 +23,7 @@ function validate(values: Values): Partial<Record<Field, string>> {
     return errors;
 }
 
-const FIELD = "w-full border bg-background px-3.5 text-[15px] text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus-visible:border-primary disabled:opacity-60";
+const FIELD = "w-full border bg-background px-3.5 text-[15px] text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-primary disabled:opacity-60";
 
 /** The message panel: a framed form that posts to `/api/contact`, then a sent state. */
 export function ContactForm({ email }: { email: string }) {
@@ -89,10 +89,10 @@ export function ContactForm({ email }: { email: string }) {
         return (
             <div className="flex flex-col gap-2">
                 <label htmlFor={fieldId} className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                    <span className="tabular-nums text-muted-foreground/50">{String(index).padStart(2, "0")}</span>
+                    <span className="tabular-nums text-muted-foreground">{String(index).padStart(2, "0")}</span>
                     {label}
                     {name === "message" && (
-                        <span className="ml-auto tabular-nums text-muted-foreground/60" aria-hidden="true">
+                        <span className="ml-auto tabular-nums text-muted-foreground" aria-hidden="true">
                             {values.message.length} / {LIMITS.message}
                         </span>
                     )}
@@ -122,7 +122,7 @@ export function ContactForm({ email }: { email: string }) {
             <Brackets size={8} inset={-1} />
             <div className="flex h-10 items-center justify-between border-b border-dashed border-border px-5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                 <h2 id={`${id}-h`}><span className="text-primary">{"//"}</span> message</h2>
-                <span className="tabular-nums text-muted-foreground/60">{sent ? "sent" : "fields 04"}</span>
+                <span className="tabular-nums text-muted-foreground">{sent ? "sent" : "fields 04"}</span>
             </div>
 
             {sent ? (
@@ -157,7 +157,7 @@ export function ContactForm({ email }: { email: string }) {
                     {field("message", "message", 4, (p) => <textarea {...p} rows={7} placeholder="Hi PPhat, I'd like to talk about…" className={cn(p.className, "resize-y py-3 leading-relaxed")} />)}
 
                     <div className="flex flex-wrap items-center justify-between gap-4 border-t border-dashed border-border pt-5">
-                        <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                        <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                             or write to <a href={`mailto:${email}`} className="normal-case tracking-normal text-foreground underline decoration-primary/50 underline-offset-4 hover:decoration-primary">{email}</a>
                         </p>
                         <button

@@ -120,7 +120,7 @@ export function Comments({ slug }: { slug: string }) {
     return (
         <section aria-labelledby="comments-heading" className="mt-12">
             <h2 id="comments-heading" className="text-lg font-semibold">
-                Comments{total > 0 && <span className="ml-1 text-foreground/50">({total})</span>}
+                Comments{total > 0 && <span className="ml-1 text-foreground/70">({total})</span>}
             </h2>
 
             {reader ? (
@@ -162,12 +162,12 @@ export function Comments({ slug }: { slug: string }) {
                                     type="button"
                                     onClick={() => setReplyingTo(replyingTo === thread.id ? null : thread.id)}
                                     aria-expanded={replyingTo === thread.id}
-                                    className="inline-flex items-center gap-1 text-xs font-medium text-foreground/60 hover:text-primary"
+                                    className="inline-flex items-center gap-1 text-xs font-medium text-foreground/70 hover:text-primary"
                                 >
                                     <MessageSquareReply className="size-3.5" /> Reply
                                 </button>
                             ) : (
-                                <Link href={loginHref} className="inline-flex items-center gap-1 text-xs font-medium text-foreground/60 hover:text-primary">
+                                <Link href={loginHref} className="inline-flex items-center gap-1 text-xs font-medium text-foreground/70 hover:text-primary">
                                     <MessageSquareReply className="size-3.5" /> Sign in to reply
                                 </Link>
                             )}
@@ -205,7 +205,7 @@ export function Comments({ slug }: { slug: string }) {
             </ul>
 
             {loading && <Loader2 className="mx-auto mt-4 size-5 animate-spin text-foreground/40" />}
-            {!loading && threads.length === 0 && <p className="mt-6 text-sm text-foreground/50">No comments yet. Be the first.</p>}
+            {!loading && threads.length === 0 && <p className="mt-6 text-sm text-foreground/70">No comments yet. Be the first.</p>}
             {!loading && page < totalPages && (
                 <button type="button" onClick={loadMore} className="mt-4 text-sm font-medium text-primary hover:underline">
                     Load more
@@ -220,7 +220,7 @@ function CommentBody({ comment, canDelete, onDelete }: { comment: Comment; canDe
         <div>
             <div className="flex items-center justify-between gap-2 text-sm">
                 <span className="font-medium">{comment.authorName}</span>
-                <span className="flex items-center gap-2 text-xs text-foreground/50">
+                <span className="flex items-center gap-2 text-xs text-foreground/70">
                     <time dateTime={comment.createdAt}>{formatDistanceToNow(new Date(comment.createdAt))} ago</time>
                     {canDelete && (
                         <button
@@ -288,13 +288,13 @@ function Composer({
                 aria-label={placeholder}
             />
             {error && <p className="text-sm text-destructive">{error}</p>}
-            <div className="flex items-center justify-between gap-2 text-xs text-foreground/50">
+            <div className="flex items-center justify-between gap-2 text-xs text-foreground/70">
                 <span className="truncate">
                     As {reader.name || reader.email} · {draft.length}/{MAX_LENGTH}
                 </span>
                 <span className="flex items-center gap-2">
                     {onCancel && (
-                        <button type="button" onClick={onCancel} className="h-9 rounded-full px-3 text-sm text-foreground/60 hover:text-foreground">
+                        <button type="button" onClick={onCancel} className="h-9 rounded-full px-3 text-sm text-foreground/70 hover:text-foreground">
                             Cancel
                         </button>
                     )}

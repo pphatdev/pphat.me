@@ -69,7 +69,7 @@ export default function AuthCallbackPage() {
                     </Link>
                 </div>
             ) : (
-                <p className="flex items-center gap-2 text-foreground/60">
+                <p className="flex items-center gap-2 text-foreground/70">
                     <Loader2 className="size-4 animate-spin" /> Signing you in…
                 </p>
             )}

@@ -88,7 +88,7 @@ export function ProjectContents({ headings, articleId }: {
                                     current ? 'text-foreground shadow-[inset_2px_0_0_hsl(var(--primary))]' : 'text-muted-foreground',
                                 )}
                             >
-                                <span className={current ? 'text-primary' : 'text-muted-foreground/60'}>{pad2(index + 1)}</span>
+                                <span className={current ? 'text-primary' : 'text-muted-foreground'}>{pad2(index + 1)}</span>
                                 <span>{heading.text}</span>
                             </a>
                         </li>

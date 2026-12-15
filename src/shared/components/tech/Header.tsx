@@ -389,7 +389,7 @@ export default function Header() {
                                     aria-current={active ? "page" : undefined}
                                     className={`group relative inline-flex items-center gap-1.5 px-2.5 sm:px-4 dock:px-2 ${link.dockHidden ? "dock:hidden" : ""} text-[11px] font-bold uppercase tracking-widest transition-colors duration-200 ${active ? "text-foreground bg-muted/60 dock:bg-transparent" : "text-muted-foreground hover:text-foreground hover:bg-muted/30 dock:hover:bg-transparent"}`}
                                 >
-                                    <span className={`hidden sm:inline dock:inline text-[9px] tabular-nums ${active ? "text-primary" : "text-muted-foreground/50"}`}>{index(i)}</span>
+                                    <span className={`hidden sm:inline dock:inline text-[9px] tabular-nums ${active ? "text-primary" : "text-muted-foreground"}`}>{index(i)}</span>
                                     {link.label}
                                     {/* bottom edge on the bar; top edge (= the rail's left edge) in rail layout */}
                                     <span
@@ -449,7 +449,7 @@ export default function Header() {
                     className={`md:hidden absolute inset-x-0 top-full mt-2 max-h-[calc(100dvh-5rem)] sm:max-h-[calc(100dvh-5.5rem)] flex flex-col bg-card border border-border shadow-2xl shadow-black/20 dark:shadow-black/50 font-mono transition-[opacity,translate,visibility] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${menuOpen ? "opacity-100 translate-y-0 visible" : "opacity-0 -translate-y-2 invisible"}`}
                 >
                     <Brackets size={8} inset={-1} />
-                    <div className="flex shrink-0 items-center justify-between gap-4 px-4 h-9 text-[9px] uppercase tracking-widest text-muted-foreground/60 border-b border-dashed border-border">
+                    <div className="flex shrink-0 items-center justify-between gap-4 px-4 h-9 text-[9px] uppercase tracking-widest text-muted-foreground border-b border-dashed border-border">
                         <span className="min-w-0 truncate">
                             <span className="text-primary">{"//"}</span> index <span aria-hidden>·</span> pphat.me<span className="text-primary">{pathname === "/" ? "/" : pathname}</span>
                         </span>
@@ -473,11 +473,11 @@ export default function Header() {
                                         className={`group relative grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-2 px-4 py-3.5 transition-colors ${active ? "bg-muted/50" : "hover:bg-muted/30 active:bg-muted/50"}`}
                                     >
                                         {active && <span aria-hidden className="absolute left-0 inset-y-0 w-0.5 bg-primary" />}
-                                        <span className={`text-[10px] tabular-nums ${active ? "text-primary" : "text-muted-foreground/50"}`}>{index(i)}</span>
+                                        <span className={`text-[10px] tabular-nums ${active ? "text-primary" : "text-muted-foreground"}`}>{index(i)}</span>
                                         <span className={`text-2xl font-bold uppercase tracking-tight leading-none transition-colors ${active ? "text-foreground" : "text-foreground/70 group-hover:text-foreground"}`}>
                                             {l.label}
                                         </span>
-                                        <span className="flex items-center gap-2 text-[9px] uppercase tracking-widest text-muted-foreground/60">
+                                        <span className="flex items-center gap-2 text-[9px] uppercase tracking-widest text-muted-foreground">
                                             {active ? <span className="text-primary">● here</span> : NOTES[l.href]}
                                             <span aria-hidden className="text-xs transition-transform group-hover:translate-x-0.5">→</span>
                                         </span>

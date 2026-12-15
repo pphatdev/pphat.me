@@ -55,7 +55,7 @@ export function ProjectTile({ project, index, featured = false, compact = false,
 
                 <span className={cn("flex min-w-0 flex-col", featured ? "gap-2 p-5 sm:p-6" : row ? "gap-1.5 p-3 sm:p-4 md:gap-2" : "gap-2 p-4")}>
                     <span className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                        <span className="tabular-nums text-muted-foreground/60">{pad2(index + 1)}</span>
+                        <span className="tabular-nums text-muted-foreground">{pad2(index + 1)}</span>
                         {tags.map(({ tag }, t) => (
                             <span key={tag} className={cn("border border-border px-1.5", row && t > 0 && "hidden md:inline")}>{tag}</span>
                         ))}

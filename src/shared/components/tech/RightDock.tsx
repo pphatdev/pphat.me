@@ -36,7 +36,7 @@ export default function RightDock() {
                                 aria-current={active ? "page" : undefined}
                                 className={`group inline-flex items-center gap-1.5 h-full px-2 text-[11px] font-bold uppercase tracking-widest transition-colors duration-200 ${active ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
                             >
-                                <span className={`text-[9px] tabular-nums ${active ? "text-primary" : "text-muted-foreground/50"}`}>{l.index}</span>
+                                <span className={`text-[9px] tabular-nums ${active ? "text-primary" : "text-muted-foreground"}`}>{l.index}</span>
                                 {l.label}
                             </Link>
                         </Fragment>

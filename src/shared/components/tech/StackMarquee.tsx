@@ -77,7 +77,7 @@ export function StackMarquee({ rows, label = "Tech stack", className = "" }: {
 
     return (
         <div role="region" aria-label={label} className={`relative ${className}`}>
-            <span className="absolute left-4 top-0 z-10 -translate-y-1/2 bg-background px-2 font-mono text-[9px] uppercase tracking-widest text-muted-foreground/70 sm:left-6">
+            <span className="absolute left-4 top-0 z-10 -translate-y-1/2 bg-background px-2 font-mono text-[9px] uppercase tracking-widest text-muted-foreground sm:left-6">
                 <span className="text-primary">{"//"}</span> {label.toLowerCase()} · {total}
             </span>
             {lists.map((row, i) => (
