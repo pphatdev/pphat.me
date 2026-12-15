@@ -3,10 +3,9 @@ import { IconBrandFacebook, IconBrandGithub, IconBrandLinkedin, IconBrandX, Icon
 import { appName, contactData } from "@/shared/data";
 import { Brackets } from "@/shared/components/tech/Brackets";
 import { LABEL, TitleStrip } from "@/shared/components/ui/tech";
-import { getSkill } from "@/shared/libs/brands";
 import { ParticlePortrait } from "./particle-portrait";
 import { OffscreenPause } from "./offscreen-pause";
-import { BrandIcon } from "@/shared/components/ui/brand-icon";
+import { Packages } from "./packages";
 
 /** The profile heading: given name first. */
 const DISPLAY_NAME = "Sophat LEAT";
@@ -20,21 +19,6 @@ const SOCIAL_ICON: Record<string, Icon> = {
     X: IconBrandX,
     Email: IconMail,
 };
-/** The stack grid along the card's foot: [title, brand file, official site]. */
-const STACK: [title: string, file: string | undefined, href: string][] = [
-    ["React", undefined, "https://react.dev"],
-    ["Next.js", "nextjs", "https://nextjs.org"],
-    ["TypeScript", undefined, "https://www.typescriptlang.org"],
-    ["Tailwind CSS", "tailwindcss", "https://tailwindcss.com"],
-    ["Laravel", undefined, "https://laravel.com"],
-    ["PHP", undefined, "https://www.php.net"],
-    ["Node.js", "nodejs", "https://nodejs.org"],
-    ["PostgreSQL", undefined, "https://www.postgresql.org"],
-    ["Docker", undefined, "https://www.docker.com"],
-    ["Cloudflare", undefined, "https://www.cloudflare.com"],
-    ["Vercel", undefined, "https://vercel.com"],
-    ["Figma", undefined, "https://www.figma.com"],
-];
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 export interface CurrentRole {
@@ -47,7 +31,7 @@ export interface CurrentRole {
  * The author card under the home hero, drawn like skills.pphat.me's author profile sheet:
  * a dashed title strip; fig. 2, a bracketed portrait;
  * the identity (the name, every social profile, summary);
- * then the stack as a grid of logo cells along the foot, each linking to the tool's site.
+ * then the published packages along the foot, each linking to its registry page.
  */
 export function ProfileHeader({ totalPosts, topics, role }: {
     totalPosts: number;
@@ -149,29 +133,7 @@ export function ProfileHeader({ totalPosts, topics, role }: {
 
             </div>
 
-            {/* the stack: one hairline cell per tool, its logo over its name, linking to its site */}
-            <ul aria-label="Stack" className="grid grid-cols-3 gap-px border-t border-border bg-border font-mono sm:grid-cols-4 md:grid-cols-6">
-                {STACK.map(([title, file, href]) => {
-                    const { icon } = getSkill(title, file);
-                    return (
-                        <li key={title} className="bg-background">
-                            <a
-                                href={href}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="group flex h-full flex-col items-center justify-center gap-2.5 px-2 py-5 text-muted-foreground transition-colors hover:bg-muted/25 hover:text-foreground focus-visible:bg-muted/25 focus-visible:text-foreground"
-                            >
-                                {icon ? (
-                                    <BrandIcon icon={icon} className="size-8" />
-                                ) : (
-                                    <span aria-hidden="true" className="flex size-8 items-center justify-center border border-border text-[10px] font-bold uppercase">{title.slice(0, 2)}</span>
-                                )}
-                                <span className="truncate text-[10px] uppercase tracking-widest">{title}</span>
-                            </a>
-                        </li>
-                    );
-                })}
-            </ul>
+            <Packages />
         </section>
     );
 }
