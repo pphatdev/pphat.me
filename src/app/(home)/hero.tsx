@@ -42,8 +42,8 @@ export function HeroSection({ posts, totalPosts, role, agents, stack }: {
     });
     const terminalPosts = posts.slice(0, FEED_SIZE).map(short);
     const tickerPosts = posts.slice(0, TICKER_SIZE).map(short);
-    // the jet game's falling targets: stack logos, at most JET_LOGOS (each one ships to the client)
-    const logos = stack.flatMap((s) => (s.svg ? [s.svg] : [])).slice(0, JET_LOGOS);
+    // the jet game's falling targets: stack logos, at most JET_LOGOS
+    const logos = stack.flatMap((s) => (s.icon ? [s.icon] : [])).slice(0, JET_LOGOS);
     const years = new Date().getUTCFullYear() - FIRST_YEAR;
 
     return (

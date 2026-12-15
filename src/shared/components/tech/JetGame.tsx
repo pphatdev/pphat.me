@@ -13,7 +13,7 @@ import { watchScrolling } from "./while-still";
  *  - Shooting stars drift down from the top; a hit bursts one into sparks and counts on the
  *    `hits` readout beside the jet. Now and then a tech stack logo falls instead, ringed in
  *    the accent: a bonus worth BONUS_PTS, with a "+N" that floats up where it burst. Logos
- *    are the stack's SVG strings, recoloured to the theme's ink and drawn as images.
+ *    come from the brand sprite, recoloured to the theme's ink and drawn as images.
  *  - Combo: hits less than COMBO_MS apart build a streak; each streak hit floats "2x",
  *    "3x"… where the target burst, and the readout shows the live streak.
  *
@@ -44,23 +44,39 @@ type Star = { x: number; y: number; vx: number; vy: number; r: number; spin: num
 type Spark = { x: number; y: number; vx: number; vy: number; born: number; life: number };
 type Pop = { x: number; y: number; born: number; text: string };
 
-/** An SVG string as a data-URL image in one flat colour, with the 0.1-opacity badge shapes dropped. */
+/** The sprite's symbols behind `icons` (`…/brand-sprite.svg#id`) as standalone SVG markup; none if it fails to load. */
+async function loadLogos(icons: string[], signal: AbortSignal): Promise<string[]> {
+    const inSprite = icons.filter((icon) => icon.includes("#"));
+    if (!inSprite.length) return [];
+    const response = await fetch(inSprite[0].split("#")[0], { signal });
+    if (!response.ok) return [];
+    const sprite = new DOMParser().parseFromString(await response.text(), "image/svg+xml");
+    return inSprite.flatMap((icon) => {
+        const symbol = sprite.getElementById(icon.split("#")[1]);
+        if (!symbol) return [];
+        const svg = sprite.createElementNS("http://www.w3.org/2000/svg", "svg");
+        for (const { name, value } of symbol.attributes) if (name !== "id") svg.setAttribute(name, value);
+        svg.setAttribute("width", "48");
+        svg.setAttribute("height", "48");
+        for (const node of Array.from(symbol.childNodes)) svg.appendChild(node);
+        return [new XMLSerializer().serializeToString(svg)];
+    });
+}
+
+/** An SVG string as a data-URL image in one flat colour. */
 function logoImage(svg: string, color: string): HTMLImageElement {
-    const flat = svg
-        .replace(/<(rect|path|circle)\b[^>]*opacity="0\.1"[^>]*\/>/g, "")
-        .replace(/currentColor/g, color);
     const img = new Image();
-    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(flat)}`;
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace(/currentColor/g, color))}`;
     return img;
 }
 
 export function JetGame({ logos = [], className = "" }: {
-    /** SVG markup (trusted: from brands.generated.json) for the falling targets. */
+    /** Logo URLs (`getSkill().icon`) for the falling targets. */
     logos?: string[];
     className?: string;
 }) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    // the effect reads the latest list through a ref, so a new array doesn't restart the game
+    // the effect reads the list through a ref, so a new array doesn't restart the game
     const logosRef = useRef(logos);
     useEffect(() => { logosRef.current = logos; }, [logos]);
 
@@ -88,6 +104,7 @@ export function JetGame({ logos = [], className = "" }: {
         let shots: Shot[] = [];
         let stars: Star[] = [];
         let sparks: Spark[] = [];
+        let marks: string[] = []; // logo markup, once the sprite is in
         let images: HTMLImageElement[] = [];
         let pops: Pop[] = [];
         let combo = 0;
@@ -102,7 +119,7 @@ export function JetGame({ logos = [], className = "" }: {
             muted = cs.getPropertyValue("--muted-foreground").trim() || muted;
             const font = cs.getPropertyValue("--font-mono").trim();
             mono = font ? `${font}, ui-monospace, monospace` : mono;
-            images = logosRef.current.map((svg) => logoImage(svg, `hsl(${fg})`));
+            images = marks.map((svg) => logoImage(svg, `hsl(${fg})`));
         };
 
         const resize = () => {
@@ -349,6 +366,14 @@ export function JetGame({ logos = [], className = "" }: {
         readTheme();
         resize();
         start();
+        // until then (or without it) only stars fall
+        const loading = new AbortController();
+        loadLogos(logosRef.current, loading.signal)
+            .then((loaded) => {
+                marks = loaded;
+                readTheme();
+            })
+            .catch(() => {});
 
         const mo = new MutationObserver(readTheme);
         mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
@@ -370,6 +395,7 @@ export function JetGame({ logos = [], className = "" }: {
         return () => {
             unwatch();
             stop();
+            loading.abort();
             mo.disconnect();
             ro.disconnect();
             io.disconnect();

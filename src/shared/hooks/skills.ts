@@ -1,8 +1,7 @@
 export interface SkillsType {
     title: string;
-    icon?: React.SVGProps<SVGSVGElement>;
     image?: string;
-    svg?: string;
+    icon?: string;
 }
 
 export interface WorkExperience {

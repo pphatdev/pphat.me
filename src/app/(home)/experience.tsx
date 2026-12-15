@@ -6,6 +6,7 @@ import { OPEN_TO_WORK } from "./profile";
 import { ScrollTrack } from "./scroll-track";
 import { Reveal } from "./reveal";
 import { at } from "./reveal-at";
+import { BrandIcon } from "@/shared/components/ui/brand-icon";
 
 interface Role {
     company: string;
@@ -161,9 +162,8 @@ export function SectionExperience({ experiences }: { experiences: CompaniesProps
                                                     <ul aria-label={`Stack for ${role.title}`} className="mt-4 flex flex-wrap gap-1.5">
                                                         {role.skills.slice(0, SHOWN_SKILLS).map((skill) => (
                                                             <li key={skill.title} title={skill.title} className="flex size-8 items-center justify-center border border-border text-foreground/75 transition-colors hover:border-muted-foreground/60 hover:text-foreground">
-                                                                {skill.svg ? (
-                                                                    // trusted inline SVG from the build-time brands snapshot (libs/brands.ts)
-                                                                    <span aria-hidden="true" className="-m-1 size-7 [&>svg]:size-full [&_[opacity='0.1']]:hidden" dangerouslySetInnerHTML={{ __html: skill.svg }} />
+                                                                {skill.icon ? (
+                                                                    <BrandIcon icon={skill.icon} className="-m-1 size-7" />
                                                                 ) : (
                                                                     <span aria-hidden="true" className="font-mono text-[9px] font-bold uppercase">{skill.title.slice(0, 2)}</span>
                                                                 )}

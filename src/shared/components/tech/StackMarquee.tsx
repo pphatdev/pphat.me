@@ -1,11 +1,9 @@
+import { BrandIcon } from "@/shared/components/ui/brand-icon";
+
 export interface StackItem {
     title: string;
-    /**
-     * Inline SVG from the build-time brands snapshot (trusted, see libs/brands.ts). These are
-     * single-colour (`currentColor`) glyphs on a faint badge rect, padded inside their viewBox:
-     * the chip hides the badge (drawn at opacity 0.1, as a rect or a path) and sizes the icon up so the glyph reads at text size.
-     */
-    svg?: string;
+    /** Logo URL from `getSkill` (libs/brands.ts), drawn by `BrandIcon`. Its glyph is padded inside the viewBox, so size it up. */
+    icon?: string;
     /** Two letters drawn in a square when there's no logo (`CO` for Codex). */
     monogram?: string;
 }
@@ -39,12 +37,8 @@ function Row({ items, seconds, reverse = false }: { items: StackItem[]; seconds:
                         aria-hidden={i >= half.length || undefined}
                         className="group/chip flex h-12 shrink-0 items-center gap-2.5 border-r border-dashed border-border px-5 font-mono text-[12px] text-muted-foreground transition-colors hover:text-foreground"
                     >
-                        {item.svg ? (
-                            <span
-                                aria-hidden="true"
-                                className="-mx-1 size-7 shrink-0 [&>svg]:size-full [&_[opacity='0.1']]:hidden"
-                                dangerouslySetInnerHTML={{ __html: item.svg }}
-                            />
+                        {item.icon ? (
+                            <BrandIcon icon={item.icon} className="-mx-1 size-7 shrink-0" />
                         ) : (
                             <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center border border-border text-[8px] font-bold uppercase tracking-normal">
                                 {item.monogram}
@@ -71,7 +65,7 @@ export function StackMarquee({ rows, label = "Tech stack", className = "" }: {
     className?: string;
 }) {
     // Every chip has a mark: a logo from the brands snapshot, else a monogram; items with neither are left out.
-    const lists = rows.map((row) => row.filter((item) => item.svg || item.monogram)).filter((row) => row.length);
+    const lists = rows.map((row) => row.filter((item) => item.icon || item.monogram)).filter((row) => row.length);
     if (!lists.length) return null;
     const total = lists.reduce((n, row) => n + row.length, 0);
 

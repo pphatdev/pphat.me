@@ -3,6 +3,7 @@ import { getSkill } from "@/shared/libs/brands";
 import type { TagCount } from "@/shared/libs/tags";
 import { cn } from "@/shared/libs/utils";
 import { TagRail } from "./tag-rail";
+import { BrandIcon } from "@/shared/components/ui/brand-icon";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
@@ -43,14 +44,13 @@ export function TagFilter({ basePath, tags, active, query, total }: {
                     </Link>
                 </li>
                 {tags.map((t) => {
-                    const svg = getSkill(t.label).svg;
+                    const { icon } = getSkill(t.label);
                     const isOn = active === t.key;
                     return (
                         <li key={t.key} className="flex shrink-0 border-r border-dashed border-border">
                             <Link href={href(isOn ? null : t.key)} scroll={false} aria-current={isOn ? "page" : undefined} className={cn(cell, isOn ? on : idle)}>
-                                {svg ? (
-                                    // trusted inline SVG from the build-time brands snapshot (libs/brands.ts)
-                                    <span aria-hidden="true" className="-mx-0.5 size-4 shrink-0 [&>svg]:size-full [&_[opacity='0.1']]:hidden" dangerouslySetInnerHTML={{ __html: svg }} />
+                                {icon ? (
+                                    <BrandIcon icon={icon} className="-mx-0.5 size-4 shrink-0" />
                                 ) : (
                                     <span aria-hidden="true" className={cn("transition-colors", isOn ? "text-background/70" : "text-primary")}>#</span>
                                 )}

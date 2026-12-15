@@ -15,6 +15,13 @@ const nextConfig: NextConfig = {
                 source: '/:path*',
                 headers: securityHeaders({ dev: isDev }),
             },
+            {
+                // Home renders per request, for which Next sends `no-store`; that also bars the page
+                // from the back/forward cache. It holds nothing personal (the account menu loads in
+                // the browser), so let browsers keep it and revalidate.
+                source: '/',
+                headers: [{ key: 'Cache-Control', value: 'private, no-cache, max-age=0, must-revalidate' }],
+            },
         ];
     },
     async redirects() {

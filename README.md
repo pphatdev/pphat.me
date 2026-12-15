@@ -63,7 +63,7 @@ See [`.env.example`](.env.example). The main ones:
 | `pnpm deploy` | Build and deploy the Worker from your machine (refuses if the bundle would contain secrets from `.env*`) |
 | `pnpm upload` | Build and upload a new Worker version without making it live (same secret check) |
 
-`dev` and `build` first run `scripts/generate-brands.mjs`. That script snapshots the icons in `public/assets/brands/` into `src/shared/data/brands.generated.json`, because Cloudflare Workers can't read the filesystem at request time.
+`dev` and `build` first run `scripts/generate-brands.mjs`. That script packs the icons in `public/assets/brands/` into one sprite (`public/assets/brand-sprite.svg`) and writes an index to `src/shared/data/brands.generated.json`, because Cloudflare Workers can't read the filesystem at request time.
 
 ## Project structure
 

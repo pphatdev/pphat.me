@@ -7,6 +7,7 @@ import { Reveal } from "./reveal";
 import { at } from "./reveal-at";
 import { WorkflowStack } from "./workflow-stack";
 import { WorkflowTree } from "./workflow-tree";
+import { BrandIcon } from "@/shared/components/ui/brand-icon";
 
 /** The agent skills I publish, on skills.pphat.me. */
 const SKILLS_URL = "https://skills.pphat.me/authors/pphatdev";
@@ -64,8 +65,8 @@ export function SectionWorkflow({ agents }: { agents: StackItem[] }) {
                             <li className="text-[10px] uppercase tracking-widest text-muted-foreground">agents ·</li>
                             {agents.map((agent) => (
                                 <li key={agent.title} className="flex items-center gap-2">
-                                    {agent.svg ? (
-                                        <span aria-hidden="true" className="-m-1 size-5 shrink-0 [&>svg]:size-full [&_[opacity='0.1']]:hidden" dangerouslySetInnerHTML={{ __html: agent.svg }} />
+                                    {agent.icon ? (
+                                        <BrandIcon icon={agent.icon} className="-m-1 size-5 shrink-0" />
                                     ) : (
                                         <span aria-hidden="true" className="flex size-4 items-center justify-center border border-border text-[7px] font-bold uppercase">{agent.monogram}</span>
                                     )}
