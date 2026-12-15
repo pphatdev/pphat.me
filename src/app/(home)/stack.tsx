@@ -4,6 +4,7 @@ import type { StackItem } from "@/shared/components/tech/StackMarquee";
 import { CellParticles } from "./cell-particles";
 import { Reveal } from "./reveal";
 import { at } from "./reveal-at";
+import { BrandIcon } from "@/shared/components/ui/brand-icon";
 
 /** The stack by phase, after the workflow: [title, brand file] pairs (public/assets/brands/**). */
 const GROUPS: [label: string, note: string, tools: [title: string, file?: string][]][] = [
@@ -16,8 +17,8 @@ const GROUPS: [label: string, note: string, tools: [title: string, file?: string
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
 function Mark({ item }: { item: StackItem }) {
-    return item.svg ? (
-        <span aria-hidden="true" className="-m-1 size-6 shrink-0 [&>svg]:size-full [&_[opacity='0.1']]:hidden" dangerouslySetInnerHTML={{ __html: item.svg }} />
+    return item.icon ? (
+        <BrandIcon icon={item.icon} className="-m-1 size-6 shrink-0" />
     ) : (
         <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center border border-border text-[7px] font-bold uppercase">
             {item.monogram ?? item.title.slice(0, 2)}
@@ -35,7 +36,7 @@ const COLUMN_MIN = 16;
  * Pauses on hover; reduced motion stops it (globals.css). Decorative: the grid lists them all.
  */
 function LogoColumn({ items, reverse = false, seconds }: { items: StackItem[]; reverse?: boolean; seconds: number }) {
-    const base = items.filter((item) => item.svg);
+    const base = items.filter((item) => item.icon);
     if (!base.length) return null;
     const half = [...base];
     while (half.length < COLUMN_MIN) half.push(...base);
@@ -55,7 +56,7 @@ function LogoColumn({ items, reverse = false, seconds }: { items: StackItem[]; r
             >
                 {[...half, ...half].map((item, i) => (
                     <li key={i} title={item.title} className="flex size-12 shrink-0 items-center justify-center border-b border-dashed border-border text-muted-foreground transition-colors hover:text-foreground">
-                        <span className="size-6 [&>svg]:size-full [&_[opacity='0.1']]:hidden" dangerouslySetInnerHTML={{ __html: item.svg! }} />
+                        <BrandIcon icon={item.icon!} className="size-6" />
                     </li>
                 ))}
             </ul>

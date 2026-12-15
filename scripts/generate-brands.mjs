@@ -4,14 +4,17 @@
 // / readFileSync throw at request time, so the tech-stack and experience icons
 // rendered empty in production. Pages import this generated file instead.
 //
-// Output: src/shared/data/brands.generated.json
-//   { "files": ["stacks/react.svg", ...], "svg": { "stacks/react.svg": "<svg ...>" } }
+// Output: public/assets/brand-sprite.svg, every logo as a <symbol>, and
+// src/shared/data/brands.generated.json, where to find each one:
+//   { "files": ["stacks/react.svg", ...], "icon": { "stacks/react.svg": "/assets/brand-sprite.svg?v=…#stacks-react" } }
 //
 // Runs automatically before `build` and `dev` (see package.json).
 
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const ROOT = 'public/assets/brands';
+const SPRITE = 'public/assets/brand-sprite.svg';
 const OUT = 'src/shared/data/brands.generated.json';
 
 const files = [];
@@ -25,32 +28,54 @@ const walk = (dir) => {
 walk(ROOT);
 files.sort();
 
-// Every icon is inlined into the same HTML document, so ids are global there:
-// office/excel, powerpoint and word all used id="a" for their gradient, and
-// every url(#a) resolved to the first one on the page (Word and PowerPoint
-// drew in Excel's green). Prefix each file's ids with its path.
-const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const namespaceIds = (file, source) => {
-    const prefix = `brand-${file.replace(/\.[^.]+$/, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-`;
-    const ids = [...new Set([...source.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))];
-    let out = source;
-    for (const id of ids) {
-        const e = escapeRegExp(id);
-        out = out
-            .replace(new RegExp(`(\\sid=")${e}(")`, 'g'), `$1${prefix}${id}$2`)
-            .replace(new RegExp(`url\\(#${e}\\)`, 'g'), `url(#${prefix}${id})`)
-            .replace(new RegExp(`((?:xlink:)?href=")#${e}(")`, 'g'), `$1#${prefix}${id}$2`);
-    }
-    return out;
-};
+// All logos go into one sprite the browser fetches once and caches; a page draws each with
+// `<use href="…#id">` (BrandIcon). Inlining the markup instead put ~1 MB of repeated paths in the
+// home page's HTML. Dropped on the way: the faint badge behind each mark (never shown), and the
+// pop-in <style> blocks, whose selectors matched nothing.
+const symbols = [];
+const standalone = new Set();
+const symbolId = (file) => file.replace(/\.[^.]+$/, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
 
-const svg = {};
 for (const file of files) {
-    if (file.toLowerCase().endsWith('.svg')) svg[file] = namespaceIds(file, readFileSync(`${ROOT}/${file}`, 'utf8'));
+    if (!file.toLowerCase().endsWith('.svg')) continue;
+    const source = readFileSync(`${ROOT}/${file}`, 'utf8');
+    const [, attributes, body] = source.match(/<svg\b([^>]*)>([\s\S]*)<\/svg>/);
+    // Gradients don't resolve reliably through an external <use>: those logos (full colour, so
+    // they don't need currentColor) are shown from their own file.
+    if (/<(?:linear|radial)Gradient\b/.test(body)) {
+        standalone.add(file);
+        continue;
+    }
+    const kept = attributes.replace(/\s(?:width|height|role|xmlns(?::\w+)?)="[^"]*"/g, '').trim();
+    const mark = body
+        .replace(/<style\b[\s\S]*?<\/style>/g, '')
+        .replace(/<title\b[\s\S]*?<\/title>/g, '')
+        .replace(/<(?:rect|path|circle)\b[^>]*\sopacity="0\.1"[^>]*?\/>/g, '')
+        .replace(/\sclip-path="url\(#([^)]+)\)"/g, (ref, id) => (body.includes(`id="${id}"`) ? ref : ''))
+        .replace(/\s+/g, ' ')
+        .replace(/> </g, '><')
+        .trim();
+    // ids are shared by the whole sprite, so a mark may only keep ones it refers to
+    const unreferenced = mark.replace(/\sid="([^"]+)"/g, (attr, id) => (mark.includes(`#${id}`) ? attr : ''));
+    if (/\sid="/.test(unreferenced)) throw new Error(`${file}: has referenced ids; namespace them before adding it to the sprite`);
+    symbols.push(`<symbol id="${symbolId(file)}" ${kept}>${unreferenced}</symbol>`);
 }
 
-const json = JSON.stringify({ files, svg }, null, 2) + '\n';
-let previous = '';
-try { previous = readFileSync(OUT, 'utf8'); } catch {}
-if (json !== previous) writeFileSync(OUT, json);
-console.log(`🎨  ${files.length} brand assets (${Object.keys(svg).length} svg) → ${OUT}`);
+const sprite = `<svg xmlns="http://www.w3.org/2000/svg">\n${symbols.join('\n')}\n</svg>\n`;
+// the version in the URL lets the file be cached for good (scripts/cf-postbuild.mjs)
+const version = createHash('sha256').update(sprite).digest('hex').slice(0, 8);
+
+const icon = {};
+for (const file of files) {
+    if (!file.toLowerCase().endsWith('.svg')) continue;
+    icon[file] = standalone.has(file) ? `/assets/brands/${file}` : `/assets/brand-sprite.svg?v=${version}#${symbolId(file)}`;
+}
+
+const writeIfChanged = (path, text) => {
+    let previous = '';
+    try { previous = readFileSync(path, 'utf8'); } catch {}
+    if (text !== previous) writeFileSync(path, text);
+};
+writeIfChanged(SPRITE, sprite);
+writeIfChanged(OUT, JSON.stringify({ files, icon }, null, 2) + '\n');
+console.log(`🎨  ${files.length} brand assets (${symbols.length} in the sprite) → ${OUT}, ${SPRITE}`);

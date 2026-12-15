@@ -23,6 +23,7 @@ import { cn } from '@/shared/libs/utils';
 import { PostCoverImage } from './cover';
 import { ProjectContents } from './contents';
 import type { IProjectDetailResponse, Project } from '@/shared/interfaces/projects';
+import { BrandIcon } from '@/shared/components/ui/brand-icon';
 
 interface Params {
     params: Promise<{
@@ -220,13 +221,12 @@ function StackBand({ stack, tags }: { stack: string[]; tags: { id: number; tag: 
             )}
             <ul aria-label='Tech stack and topics' className='contents'>
                 {stack.map((name) => {
-                    const { svg } = getSkill(name);
+                    const { icon } = getSkill(name);
                     return (
                         <li key={`s-${name}`} className='flex'>
                             <Link href={`/projects?q=${encodeURIComponent(name)}`} className={chip}>
-                                {svg ? (
-                                    // trusted inline SVG from the build-time brands snapshot (libs/brands.ts)
-                                    <span aria-hidden='true' className='size-4 shrink-0 [&>svg]:size-full [&_[opacity="0.1"]]:hidden' dangerouslySetInnerHTML={{ __html: svg }} />
+                                {icon ? (
+                                    <BrandIcon icon={icon} className="size-4 shrink-0" />
                                 ) : (
                                     <span aria-hidden='true' className='flex size-4 shrink-0 items-center justify-center border border-border text-[8px] font-bold uppercase'>{name.slice(0, 1)}</span>
                                 )}
@@ -237,13 +237,12 @@ function StackBand({ stack, tags }: { stack: string[]; tags: { id: number; tag: 
                 })}
                 {topics.map((t) => {
                     // a tag that names a technology gets its logo, the rest read as `#topic`
-                    const { svg } = getSkill(t.tag);
+                    const { icon } = getSkill(t.tag);
                     return (
                         <li key={`t-${t.id}`} className='flex'>
                             <Link href={`/projects?q=${encodeURIComponent(t.tag)}`} className={chip}>
-                                {svg ? (
-                                    // trusted inline SVG from the build-time brands snapshot (libs/brands.ts)
-                                    <span aria-hidden='true' className='size-4 shrink-0 [&>svg]:size-full [&_[opacity="0.1"]]:hidden' dangerouslySetInnerHTML={{ __html: svg }} />
+                                {icon ? (
+                                    <BrandIcon icon={icon} className="size-4 shrink-0" />
                                 ) : (
                                     <span aria-hidden='true' className='text-primary'>#</span>
                                 )}

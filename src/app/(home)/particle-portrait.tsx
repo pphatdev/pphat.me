@@ -68,7 +68,7 @@ function load(src: string) {
  * settle back as the second image, in colour; behind the pointer they fade back, leaving a short
  * trail. Only the brushed area changes. A click (or Enter / Space) turns the whole portrait over
  * in a ripple from where it landed, and it stays turned (drawn sharp once settled); another click
- * ripples it back. The first image is a real `next/image` (alt text, LCP); a canvas over it cuts
+ * ripples it back. The first image is a real `next/image` (alt text, lazy); a canvas over it cuts
  * out and redraws just the particles in play. Under reduced motion the particles change colour
  * in place without flying.
  */
@@ -263,14 +263,23 @@ export function ParticlePortrait({ from, to, alt, size }: { from: string; to: st
         el.addEventListener("click", click);
         el.addEventListener("keydown", key);
 
-        Promise.all([load(from), load(to)])
-            .then(([ia, ib]) => {
-                if (!alive) return;
-                a = ia;
-                b = ib;
-                build(ia, ib);
-            })
-            .catch(() => {});
+        // Both photos load, and the particles are sampled, only as the portrait nears the screen.
+        const io = new IntersectionObserver(
+            ([entry]) => {
+                if (!entry.isIntersecting) return;
+                io.disconnect();
+                Promise.all([load(from), load(to)])
+                    .then(([ia, ib]) => {
+                        if (!alive) return;
+                        a = ia;
+                        b = ib;
+                        build(ia, ib);
+                    })
+                    .catch(() => {});
+            },
+            { rootMargin: "400px 0px" },
+        );
+        io.observe(el);
 
         const ro = new ResizeObserver(() => {
             if (a && b && el.clientWidth !== css) build(a, b);
@@ -281,6 +290,7 @@ export function ParticlePortrait({ from, to, alt, size }: { from: string; to: st
             alive = false;
             cancelAnimationFrame(raf);
             ro.disconnect();
+            io.disconnect();
             el.removeEventListener("pointerenter", move);
             el.removeEventListener("pointermove", move);
             el.removeEventListener("pointerleave", leave);
@@ -299,7 +309,7 @@ export function ParticlePortrait({ from, to, alt, size }: { from: string; to: st
             aria-label={`${alt}: show another photo`}
             className="absolute inset-0 block cursor-pointer touch-manipulation outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-            <Image src={from} alt={alt} width={size} height={size} priority className="size-full object-cover grayscale" />
+            <Image src={from} alt={alt} width={size} height={size} className="size-full object-cover grayscale" />
             <canvas ref={canvas} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" />
         </span>
     );

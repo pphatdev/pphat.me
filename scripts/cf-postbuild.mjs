@@ -20,6 +20,10 @@ writeFileSync(
         '/_next/static/*',
         '  Cache-Control: public, max-age=31536000, immutable',
         '',
+        // its URL carries a content hash (scripts/generate-brands.mjs)
+        '/assets/brand-sprite.svg',
+        '  Cache-Control: public, max-age=31536000, immutable',
+        '',
     ].join('\n'),
 );
 

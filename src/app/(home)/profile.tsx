@@ -6,6 +6,7 @@ import { LABEL, TitleStrip } from "@/shared/components/ui/tech";
 import { getSkill } from "@/shared/libs/brands";
 import { ParticlePortrait } from "./particle-portrait";
 import { OffscreenPause } from "./offscreen-pause";
+import { BrandIcon } from "@/shared/components/ui/brand-icon";
 
 /** The profile heading: given name first. */
 const DISPLAY_NAME = "Sophat LEAT";
@@ -151,7 +152,7 @@ export function ProfileHeader({ totalPosts, topics, role }: {
             {/* the stack: one hairline cell per tool, its logo over its name, linking to its site */}
             <ul aria-label="Stack" className="grid grid-cols-3 gap-px border-t border-border bg-border font-mono sm:grid-cols-4 md:grid-cols-6">
                 {STACK.map(([title, file, href]) => {
-                    const { svg } = getSkill(title, file);
+                    const { icon } = getSkill(title, file);
                     return (
                         <li key={title} className="bg-background">
                             <a
@@ -160,9 +161,8 @@ export function ProfileHeader({ totalPosts, topics, role }: {
                                 rel="noopener noreferrer"
                                 className="group flex h-full flex-col items-center justify-center gap-2.5 px-2 py-5 text-muted-foreground transition-colors hover:bg-muted/25 hover:text-foreground focus-visible:bg-muted/25 focus-visible:text-foreground"
                             >
-                                {svg ? (
-                                    // trusted inline SVG from the build-time brands snapshot (libs/brands.ts)
-                                    <span aria-hidden="true" className="size-8 [&>svg]:size-full [&_[opacity='0.1']]:hidden" dangerouslySetInnerHTML={{ __html: svg }} />
+                                {icon ? (
+                                    <BrandIcon icon={icon} className="size-8" />
                                 ) : (
                                     <span aria-hidden="true" className="flex size-8 items-center justify-center border border-border text-[10px] font-bold uppercase">{title.slice(0, 2)}</span>
                                 )}

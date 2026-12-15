@@ -326,9 +326,10 @@ strip below, and let it sit on the page's own backdrop.
 - Brand logos live in `public/assets/brands/{stacks,design,deploy,ai,provider,office}/`:
   single-colour (`currentColor`) glyphs centred in a 48px viewBox on a faint `opacity="0.1"`
   badge, with a short pop-in animation.
-- `scripts/generate-brands.mjs` snapshots them into `src/shared/data/brands.generated.json` (it
-  runs before `dev` and `build`). Look them up with `getSkill(title, file?)`. After adding a logo,
-  rerun the script.
+- `scripts/generate-brands.mjs` packs them into one sprite, `public/assets/brand-sprite.svg`, indexed
+  by `src/shared/data/brands.generated.json` (it runs before `dev` and `build`). Look them up with
+  `getSkill(title, file?)` and draw them with `<BrandIcon icon={…} />`; never inline the markup,
+  each copy ships twice (HTML and React payload). After adding a logo, rerun the script.
 - New logos: Simple Icons (CC0) where available, fitted into the badge format above.
 
 ## 8. Motion

@@ -14,11 +14,13 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
  * only) makes it a row below md: a small screenshot on the left, one tag, the title and two lines
  * of summary on the right, the whole row the link; from md it is the usual card.
  */
-export function ProjectTile({ project, index, featured = false, compact = false, className, style }: {
+export function ProjectTile({ project, index, featured = false, compact = false, eager = featured, className, style }: {
     project: Project;
     index: number;
     featured?: boolean;
     compact?: boolean;
+    /** Load the cover at once, at high priority. Off when the tile sits below the fold. */
+    eager?: boolean;
     className?: string;
     style?: CSSProperties;
 }) {
@@ -39,7 +41,7 @@ export function ProjectTile({ project, index, featured = false, compact = false,
                         <PostCoverImage
                             src={project.thumbnail}
                             alt=""
-                            eager={featured}
+                            eager={eager}
                             compactFallback={row}
                             fallbackLabel={tags[0]?.tag ?? "project"}
                             sizes={featured ? "(min-width: 1024px) 760px, 100vw" : row ? "(min-width: 1024px) 380px, (min-width: 768px) 50vw, 144px" : "(min-width: 1024px) 380px, (min-width: 768px) 50vw, 100vw"}
