@@ -165,7 +165,7 @@ function ExternalAction({ href, children, missing, primary = false }: {
         return (
             <span
                 title={missing}
-                className='flex h-11 cursor-not-allowed items-center gap-3.5 border border-dashed border-border px-5 font-mono text-xs uppercase tracking-widest text-muted-foreground/60'
+                className='flex h-11 cursor-not-allowed items-center gap-3.5 border border-dashed border-border px-5 font-mono text-xs uppercase tracking-widest text-muted-foreground'
             >
                 <span>{children}<span className='sr-only'>: {missing}</span></span>
                 <span aria-hidden='true' className='text-[10px]'>n/a</span>
@@ -245,7 +245,7 @@ function StackBand({ stack, tags }: { stack: string[]; tags: { id: number; tag: 
                                     // trusted inline SVG from the build-time brands snapshot (libs/brands.ts)
                                     <span aria-hidden='true' className='size-4 shrink-0 [&>svg]:size-full [&_[opacity="0.1"]]:hidden' dangerouslySetInnerHTML={{ __html: svg }} />
                                 ) : (
-                                    <span aria-hidden='true' className='text-primary/70 transition-colors group-hover:text-primary'>#</span>
+                                    <span aria-hidden='true' className='text-primary'>#</span>
                                 )}
                                 <span className='whitespace-nowrap'>{t.tag}</span>
                             </Link>

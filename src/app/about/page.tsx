@@ -78,7 +78,7 @@ export default function About() {
                             About <span className="text-primary">me.</span>
                         </h1>
                         <p className="font-mono text-xs lowercase tracking-wide text-muted-foreground">
-                            leat sophat <span aria-hidden="true" className="text-muted-foreground/50">·</span> pphat
+                            leat sophat <span aria-hidden="true" className="text-muted-foreground">·</span> pphat
                         </p>
                         <div className="flex max-w-2xl flex-col gap-4 text-base leading-relaxed text-foreground/80 sm:text-[17px]">
                             <p>
@@ -133,7 +133,7 @@ export default function About() {
                                     />
                                 </div>
                                 <figcaption className="flex h-9 items-center gap-2 border-t border-dashed border-border px-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground sm:px-4">
-                                    <span className="tabular-nums text-muted-foreground/60">fig {pad2(i + 1)}</span>
+                                    <span className="tabular-nums text-muted-foreground">fig {pad2(i + 1)}</span>
                                     <span className="truncate">{photo.place}</span>
                                 </figcaption>
                             </figure>

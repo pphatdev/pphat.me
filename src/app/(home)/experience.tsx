@@ -80,7 +80,7 @@ const BOX = "flex min-w-0 flex-col gap-2 border p-4 transition-colors sm:p-5 lg:
 const YEAR = "flex items-baseline gap-2 lg:mb-6";
 const NODE_H = "relative z-10 flex size-4 items-center justify-center bg-background";
 /** Below lg the duration sits at the end of the year row, where it scans down the column. */
-const SPAN = "ml-auto font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70 lg:hidden";
+const SPAN = "ml-auto font-mono text-[10px] uppercase tracking-widest text-muted-foreground lg:hidden";
 
 /**
  * Work history as a roadmap: each role a milestone on one track, oldest first and evenly spaced
@@ -154,8 +154,8 @@ export function SectionExperience({ experiences }: { experiences: CompaniesProps
                                             <span className="flex min-w-0 flex-col gap-1.5">
                                                 <span className="text-base font-bold leading-snug text-foreground">{role.title}</span>
                                                 <span className="text-sm text-muted-foreground">{role.company.replace(/\b(\w)(\w*)/g, (_, a: string, b: string) => a + b.toLowerCase())}</span>
-                                                <span className="mt-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/80">
-                                                    {role.label} <span className="hidden whitespace-nowrap text-muted-foreground/50 lg:inline">· {duration(role)}</span>
+                                                <span className="mt-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                                                    {role.label} <span className="hidden whitespace-nowrap text-muted-foreground lg:inline">· {duration(role)}</span>
                                                 </span>
                                                 {role.skills.length > 0 && (
                                                     <ul aria-label={`Stack for ${role.title}`} className="mt-4 flex flex-wrap gap-1.5">
@@ -171,7 +171,7 @@ export function SectionExperience({ experiences }: { experiences: CompaniesProps
                                                             </li>
                                                         ))}
                                                         {extra > 0 && (
-                                                            <li className="flex h-8 items-center px-1 font-mono text-[10px] text-muted-foreground/60">+{extra}</li>
+                                                            <li className="flex h-8 items-center px-1 font-mono text-[10px] text-muted-foreground">+{extra}</li>
                                                         )}
                                                     </ul>
                                                 )}

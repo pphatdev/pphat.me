@@ -173,7 +173,7 @@ async function BlogsContent({ searchParams }: Props) {
                             ))}
                             <PostFillers count={items.length - (featured ? 1 : 0)} />
                         </PostGrid>
-                        <p className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border px-4 py-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70 sm:px-6">
+                        <p className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border px-4 py-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground sm:px-6">
                             <span className="tabular-nums">
                                 {pad2(offset + 1)}–{pad2(offset + items.length)}
                                 {articles?.pagination?.total !== undefined && <> of {pad2(articles.pagination.total)}</>}
@@ -193,13 +193,13 @@ async function BlogsContent({ searchParams }: Props) {
                     <nav aria-label="Pagination" className="mt-8 flex items-center justify-between gap-4">
                         {currentPage > 1 ? (
                             <Link href={getPageUrl(currentPage - 1)} scroll={false} className={`${pager} hover:border-primary hover:text-primary`}>← newer</Link>
-                        ) : <span className={`${pager} text-muted-foreground opacity-50`} aria-hidden="true">← newer</span>}
+                        ) : <span className={`${pager} border-dashed text-muted-foreground`} aria-hidden="true">← newer</span>}
                         <span className="font-mono text-xs text-muted-foreground">
                             sheet {pad2(currentPage)} / {pad2(totalPages)}
                         </span>
                         {currentPage < totalPages ? (
                             <Link href={getPageUrl(currentPage + 1)} scroll={false} className={`${pager} hover:border-primary hover:text-primary`}>older →</Link>
-                        ) : <span className={`${pager} text-muted-foreground opacity-50`} aria-hidden="true">older →</span>}
+                        ) : <span className={`${pager} border-dashed text-muted-foreground`} aria-hidden="true">older →</span>}
                     </nav>
                 )}
             </section>

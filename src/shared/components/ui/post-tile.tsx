@@ -67,7 +67,7 @@ export function PostTile({ article, index, featured = false }: { article: IArtic
                 <span className="flex flex-1 flex-col">
                     <span className={cn("flex flex-1 flex-col gap-3", featured ? "p-6 sm:p-8" : "p-5")}>
                         <span className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                            <span className="tabular-nums text-muted-foreground/60">{pad(index + 1)}</span>
+                            <span className="tabular-nums text-muted-foreground">{pad(index + 1)}</span>
                             {tags.map(({ tag }, i) => (
                                 <span key={tag} className={cn("border border-border px-1.5", i > 0 && !featured && "hidden sm:inline")}>{tag}</span>
                             ))}

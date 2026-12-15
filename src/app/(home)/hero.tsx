@@ -63,7 +63,7 @@ export function HeroSection({ posts, totalPosts, role, agents, stack }: {
                     {/* headline */}
                     <div className="flex min-w-0 flex-col gap-6 lg:gap-[clamp(1rem,3vh,1.5rem)]">
                         <span className={LABEL}>
-                            <span className="text-primary">{"//"}</span> {appName.toLowerCase()} <span className="text-muted-foreground/50">· front-end &amp; ui/ux · phnom penh</span>
+                            <span className="text-primary">{"//"}</span> {appName.toLowerCase()} <span className="text-muted-foreground">· front-end &amp; ui/ux · phnom penh</span>
                         </span>
                         <h1 id="hero-h" className="font-display text-[clamp(1.75rem,8.5vw,3rem)] font-normal uppercase leading-[1.02] text-foreground sm:text-6xl lg:text-[clamp(2.5rem,min(8.5vh,5.2vw),4.5rem)]">
                             <span className="sr-only">{appName}, front-end developer and UI/UX designer: {HEADLINE_FIRST.join(" ")} </span>

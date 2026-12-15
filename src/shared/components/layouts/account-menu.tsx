@@ -53,7 +53,7 @@ export function AccountMenu({ className, index, rail = false }: { className?: st
                 href={`/login${next}`}
                 className={cn('pointer-events-auto whitespace-nowrap inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm hover:bg-foreground/5', className)}
             >
-                {index && <span className={cn('text-[9px] tabular-nums', onAuth ? 'text-primary' : 'text-muted-foreground/50')}>{index}</span>}
+                {index && <span className={cn('text-[9px] tabular-nums', onAuth ? 'text-primary' : 'text-muted-foreground')}>{index}</span>}
                 Sign in
             </Link>
         );
@@ -68,7 +68,7 @@ export function AccountMenu({ className, index, rail = false }: { className?: st
                 className={cn('group pointer-events-auto inline-flex items-center gap-1.5 outline-none', className)}
                 aria-label={`Account menu, ${reader.name || reader.email || 'reader'}`}
             >
-                {index && <span className="text-[9px] tabular-nums text-muted-foreground/50 group-data-[state=open]:text-primary">{index}</span>}
+                {index && <span className="text-[9px] tabular-nums text-muted-foreground group-data-[state=open]:text-primary">{index}</span>}
                 <ReaderAvatar
                     src={reader.avatar}
                     fallback={fallback}
@@ -115,7 +115,7 @@ export function AccountMenu({ className, index, rail = false }: { className?: st
                         <Link href="/posts">
                             <IconTile><BookOpen /></IconTile>
                             Read posts
-                            <ChevronRight className="ml-auto size-3.5 text-muted-foreground/60" />
+                            <ChevronRight className="ml-auto size-3.5 text-muted-foreground" />
                         </Link>
                     </DropdownMenuItem>
                     {isAdmin && (
@@ -123,7 +123,7 @@ export function AccountMenu({ className, index, rail = false }: { className?: st
                             <a href={ADMIN_URL} target="_blank" rel="noopener noreferrer">
                                 <IconTile><LayoutDashboard /></IconTile>
                                 Dashboard
-                                <ArrowUpRight className="ml-auto size-3.5 text-muted-foreground/60" />
+                                <ArrowUpRight className="ml-auto size-3.5 text-muted-foreground" />
                             </a>
                         </DropdownMenuItem>
                     )}

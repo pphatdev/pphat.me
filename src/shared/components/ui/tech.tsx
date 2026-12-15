@@ -25,7 +25,7 @@ export function TitleStrip({ cells, status, pulse = true, className }: {
             <div className="mx-auto flex h-9 max-w-7xl items-stretch overflow-x-auto px-4 [scrollbar-width:none] sm:px-6">
                 {cells.map(([label, value], i) => (
                     <span key={label} className={cn("flex shrink-0 items-center gap-2 px-3", i ? "border-l border-dashed border-border" : "pl-0")}>
-                        <span className="text-muted-foreground/60">{label}</span>
+                        <span className="text-muted-foreground">{label}</span>
                         <span className="text-foreground">{value}</span>
                     </span>
                 ))}
@@ -71,12 +71,12 @@ export function Readouts({ items, columns = 2, size = "lg", className }: {
                 >
                     <dt className="flex items-center justify-between text-[9px] uppercase tracking-widest text-muted-foreground">
                         {item.label}
-                        <span className="tabular-nums text-muted-foreground/50">{String.fromCharCode(65 + i)}</span>
+                        <span className="tabular-nums text-muted-foreground">{String.fromCharCode(65 + i)}</span>
                     </dt>
                     <dd className={cn("tabular-nums text-foreground", { lg: "font-display text-3xl", md: "font-mono text-[15px] font-medium", sm: "font-sans text-base font-semibold" }[size])}>
                         {item.value}
                     </dd>
-                    {item.note && <dd className="truncate text-[10px] text-muted-foreground/70">{item.note}</dd>}
+                    {item.note && <dd className="truncate text-[10px] text-muted-foreground">{item.note}</dd>}
                 </div>
             ))}
         </dl>
@@ -95,7 +95,7 @@ export function GroupHeading({ id, label, count, className }: { id: string; labe
             <span className="text-primary">{"//"}</span>
             {label}
             <span className="h-px flex-1 bg-border" />
-            {count !== undefined && <span className="tabular-nums text-muted-foreground/60">{pad2(count)}</span>}
+            {count !== undefined && <span className="tabular-nums text-muted-foreground">{pad2(count)}</span>}
         </h2>
     );
 }

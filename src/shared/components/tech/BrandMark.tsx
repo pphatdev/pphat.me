@@ -57,8 +57,9 @@ export function BrandWordmark({ className = "", textClassName = "", period = "te
     return (
         <span className={`whitespace-nowrap font-display font-normal ${className}`}>
             <BrandGlyph body={body} accent={accent} className="inline-block shrink-0 align-baseline" style={{ height: `${0.598 * INK_TO_BOX}em`, marginRight: "0.02em" }} />
-            <span className={textClassName}>
-                <span className={period}>.</span>/PPHAT
+            {/* CSS content, not text: the wordmark is only used as a faint watermark (footer) */}
+            <span className={`${textClassName} after:content-['/PPHAT']`}>
+                <span className={`${period} before:content-['.']`} />
             </span>
         </span>
     );

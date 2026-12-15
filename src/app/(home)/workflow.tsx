@@ -59,7 +59,7 @@ export function SectionWorkflow({ agents }: { agents: StackItem[] }) {
 
                         {/* The agents I work with, as a slim footer row */}
                         <ul aria-label="agents" className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-dashed border-border px-4 py-2.5 font-mono text-[11px] lowercase text-muted-foreground">
-                            <li className="text-[10px] uppercase tracking-widest text-muted-foreground/60">agents ·</li>
+                            <li className="text-[10px] uppercase tracking-widest text-muted-foreground">agents ·</li>
                             {agents.map((agent) => (
                                 <li key={agent.title} className="flex items-center gap-2">
                                     {agent.svg ? (

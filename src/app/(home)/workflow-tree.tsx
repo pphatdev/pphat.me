@@ -869,7 +869,7 @@ export function DocFace({ doc, index, active }: { doc: WorkflowDoc; index: numbe
             />
             <div className="flex items-baseline justify-between gap-2">
                 <h4 className="text-[13px] font-bold text-foreground">{doc.name}/</h4>
-                <span className="text-[10px] tabular-nums text-muted-foreground/50">
+                <span className="text-[10px] tabular-nums text-muted-foreground">
                     {isSkills ? `${pad2(index + 1)} · ${WORKFLOW_SKILLS_COUNT}+` : pad2(index + 1)}
                 </span>
             </div>
@@ -882,7 +882,7 @@ export function DocFace({ doc, index, active }: { doc: WorkflowDoc; index: numbe
             >
                 {doc.items.map((item, j) => (
                     <li key={item} className={`flex items-baseline gap-1.5 ${active ? "text-foreground/90" : ""}`}>
-                        <span aria-hidden="true" className="text-muted-foreground/40">
+                        <span aria-hidden="true" className="text-muted-foreground">
                             {j === doc.items.length - 1 ? "└" : "├"}
                         </span>
                         <span className="whitespace-nowrap">{item}</span>

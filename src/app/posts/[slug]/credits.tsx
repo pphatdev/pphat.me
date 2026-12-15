@@ -84,7 +84,7 @@ export function CreditGroup({ label, people, className }: { label: string; peopl
             <AvatarStack people={people} />
             <div className='grid min-w-0 leading-tight'>
                 <Names people={people} />
-                <span className='text-xs text-foreground/50'>{label}</span>
+                <span className='text-xs text-foreground/70'>{label}</span>
             </div>
         </div>
     );

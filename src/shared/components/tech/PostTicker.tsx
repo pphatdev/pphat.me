@@ -45,9 +45,9 @@ export function PostTicker({ posts, className = "" }: { posts: TickerPost[]; cla
                                         tabIndex={repeat ? -1 : undefined}
                                         className="group flex h-full items-center gap-2.5 px-4 text-muted-foreground transition-colors hover:text-foreground"
                                     >
-                                        <span aria-hidden="true" className="text-primary/60 transition-colors group-hover:text-primary">✦</span>
+                                        <span aria-hidden="true" className="text-primary">✦</span>
                                         <span className="whitespace-nowrap font-sans text-[13px] font-medium text-foreground/85 group-hover:text-foreground">{post.title}</span>
-                                        {post.date && <span className="whitespace-nowrap text-[10px] tabular-nums uppercase tracking-widest text-muted-foreground/60">{post.date}</span>}
+                                        {post.date && <span className="whitespace-nowrap text-[10px] tabular-nums uppercase tracking-widest text-muted-foreground">{post.date}</span>}
                                     </Link>
                                 </li>
                             );

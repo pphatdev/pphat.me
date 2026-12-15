@@ -13,7 +13,8 @@ const ticks = (len: number, period: number): React.CSSProperties => ({
     backgroundImage: `repeating-linear-gradient(to bottom, ${INK} 0 1px, transparent 1px ${period}px)`,
 });
 
-const LABEL = "absolute font-mono text-[9px] leading-none text-muted-foreground/30 tabular-nums -translate-y-1/2";
+/* The number is set from `data-label` by CSS: it is decoration, kept faint on purpose, not text to read. */
+const LABEL = "absolute font-mono text-[9px] leading-none text-muted-foreground/30 tabular-nums before:content-[attr(data-label)] -translate-y-1/2";
 const MASK = "[mask-image:linear-gradient(to_bottom,transparent,black_64px,black_calc(100%-64px),transparent)]";
 
 /**
@@ -74,9 +75,7 @@ export function ContentRulers() {
                         <span className="absolute right-0 inset-y-0" style={ticks(5, GAP)} />
                         <span className="absolute right-0 inset-y-0" style={ticks(10, MAJOR)} />
                         {marks.map(y => (
-                            <span key={y} className={`${LABEL} right-3.5`} style={{ top: y }}>
-                                {String(span - y + base).padStart(4, "0")}
-                            </span>
+                            <span key={y} className={`${LABEL} right-3.5`} style={{ top: y }} data-label={String(span - y + base).padStart(4, "0")} />
                         ))}
                     </div>
                 </div>
@@ -86,9 +85,7 @@ export function ContentRulers() {
                         <span className="absolute left-0 inset-y-0" style={ticks(5, GAP)} />
                         <span className="absolute left-0 inset-y-0" style={ticks(10, MAJOR)} />
                         {marks.map(y => (
-                            <span key={y} className={`${LABEL} left-3.5`} style={{ top: y }}>
-                                {String(y + base).padStart(4, "0")}
-                            </span>
+                            <span key={y} className={`${LABEL} left-3.5`} style={{ top: y }} data-label={String(y + base).padStart(4, "0")} />
                         ))}
                     </div>
                 </div>

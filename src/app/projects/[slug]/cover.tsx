@@ -35,7 +35,7 @@ export function CoverFallback({
                 accent="fill-primary"
             />
             {!compact && label && (
-                <span className="mt-2.5 max-w-[80%] truncate font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground/80">
+                <span className="mt-2.5 max-w-[80%] truncate font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
                     <span className="text-primary">{"//"}</span> {label}
                 </span>
             )}

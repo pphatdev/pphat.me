@@ -85,14 +85,14 @@ export function ProfileHeader({ totalPosts, topics, role }: {
                             <span aria-hidden="true" className="pointer-events-none absolute inset-0 border border-current" />
                             <Brackets size={8} inset={-6} color={OPEN_TO_WORK ? "currentColor" : undefined} />
                         </span>
-                        <figcaption className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/60">fig. 2 · portrait</figcaption>
+                        <figcaption className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">fig. 2 · portrait</figcaption>
                     </figure>
                 </div>
 
                 {/* identity */}
                 <div className="flex min-w-0 flex-col gap-5 p-6 pt-8 sm:p-8">
                     <span className={LABEL}>
-                        <span className="text-primary">{"//"}</span> author <span className="text-muted-foreground/50">· profile</span>
+                        <span className="text-primary">{"//"}</span> author <span className="text-muted-foreground">· profile</span>
                     </span>
                     <div className="flex flex-col gap-2">
                         <h2 id="author-h" className="font-display text-4xl font-normal uppercase leading-[1.05] text-foreground sm:text-5xl">
@@ -112,9 +112,9 @@ export function ProfileHeader({ totalPosts, topics, role }: {
                                             className="group inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
                                         >
                                             {SocialIcon ? (
-                                                <SocialIcon aria-hidden="true" size={14} stroke={1.75} className="text-primary/70 group-hover:text-primary" />
+                                                <SocialIcon aria-hidden="true" size={14} stroke={1.75} className="text-primary" />
                                             ) : (
-                                                <span className="text-[10px] uppercase tracking-widest text-primary/70 group-hover:text-primary">{social.title}</span>
+                                                <span className="text-[10px] uppercase tracking-widest text-primary">{social.title}</span>
                                             )}
                                             <span>{social.handle}</span>
                                         </a>

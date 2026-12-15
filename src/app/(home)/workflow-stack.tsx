@@ -113,7 +113,7 @@ function Link({ build, label, dashed, flow }: { build: Build; label?: ReactNode;
                 {flow && <path d="M4.5 3 V33" fill="none" strokeWidth={2} strokeLinecap="round" className="flow-dash stroke-primary" />}
                 <path d="M1 33 L4.5 39 L8 33 Z" fill="currentColor" fillOpacity={dashed ? 1 : 0.75} />
             </svg>
-            {label && <span className={`ml-12 font-mono text-[10px] uppercase tracking-widest ${dashed ? "text-primary/80" : "text-muted-foreground/70"}`}>{label}</span>}
+            {label && <span className={`ml-12 font-mono text-[10px] uppercase tracking-widest ${dashed ? "text-primary" : "text-muted-foreground"}`}>{label}</span>}
         </li>
     );
 }

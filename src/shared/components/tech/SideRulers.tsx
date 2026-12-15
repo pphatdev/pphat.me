@@ -12,7 +12,8 @@ const ticks = (dir: "down" | "right", len: number, period: number): React.CSSPro
         ? { width: len, backgroundImage: `repeating-linear-gradient(to bottom, ${INK} 0 1px, transparent 1px ${period}px)` }
         : { height: len, backgroundImage: `repeating-linear-gradient(to right, ${INK} 0 1px, transparent 1px ${period}px)` };
 
-const LABEL = "hidden md:block absolute font-mono text-[9px] leading-none text-muted-foreground/30 tabular-nums";
+/* The number is set from `data-label` by CSS: it is decoration, kept faint on purpose, not text to read. */
+const LABEL = "hidden md:block absolute font-mono text-[9px] leading-none text-muted-foreground/30 tabular-nums before:content-[attr(data-label)]";
 
 /**
  * Numbered rulers on the edges of a `relative` section, matching the rulers on
@@ -102,9 +103,7 @@ function PageRuler({ side }: { side: "left" | "right" | "top" | "bottom" }) {
                         <span className={`absolute ${edge} inset-x-0`} style={ticks("right", 5, GAP)} />
                         <span className={`absolute ${edge} inset-x-0`} style={ticks("right", 10, MAJOR)} />
                         {marks.map((x) => (
-                            <span key={x} className={`${LABEL} ${at} -translate-x-1/2`} style={{ left: x }}>
-                                {String(base + x).padStart(4, "0")}
-                            </span>
+                            <span key={x} className={`${LABEL} ${at} -translate-x-1/2`} style={{ left: x }} data-label={String(base + x).padStart(4, "0")} />
                         ))}
                     </div>
                 </div>
@@ -122,9 +121,7 @@ function PageRuler({ side }: { side: "left" | "right" | "top" | "bottom" }) {
                     <span className={`absolute ${edge} inset-y-0`} style={ticks("down", 5, GAP)} />
                     <span className={`absolute ${edge} inset-y-0`} style={ticks("down", 10, MAJOR)} />
                     {marks.map((y) => (
-                        <span key={y} className={`${LABEL} ${at} -translate-y-1/2`} style={{ top: y }}>
-                            {String(base + y).padStart(4, "0")}
-                        </span>
+                        <span key={y} className={`${LABEL} ${at} -translate-y-1/2`} style={{ top: y }} data-label={String(base + y).padStart(4, "0")} />
                     ))}
                 </div>
             </div>
@@ -224,9 +221,7 @@ function ScrollingRuler({ horizontal = false, reverse = false, flip = false }: {
                         <span className="absolute top-0 inset-x-0" style={ticks("right", 5, GAP)} />
                         <span className="absolute top-0 inset-x-0" style={ticks("right", 10, MAJOR)} />
                         {marks.map(x => (
-                            <span key={x} className={`${LABEL} top-3.5 -translate-x-1/2`} style={{ left: x }}>
-                                {tapeLabel(reverse ? x + base : top - x + base)}
-                            </span>
+                            <span key={x} className={`${LABEL} top-3.5 -translate-x-1/2`} style={{ left: x }} data-label={tapeLabel(reverse ? x + base : top - x + base)} />
                         ))}
                     </div>
                 </div>
@@ -245,9 +240,7 @@ function ScrollingRuler({ horizontal = false, reverse = false, flip = false }: {
                     <span className="absolute right-0 inset-y-0" style={ticks("down", 5, GAP)} />
                     <span className="absolute right-0 inset-y-0" style={ticks("down", 10, MAJOR)} />
                     {marks.map(y => (
-                        <span key={y} className={`${LABEL} right-3.5 -translate-y-1/2`} style={{ top: y }}>
-                            {tapeLabel(reverse ? bottom - y + base : y + base)}
-                        </span>
+                        <span key={y} className={`${LABEL} right-3.5 -translate-y-1/2`} style={{ top: y }} data-label={tapeLabel(reverse ? bottom - y + base : y + base)} />
                     ))}
                 </div>
             </div>
@@ -284,8 +277,8 @@ function StaticRulers({ edges }: { edges: "sides" | "ends" | "top" | "bottom" | 
                     const label = String(y).padStart(4, "0");
                     return (
                         <React.Fragment key={y}>
-                            {left && <span className={`${LABEL} left-3.5 -translate-y-1/2`} style={{ top: y }}>{label}</span>}
-                            {right && <span className={`${LABEL} right-3.5 -translate-y-1/2`} style={{ top: y }}>{label}</span>}
+                            {left && <span className={`${LABEL} left-3.5 -translate-y-1/2`} style={{ top: y }} data-label={label} />}
+                            {right && <span className={`${LABEL} right-3.5 -translate-y-1/2`} style={{ top: y }} data-label={label} />}
                         </React.Fragment>
                     );
                 })}
@@ -313,8 +306,8 @@ function StaticRulers({ edges }: { edges: "sides" | "ends" | "top" | "bottom" | 
                 const label = String(x).padStart(4, "0");
                 return (
                     <React.Fragment key={x}>
-                        {top && <span className={`${LABEL} top-3.5 -translate-x-1/2`} style={{ left: x }}>{label}</span>}
-                        {bottom && <span className={`${LABEL} bottom-3.5 -translate-x-1/2`} style={{ left: x }}>{label}</span>}
+                        {top && <span className={`${LABEL} top-3.5 -translate-x-1/2`} style={{ left: x }} data-label={label} />}
+                        {bottom && <span className={`${LABEL} bottom-3.5 -translate-x-1/2`} style={{ left: x }} data-label={label} />}
                     </React.Fragment>
                 );
             })}

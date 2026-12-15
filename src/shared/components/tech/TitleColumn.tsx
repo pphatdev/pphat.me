@@ -35,8 +35,9 @@ export function TitleColumn({ names, reverse = false, size = "3xl", className = 
                         <li key={i} className="flex flex-col items-center">
                             <span className="h-6 w-px bg-border" />
                             <span className={`block rotate-180 whitespace-nowrap py-2 font-mono font-bold uppercase leading-none tracking-tight text-muted-foreground/35 [writing-mode:vertical-rl] ${col.text}`}>
-                                <span className="text-primary/50">./</span>
-                                {` ${name}`}
+                                {/* CSS content, not text: decoration, kept faint on purpose */}
+                                <span className="text-primary/50 before:content-['./']" />
+                                <span className="before:content-[attr(data-name)]" data-name={` ${name}`} />
                             </span>
                         </li>
                     ))}

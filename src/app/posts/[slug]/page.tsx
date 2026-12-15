@@ -192,7 +192,7 @@ async function BlogContent({ params }: { params: Promise<{ slug: string }> }) {
                                         href={`/posts?tag=${encodeURIComponent(tag.tag)}`}
                                         className='group flex h-11 items-center gap-2 px-5 font-mono text-[12px] lowercase text-muted-foreground transition-colors hover:bg-muted/25 hover:text-foreground focus-visible:bg-muted/25 focus-visible:text-foreground'
                                     >
-                                        <span aria-hidden='true' className='text-primary/70 transition-colors group-hover:text-primary'>#</span>
+                                        <span aria-hidden='true' className='text-primary'>#</span>
                                         <span className='whitespace-nowrap'>{tag.tag}</span>
                                     </Link>
                                 </li>

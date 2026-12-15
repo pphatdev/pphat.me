@@ -91,7 +91,7 @@ export default function Footer() {
                         {COLUMNS.map((col, ci) => (
                             <nav key={col.title} aria-label={col.title} className="flex flex-col bg-background">
                                 <div className={COLUMN_HEAD}>
-                                    <span className="tabular-nums text-muted-foreground/50">[{String(ci + 1).padStart(2, "0")}]</span>
+                                    <span className="tabular-nums text-muted-foreground">[{String(ci + 1).padStart(2, "0")}]</span>
                                     {col.title}
                                 </div>
                                 <ul className="flex flex-col py-2">
@@ -99,7 +99,7 @@ export default function Footer() {
                                         const inner = (
                                             <>
                                                 <span className="font-semibold text-foreground/85 transition-colors group-hover:text-foreground">{link.label}</span>
-                                                {link.note && <span className="hidden truncate font-mono text-[10px] text-muted-foreground/70 xl:inline">{link.note}</span>}
+                                                {link.note && <span className="hidden truncate font-mono text-[10px] text-muted-foreground xl:inline">{link.note}</span>}
                                                 <span className="ml-auto text-muted-foreground transition-colors group-hover:text-foreground">
                                                     <Arrow external={link.external} />
                                                 </span>
@@ -123,7 +123,7 @@ export default function Footer() {
                         {/* author */}
                         <div className="flex flex-col bg-background sm:col-span-2 lg:col-span-1">
                             <div className={COLUMN_HEAD}>
-                                <span className="tabular-nums text-muted-foreground/50">[03]</span>
+                                <span className="tabular-nums text-muted-foreground">[03]</span>
                                 written by
                             </div>
                             <Link href="/about" className="group flex flex-1 items-center gap-4 p-5 transition-colors hover:bg-muted/40">
