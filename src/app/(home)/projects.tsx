@@ -4,9 +4,12 @@ import { Brackets } from "@/shared/components/tech/Brackets";
 import { SideRulers } from "@/shared/components/tech/SideRulers";
 import { GroupHeading } from "@/shared/components/ui/tech";
 import { ProjectTile } from "@/shared/components/ui/project-tile";
+import { ProjectDeck } from "./project-deck";
 import { Reveal } from "./reveal";
 import { at } from "./reveal-at";
 
+/** How many projects the pinned deck goes through before it lands on the grid. */
+const DECK = 5;
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
 /**
@@ -14,7 +17,8 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
  * project as a large featured cell and the rest as screenshot cards around it, in one hairline
  * grid (3 columns at lg, 2 at md): with nine projects it fills four even rows. Below md the rest
  * are compact rows (`compact`: small screenshot, one tag, title, two lines), so nine projects
- * stay a short scroll on a phone.
+ * stay a short scroll on a phone. At lg a pinned deck of the first five (`ProjectDeck`) opens the
+ * section and lands on the featured cell.
  */
 export function SectionProjects({ projects, total }: { projects: Project[]; total: number }) {
     return (
@@ -48,18 +52,23 @@ export function SectionProjects({ projects, total }: { projects: Project[]; tota
                     </div>
 
                     {projects.length > 0 ? (
-                        <div className="relative border border-border">
-                            <Brackets size={10} inset={-1} />
-                            <ul aria-label="Selected projects" className="grid grid-cols-1 gap-px bg-border md:grid-cols-2 lg:grid-cols-3">
-                                {projects.map((project, i) => (
-                                    <ProjectTile key={project.id ?? project.slug} project={project} index={i} featured={i === 0} eager={false} compact className="reveal" style={at(4 + i)} />
-                                ))}
-                            </ul>
-                            <p className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border px-4 py-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground sm:px-6">
-                                <span>{projects.length} of {total}</span>
-                                <Link href="/projects" className="text-foreground/80 transition-colors hover:text-primary">see every project →</Link>
-                            </p>
-                        </div>
+                        <>
+                            {projects.length > 1 && (
+                                <ProjectDeck projects={projects.slice(0, DECK).map(({ slug, title, description, thumbnail }) => ({ slug, title, description, thumbnail }))} />
+                            )}
+                            <Reveal className="relative border border-border">
+                                <Brackets size={10} inset={-1} />
+                                <ul aria-label="Selected projects" className="grid grid-cols-1 gap-px bg-border md:grid-cols-2 lg:grid-cols-3">
+                                    {projects.map((project, i) => (
+                                        <ProjectTile key={project.id ?? project.slug} project={project} index={i} featured={i === 0} eager={false} compact className="reveal" style={at(i)} />
+                                    ))}
+                                </ul>
+                                <p className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border px-4 py-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground sm:px-6">
+                                    <span>{projects.length} of {total}</span>
+                                    <Link href="/projects" className="text-foreground/80 transition-colors hover:text-primary">see every project →</Link>
+                                </p>
+                            </Reveal>
+                        </>
                     ) : (
                         <p className="border border-border bg-hatch px-4 py-10 text-center text-sm text-muted-foreground">
                             Projects are unavailable right now. <Link href="/projects" className="text-primary">Try the projects page →</Link>
