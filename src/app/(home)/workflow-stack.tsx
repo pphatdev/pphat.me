@@ -60,11 +60,12 @@ export function WorkflowStack() {
             <Link build={at(4, "line")} label={`writes · ${WORKFLOW_DOCS.length} folders`} />
 
             <li>
-                <ul aria-label="Agent architecture folders" className="grid grid-cols-2 gap-px border border-border bg-border">
+                {/* each folder brings its own hairline (a 1px ring filling the gaps): a `bg-border` grid would show as a solid slab until they arrive */}
+                <ul aria-label="Agent architecture folders" className="grid grid-cols-2 gap-px p-px">
                     {WORKFLOW_DOCS.map((doc, i) => {
                         const b = at(DOCS_AT + i);
                         return (
-                            <li key={doc.name} style={b.style} className={`relative min-w-0 ${doc.twoCol ? "col-span-2" : ""} ${b.className} ${docFrame(false)}`}>
+                            <li key={doc.name} style={b.style} className={`relative min-w-0 shadow-[0_0_0_1px_hsl(var(--border))] ${doc.twoCol ? "col-span-2" : ""} ${b.className} ${docFrame(false)}`}>
                                 <DocFace doc={doc} index={i} active={false} />
                             </li>
                         );
