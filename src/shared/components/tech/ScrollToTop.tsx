@@ -10,7 +10,7 @@ import { Brackets } from "./Brackets";
  */
 export default function ScrollToTop() {
     const [visible, setVisible] = useState(false);
-    const [progress, setProgress] = useState(0);
+    const [pct, setPct] = useState(0); // whole percents, so it re-renders at most 100 times down the page
 
     useEffect(() => {
         let frame = 0;
@@ -18,7 +18,7 @@ export default function ScrollToTop() {
             frame = 0;
             const max = document.documentElement.scrollHeight - window.innerHeight;
             setVisible(window.scrollY > 400);
-            setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+            setPct(max > 0 ? Math.round(Math.min(1, Math.max(0, window.scrollY / max)) * 100) : 0);
         };
         const onScroll = () => {
             if (!frame) frame = requestAnimationFrame(update);
@@ -33,8 +33,6 @@ export default function ScrollToTop() {
         };
     }, []);
 
-    const pct = Math.round(progress * 100);
-
     return (
         <button
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -46,7 +44,7 @@ export default function ScrollToTop() {
 
             {/* progress along the left edge */}
             <span aria-hidden className="absolute left-0 inset-y-0 w-0.5 bg-border">
-                <span className="absolute left-0 bottom-0 w-full bg-primary transition-[height] duration-150" style={{ height: `${pct}%` }} />
+                <span className="absolute inset-0 origin-bottom bg-primary transition-transform duration-150" style={{ transform: `scaleY(${pct / 100})` }} />
             </span>
 
             <span className="flex items-center justify-center h-10 text-muted-foreground group-hover:text-foreground transition-colors">

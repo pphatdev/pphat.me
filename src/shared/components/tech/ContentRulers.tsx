@@ -23,6 +23,7 @@ const MASK = "[mask-image:linear-gradient(to_bottom,transparent,black_64px,black
  * the content. Wide screens only (`2xl`, where the gutters fit them); still under reduced motion.
  */
 export function ContentRulers() {
+    const ref = useRef<HTMLDivElement>(null);
     const left = useRef<HTMLDivElement>(null);
     const right = useRef<HTMLDivElement>(null);
     const [height, setHeight] = useState(0);
@@ -35,6 +36,7 @@ export function ContentRulers() {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => window.removeEventListener("resize", measure);
 
         let raf = 0;
+        let visible = true;
         let lastBase = -1;
         const paint = () => {
             raf = 0;
@@ -49,12 +51,19 @@ export function ContentRulers() {
             if (left.current) left.current.style.transform = `translateY(${frac}px)`;
         };
         const onScroll = () => {
-            if (!raf) raf = requestAnimationFrame(paint);
+            if (!raf && visible) raf = requestAnimationFrame(paint);
         };
         paint();
+        // out of view (or hidden below 2xl) it holds still, then catches up as it comes back
+        const io = new IntersectionObserver(([e]) => {
+            visible = e.isIntersecting;
+            onScroll();
+        });
+        if (ref.current) io.observe(ref.current);
         window.addEventListener("scroll", onScroll, { passive: true });
         return () => {
             cancelAnimationFrame(raf);
+            io.disconnect();
             window.removeEventListener("scroll", onScroll);
             window.removeEventListener("resize", measure);
         };
@@ -66,10 +75,10 @@ export function ContentRulers() {
     for (let p = MAJOR; p < span; p += MAJOR) marks.push(p);
 
     return (
-        <div aria-hidden className="hidden 2xl:block absolute inset-y-0 -left-14 -right-14 pointer-events-none select-none">
+        <div ref={ref} aria-hidden className="hidden 2xl:block absolute inset-y-0 -left-14 -right-14 pointer-events-none select-none">
             <div className="sticky top-0 h-svh flex justify-between">
                 {/* left: ticks on its inner (right) edge, tape runs down; new, higher numbers enter at the top */}
-                <div className={`relative w-12 h-full overflow-hidden ${MASK}`}>
+                <div className={`relative w-12 h-full contain-strict overflow-hidden ${MASK}`}>
                     <div ref={left} className="absolute inset-x-0 will-change-transform" style={{ top: -MAJOR, height: span }}>
                         <span className="absolute right-0 inset-y-0" style={ticks(5, GAP)} />
                         <span className="absolute right-0 inset-y-0" style={ticks(10, MAJOR)} />
@@ -81,7 +90,7 @@ export function ContentRulers() {
                     </div>
                 </div>
                 {/* right: ticks on its inner (left) edge, tape runs up; numbers count on at the bottom */}
-                <div className={`relative w-12 h-full overflow-hidden ${MASK}`}>
+                <div className={`relative w-12 h-full contain-strict overflow-hidden ${MASK}`}>
                     <div ref={right} className="absolute inset-x-0 top-0 will-change-transform" style={{ height: span }}>
                         <span className="absolute left-0 inset-y-0" style={ticks(5, GAP)} />
                         <span className="absolute left-0 inset-y-0" style={ticks(10, MAJOR)} />

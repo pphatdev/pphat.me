@@ -44,10 +44,14 @@ const slide = (ms: number, delay: number) => `left ${ms}ms ${EASE} ${delay}ms, t
  */
 const speedScale = (v: number) => Math.min(1.3, Math.max(0.35, 1.3 / (1 + 0.35 * v)));
 
-/** Recent scroll speed in px/ms (smoothed; 0 once the page has been still for 250ms). */
-function useScrollSpeed() {
+/**
+ * Recent scroll speed in px/ms (smoothed; 0 once the page has been still for 250ms). Only tracked
+ * while `enabled` (the nav can move): reading scrollY in a scroll event forces a layout flush.
+ */
+function useScrollSpeed(enabled: boolean) {
     const s = useRef({ y: 0, t: 0, v: 0 });
     useEffect(() => {
+        if (!enabled) return;
         const st = s.current;
         st.y = window.scrollY;
         st.t = performance.now();
@@ -61,7 +65,7 @@ function useScrollSpeed() {
         };
         window.addEventListener("scroll", onScroll, { passive: true });
         return () => window.removeEventListener("scroll", onScroll);
-    }, []);
+    }, [enabled]);
     return useCallback(() => (performance.now() - s.current.t > 250 ? 0 : s.current.v), []);
 }
 
@@ -259,8 +263,8 @@ export default function Header() {
     const pathname = usePathname();
     const isHome = pathname === "/";
     const railPage = LEFT_RAIL_PAGES.includes(pathname ?? "");
-    const getSpeed = useScrollSpeed();
     const alwaysLeft = ALWAYS_LEFT_PAGES.some(p => pathname === p || pathname?.startsWith(p.endsWith("/") ? p : `${p}/`));
+    const getSpeed = useScrollSpeed(!alwaysLeft);
     const scrollMode = useNavMode(railPage, isHome);
     const { mode, k } = useSequencedMode(alwaysLeft ? "left" : scrollMode, getSpeed);
     const [navRef, navWidth] = useWidth<HTMLElement>();

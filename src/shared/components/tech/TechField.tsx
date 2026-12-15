@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { watchScrolling } from "./while-still";
 
 /**
  * Hero backdrop — "blueprint HUD".
@@ -59,6 +60,7 @@ export function TechField({ className = "" }: { className?: string }) {
         let last = 0;
         let lastCell = 0;
         let visible = true;
+        let scrolling = false; // held while the page scrolls, to leave it the frames
         const pointer = { x: -9999, y: -9999, inside: false };
 
         const readTheme = () => {
@@ -238,7 +240,7 @@ export function TechField({ className = "" }: { className?: string }) {
         };
 
         const start = () => {
-            if (reduced || raf || !visible || document.hidden) return;
+            if (reduced || raf || !visible || scrolling || document.hidden) return;
             last = performance.now();
             raf = requestAnimationFrame(loop);
         };
@@ -279,11 +281,16 @@ export function TechField({ className = "" }: { className?: string }) {
         });
         io.observe(canvas);
 
+        const unwatch = watchScrolling(
+            () => { scrolling = true; stop(); },
+            () => { scrolling = false; start(); },
+        );
         window.addEventListener("pointermove", onMove, { passive: true });
         document.documentElement.addEventListener("pointerleave", onLeave);
         document.addEventListener("visibilitychange", onVisibility);
 
         return () => {
+            unwatch();
             stop();
             mo.disconnect();
             ro.disconnect();

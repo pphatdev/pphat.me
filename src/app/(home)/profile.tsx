@@ -5,6 +5,7 @@ import { Brackets } from "@/shared/components/tech/Brackets";
 import { LABEL, TitleStrip } from "@/shared/components/ui/tech";
 import { getSkill } from "@/shared/libs/brands";
 import { ParticlePortrait } from "./particle-portrait";
+import { OffscreenPause } from "./offscreen-pause";
 
 /** The profile heading: given name first. */
 const DISPLAY_NAME = "Sophat LEAT";
@@ -55,6 +56,7 @@ export function ProfileHeader({ totalPosts, topics, role }: {
 }) {
     return (
         <section id="author" aria-labelledby="author-h" className="relative scroll-mt-24 border border-border bg-background/70 backdrop-blur-sm">
+            <OffscreenPause />
             <Brackets size={10} inset={-1} />
             <TitleStrip
                 className="bg-transparent backdrop-blur-none [&>div]:max-w-none"

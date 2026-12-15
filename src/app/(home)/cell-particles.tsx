@@ -34,8 +34,10 @@ export function CellParticles({ accent = false }: { accent?: boolean }) {
     useEffect(() => {
         const canvas = ref.current;
         const host = canvas?.parentElement;
-        const ctx = canvas?.getContext("2d");
-        if (!canvas || !host || !ctx) return;
+        if (!canvas || !host) return;
+        // made on the first hover: a canvas with a context is a layer of its own, and a page-full of
+        // idle ones slows every scroll frame
+        let ctx: CanvasRenderingContext2D | null = null;
 
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const share = accent ? ACCENT * 3 : ACCENT;
@@ -52,6 +54,8 @@ export function CellParticles({ accent = false }: { accent?: boolean }) {
         let last = 0;
 
         const build = () => {
+            ctx ??= canvas.getContext("2d");
+            if (!ctx) return;
             const rect = canvas.getBoundingClientRect();
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
             width = rect.width;
@@ -79,6 +83,7 @@ export function CellParticles({ accent = false }: { accent?: boolean }) {
         };
 
         const frame = (t: number) => {
+            if (!ctx) return;
             const dt = Math.min(0.05, last ? (t - last) / 1000 : 1 / 60);
             last = t;
             ctx.clearRect(0, 0, width, height);
@@ -123,6 +128,7 @@ export function CellParticles({ accent = false }: { accent?: boolean }) {
 
         const move = (e: PointerEvent) => {
             if (e.pointerType === "touch") return;
+            if (!ctx) build();
             const rect = canvas.getBoundingClientRect();
             pointer.x = e.clientX - rect.left;
             pointer.y = e.clientY - rect.top;
@@ -131,11 +137,11 @@ export function CellParticles({ accent = false }: { accent?: boolean }) {
         };
         const leave = () => {
             pointer.inside = false;
-            wake();
+            if (ctx) wake();
         };
 
-        build();
         const resize = new ResizeObserver(() => {
+            if (!ctx) return;
             build();
             wake();
         });

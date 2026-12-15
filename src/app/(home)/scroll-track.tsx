@@ -27,6 +27,16 @@ export function ScrollTrack({ children, className }: { children: React.ReactNode
         const wide = window.matchMedia("(min-width: 64rem)");
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
         let frame = 0;
+        let visible = true;
+        let travel = 0; // how far the track can slide; only a resize changes it
+
+        const measure = () => {
+            // the room inside the box's padding, so the track's right end stops at the padding edge
+            const style = getComputedStyle(el);
+            const room = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+            travel = Math.max(0, tape.scrollWidth - room);
+            schedule();
+        };
 
         const update = () => {
             frame = 0;
@@ -40,23 +50,31 @@ export function ScrollTrack({ children, className }: { children: React.ReactNode
             // start once fully in view (never lower than 60% down); a box too tall to fit starts at once
             const start = Math.max(end + 1, Math.min(vh - height - CLEAR, vh * 0.6));
             const progress = Math.min(1, Math.max(0, (start - top) / (start - end)));
-            // the room inside the box's padding, so the track's right end stops at the padding edge
-            const style = getComputedStyle(el);
-            const room = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-            const travel = Math.max(0, tape.scrollWidth - room);
             tape.style.transform = `translate3d(${-travel * progress}px, 0, 0)`;
         };
         const schedule = () => {
-            if (!frame) frame = requestAnimationFrame(update);
+            if (!frame && visible) frame = requestAnimationFrame(update);
         };
 
-        update();
+        measure();
+        // also catches late font and image loads, which change the track's width
+        const ro = new ResizeObserver(measure);
+        ro.observe(el);
+        ro.observe(tape);
+        // out of view it holds still, then catches up as it comes back
+        const io = new IntersectionObserver(([e]) => {
+            visible = e.isIntersecting;
+            schedule();
+        });
+        io.observe(el);
         window.addEventListener("scroll", schedule, { passive: true });
         window.addEventListener("resize", schedule);
         wide.addEventListener("change", schedule);
         reduced.addEventListener("change", schedule);
         return () => {
             cancelAnimationFrame(frame);
+            ro.disconnect();
+            io.disconnect();
             window.removeEventListener("scroll", schedule);
             window.removeEventListener("resize", schedule);
             wide.removeEventListener("change", schedule);
