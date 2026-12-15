@@ -384,6 +384,25 @@
   }
 }
 
+/* The projects' pinned deck (src/app/(home)/project-deck.tsx): only where there is room for it,
+   motion is welcome and JS can drive it; elsewhere the section is just its grid. Until the frame
+   lands, the featured cell's cover stays out of sight, in colour, so it takes over unnoticed and
+   then fades to grey. */
+.project-deck {
+  display: none;
+}
+@media (min-width: 64rem) and (min-height: 36rem) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .project-deck {
+    display: block;
+  }
+}
+[data-deck="flying"] [data-dock-target] {
+  visibility: hidden;
+}
+[data-deck="flying"] [data-dock-target] img {
+  filter: none;
+}
+
 @keyframes dock-enter-right {
   from { translate: 160px 0; opacity: 0; }
   to { translate: 0 0; opacity: 1; }

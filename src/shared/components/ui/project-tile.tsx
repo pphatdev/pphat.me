@@ -31,7 +31,9 @@ export function ProjectTile({ project, index, featured = false, compact = false,
         <li className={cn("group relative flex bg-background", featured && "md:col-span-2 lg:row-span-2")}>
             <span aria-hidden="true" className="absolute inset-y-0 left-0 z-10 w-0.5 bg-primary opacity-0 transition-opacity group-hover:opacity-100" />
             <Link href={`/projects/${encodeURIComponent(project.slug)}`} style={style} className={cn("flex w-full transition-colors hover:bg-muted/25", row ? "flex-row md:flex-col" : "flex-col", className)}>
+                {/* the home page's project deck lands on the featured cover (project-deck.tsx) */}
                 <span
+                    data-dock-target={featured || undefined}
                     className={cn(
                         "relative block overflow-hidden border-border bg-muted",
                         featured ? "aspect-video w-full border-b lg:aspect-auto lg:flex-1" : row ? "min-h-24 w-28 shrink-0 border-r sm:w-36 md:aspect-video md:min-h-0 md:w-full md:border-b md:border-r-0" : "aspect-video w-full border-b",
@@ -45,7 +47,11 @@ export function ProjectTile({ project, index, featured = false, compact = false,
                             compactFallback={row}
                             fallbackLabel={tags[0]?.tag ?? "project"}
                             sizes={featured ? "(min-width: 1024px) 760px, 100vw" : row ? "(min-width: 1024px) 380px, (min-width: 768px) 50vw, 144px" : "(min-width: 1024px) 380px, (min-width: 768px) 50vw, 100vw"}
-                            className="object-top brightness-90 grayscale transition-[filter,transform] duration-500 group-hover:scale-[1.02] group-hover:brightness-100 group-hover:grayscale-0 motion-reduce:transition-none"
+                            className={cn(
+                                // the featured cell is narrower than its 16:9 cover: keep the side with the title
+                                featured ? "object-left-top" : "object-top",
+                                "brightness-90 grayscale transition-[filter,transform] duration-500 group-hover:scale-[1.02] group-hover:brightness-100 group-hover:grayscale-0 motion-reduce:transition-none",
+                            )}
                         />
                     </span>
                     {featured && (
