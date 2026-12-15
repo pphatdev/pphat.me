@@ -76,14 +76,22 @@ function PageRuler({ side }: { side: "left" | "right" | "top" | "bottom" }) {
             setBase(b);
             if (tape.current) tape.current.style.transform = `${horizontal ? "translateX" : "translateY"}(${-(y - b)}px)`;
         };
+        let visible = true;
         const onScroll = () => {
-            if (!frame) frame = requestAnimationFrame(update);
+            if (!frame && visible) frame = requestAnimationFrame(update);
         };
         update();
+        // out of view it holds still, then catches up as it comes back
+        const io = new IntersectionObserver(([e]) => {
+            visible = e.isIntersecting;
+            onScroll();
+        });
+        io.observe(el);
         window.addEventListener("scroll", onScroll, { passive: true });
         return () => {
             cancelAnimationFrame(frame);
             ro.disconnect();
+            io.disconnect();
             window.removeEventListener("scroll", onScroll);
         };
     }, [horizontal]);
@@ -97,7 +105,7 @@ function PageRuler({ side }: { side: "left" | "right" | "top" | "bottom" }) {
         const at = side === "top" ? "top-3.5" : "bottom-3.5";
         return (
             <div ref={ref} aria-hidden className="absolute inset-0 pointer-events-none select-none">
-                <div className="absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_40px,black_calc(100%-40px),transparent)]">
+                <div className="absolute inset-0 contain-strict overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_40px,black_calc(100%-40px),transparent)]">
                     <div ref={tape} className="absolute inset-y-0 left-0 will-change-transform" style={{ width: length + MAJOR }}>
                         <span className={`absolute ${edge} inset-x-0`} style={ticks("right", 5, GAP)} />
                         <span className={`absolute ${edge} inset-x-0`} style={ticks("right", 10, MAJOR)} />
@@ -117,7 +125,7 @@ function PageRuler({ side }: { side: "left" | "right" | "top" | "bottom" }) {
 
     return (
         <div ref={ref} aria-hidden className="absolute inset-0 pointer-events-none select-none">
-            <div className="absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_40px,black_calc(100%-40px),transparent)]">
+            <div className="absolute inset-0 contain-strict overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_40px,black_calc(100%-40px),transparent)]">
                 <div ref={tape} className="absolute inset-x-0 top-0 will-change-transform" style={{ height: length + MAJOR }}>
                     <span className={`absolute ${edge} inset-y-0`} style={ticks("down", 5, GAP)} />
                     <span className={`absolute ${edge} inset-y-0`} style={ticks("down", 10, MAJOR)} />
@@ -219,7 +227,7 @@ function ScrollingRuler({ horizontal = false, reverse = false, flip = false }: {
         const top = Math.ceil(length / MAJOR) * MAJOR + MAJOR;
         return (
             <div ref={ref} aria-hidden className="absolute inset-0 pointer-events-none select-none">
-                <div className="absolute top-0 inset-x-0 h-12 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_40px,black_calc(100%-40px),transparent)]">
+                <div className="absolute top-0 inset-x-0 h-12 contain-strict overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_40px,black_calc(100%-40px),transparent)]">
                     <div ref={tape} className="absolute inset-y-0 will-change-transform" style={{ left: reverse ? 0 : -MAJOR, width: length + MAJOR }}>
                         <span className="absolute top-0 inset-x-0" style={ticks("right", 5, GAP)} />
                         <span className="absolute top-0 inset-x-0" style={ticks("right", 10, MAJOR)} />
@@ -240,7 +248,7 @@ function ScrollingRuler({ horizontal = false, reverse = false, flip = false }: {
     const bottom = Math.ceil(length / MAJOR) * MAJOR + MAJOR;
     return (
         <div ref={ref} aria-hidden className="absolute inset-0 pointer-events-none select-none">
-            <div className="absolute right-0 inset-y-0 w-12 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_40px,black_calc(100%-40px),transparent)]">
+            <div className="absolute right-0 inset-y-0 w-12 contain-strict overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_40px,black_calc(100%-40px),transparent)]">
                 <div ref={tape} className="absolute inset-x-0 will-change-transform" style={{ top: reverse ? -MAJOR : 0, height: length + MAJOR }}>
                     <span className="absolute right-0 inset-y-0" style={ticks("down", 5, GAP)} />
                     <span className="absolute right-0 inset-y-0" style={ticks("down", 10, MAJOR)} />

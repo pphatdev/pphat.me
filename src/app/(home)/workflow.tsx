@@ -2,6 +2,7 @@ import { GroupHeading } from "@/shared/components/ui/tech";
 import type { StackItem } from "@/shared/components/tech/StackMarquee";
 import { WORKFLOW_STEPS } from "./workflow-data";
 import { DocksAway } from "./docks-away";
+import { OffscreenPause } from "./offscreen-pause";
 import { Reveal } from "./reveal";
 import { at } from "./reveal-at";
 import { WorkflowStack } from "./workflow-stack";
@@ -22,6 +23,7 @@ export function SectionWorkflow({ agents }: { agents: StackItem[] }) {
     return (
         <section id="workflow" aria-labelledby="workflow-h" className="relative scroll-mt-24 border-b border-border dock:-mx-12 sm:dock:-mx-18">
             <DocksAway />
+            <OffscreenPause />
             <div className="dock:px-12 sm:dock:px-18">
                 <Reveal className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
                     <div className="mb-5 flex flex-col gap-4">

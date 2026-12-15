@@ -15,26 +15,21 @@ export function DocksAway() {
         const section = ref.current?.parentElement;
         if (!section) return;
         const root = document.documentElement;
-        let raf = 0;
-
+        // Zero-height observer roots along the viewport's top and bottom edges: the section fills
+        // the screen while it crosses both. No layout reads on scroll.
+        let top = false;
+        let bottom = false;
         const update = () => {
-            raf = 0;
-            const { top, bottom } = section.getBoundingClientRect();
-            // a pixel of slack so sub-pixel scroll positions still count as filling the screen
-            if (top <= 1 && bottom >= window.innerHeight - 1) root.dataset.docks = "hidden";
+            if (top && bottom) root.dataset.docks = "hidden";
             else delete root.dataset.docks;
         };
-        const schedule = () => {
-            if (!raf) raf = requestAnimationFrame(update);
-        };
-
-        update();
-        window.addEventListener("scroll", schedule, { passive: true });
-        window.addEventListener("resize", schedule);
+        const atTop = new IntersectionObserver(([e]) => { top = e.isIntersecting; update(); }, { rootMargin: "0px 0px -100% 0px" });
+        const atBottom = new IntersectionObserver(([e]) => { bottom = e.isIntersecting; update(); }, { rootMargin: "-100% 0px 0px 0px" });
+        atTop.observe(section);
+        atBottom.observe(section);
         return () => {
-            cancelAnimationFrame(raf);
-            window.removeEventListener("scroll", schedule);
-            window.removeEventListener("resize", schedule);
+            atTop.disconnect();
+            atBottom.disconnect();
             delete root.dataset.docks;
         };
     }, []);

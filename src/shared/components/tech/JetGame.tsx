@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { watchScrolling } from "./while-still";
 
 /**
  * Hero mini-game, drawn on a canvas behind the hero content.
@@ -82,6 +83,7 @@ export function JetGame({ logos = [], className = "" }: {
         let lastShot = 0;
         let lastStar = 0;
         let visible = true;
+        let scrolling = false; // held while the page scrolls, to leave it the frames
         let hits = 0;
         let shots: Shot[] = [];
         let stars: Star[] = [];
@@ -326,7 +328,7 @@ export function JetGame({ logos = [], className = "" }: {
             draw(now, Math.min(dt, 50));
         };
         const start = () => {
-            if (raf || !visible || document.hidden) return;
+            if (raf || !visible || scrolling || document.hidden) return;
             last = performance.now();
             raf = requestAnimationFrame(loop);
         };
@@ -357,11 +359,16 @@ export function JetGame({ logos = [], className = "" }: {
             if (visible) start(); else stop();
         });
         io.observe(canvas);
+        const unwatch = watchScrolling(
+            () => { scrolling = true; stop(); },
+            () => { scrolling = false; start(); },
+        );
         window.addEventListener("pointermove", onMove, { passive: true });
         document.documentElement.addEventListener("pointerleave", onLeave);
         document.addEventListener("visibilitychange", onVisibility);
 
         return () => {
+            unwatch();
             stop();
             mo.disconnect();
             ro.disconnect();

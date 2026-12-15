@@ -446,6 +446,12 @@
   animation: flow-dash 0.9s linear infinite;
 }
 
+/* Stroke and colour animations run on the main thread even out of view: hold them there
+   (OffscreenPause, src/app/(home)/offscreen-pause.tsx) so they don't cost scroll frames. */
+[data-offscreen] :is(.flow-dash, .active-frame) {
+  animation-play-state: paused;
+}
+
 /* hero headline (RotatingWords): letters drop in from above, and the old word's drop away */
 @keyframes word-in {
   from { translate: 0 -0.5em; opacity: 0; }
