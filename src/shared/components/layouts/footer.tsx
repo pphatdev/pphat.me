@@ -20,6 +20,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
             { label: "LinkedIn", href: "https://linkedin.com/in/pphatdev", external: true, note: "in/pphatdev" },
             { label: "X", href: "https://x.com/pphatdev", external: true, note: "@pphatdev" },
             { label: "RSS feed", href: "/blogs/rss.xml", note: "/blogs/rss.xml" },
+            { label: "LLMs", href: "/llms.txt", note: "/llms.txt" },
             { label: "Skills", href: "https://skills.pphat.me", external: true, note: "skills.pphat.me" },
         ],
     },

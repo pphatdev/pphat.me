@@ -5,17 +5,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AccountMenu } from "@/shared/components/layouts/account-menu";
 
-/** Indices carry on from the main rail (01 home, 02 posts, 03 projects, 04 about); sign in is 07. */
+/** Indices carry on from the main rail (01 home, 02 posts, 03 projects, 04 about); sign in is 08. */
 const LINKS = [
     { label: "Contact", href: "/contact", index: "05" },
     { label: "RSS", href: "/blogs/rss.xml", index: "06" },
+    { label: "LLMs", href: "/llms.txt", index: "07" },
 ];
 
 /**
  * The right-hand rail in the top-right corner, styled like the main nav's left rail: the
  * labels on a hairline that runs on down the right edge, reading top → bottom, closed by
  * the reader account menu (sign in / avatar). Docked screens only (`dock`); below that,
- * Contact, RSS and the account menu are in the top bar.
+ * Contact, RSS and the account menu are in the top bar, and llms.txt is in the footer.
  */
 export default function RightDock() {
     const pathname = usePathname();
@@ -43,7 +44,7 @@ export default function RightDock() {
                     );
                 })}
                 <span aria-hidden className="self-center w-5 h-px bg-border" />
-                <AccountMenu index="07" rail className="h-full rounded-none px-2 py-0 font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-transparent hover:text-foreground" />
+                <AccountMenu index="08" rail className="h-full rounded-none px-2 py-0 font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-transparent hover:text-foreground" />
             </nav>
         </div>
     );

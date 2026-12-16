@@ -345,7 +345,7 @@ export default function Header() {
                         <span className={`flex motion-reduce:transition-none! ${upright}`} style={uprightStyle}>
                             <EventLogoLink
                                 className="group flex items-center justify-center h-12 px-2 sm:px-2.5 dock:w-12 dock:px-0 hover:bg-muted/40 dock:hover:bg-transparent transition-colors"
-                                logoClassName="size-8 sm:size-9 dock:size-11 transition-transform duration-200 group-hover:scale-110 motion-reduce:transition-none"
+                                logoClassName="size-8 sm:size-9 dock:size-8 transition-transform duration-200 group-hover:scale-110 motion-reduce:transition-none"
                             />
                         </span>
                     </div>
