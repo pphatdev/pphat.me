@@ -5,7 +5,7 @@ import { Brackets } from "@/shared/components/tech/Brackets";
 import { LABEL, TitleStrip } from "@/shared/components/ui/tech";
 import { ParticlePortrait } from "./particle-portrait";
 import { OffscreenPause } from "./offscreen-pause";
-import { Packages } from "./packages";
+import { PACKAGE_COUNT, Packages } from "./packages";
 
 /** The profile heading: given name first. */
 const DISPLAY_NAME = "Sophat LEAT";
@@ -30,8 +30,9 @@ export interface CurrentRole {
 /**
  * The author card under the home hero, drawn like skills.pphat.me's author profile sheet:
  * a dashed title strip; fig. 2, a bracketed portrait;
- * the identity (the name, every social profile, summary);
- * then the published packages along the foot, each linking to its registry page.
+ * the identity (the name, every social profile, summary); the facts (current role, base, output)
+ * as a band under both; then the published packages along the foot, each linking to its registry
+ * page. At lg the portrait fills the first of the four columns the facts below stand on.
  */
 export function ProfileHeader({ totalPosts, topics, role }: {
     totalPosts: number;
@@ -39,6 +40,13 @@ export function ProfileHeader({ totalPosts, topics, role }: {
     topics: string[];
     role?: CurrentRole;
 }) {
+    const facts: [label: string, value: string, note?: string][] = [
+        ...(role ? [["now", role.title, `@ ${role.company} · since ${role.since}`] as [string, string, string]] : []),
+        ["based in", "Phnom Penh, Cambodia"],
+        ...(totalPosts ? [["journal", plural(totalPosts, "post"), topics.length ? `across ${plural(topics.length, "topic")}` : undefined] as [string, string, string?]] : []),
+        ["packages", `${PACKAGE_COUNT} published`],
+    ];
+
     return (
         <section id="author" aria-labelledby="author-h" className="relative scroll-mt-24 border border-border bg-background/70 backdrop-blur-sm">
             <OffscreenPause />
@@ -55,18 +63,18 @@ export function ProfileHeader({ totalPosts, topics, role }: {
                 status={OPEN_TO_WORK ? "open to work" : undefined}
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)]">
+            <div className="grid grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-4">
                 {/* fig. 2: portrait */}
                 <div className="flex flex-col gap-4 p-6 pb-0 sm:border-r sm:border-dashed sm:border-border sm:p-8">
                     <figure className="flex flex-col gap-2">
                         {/* open to work: the frame and its brackets breathe from grey to the accent (`active-frame`, globals.css) */}
-                        <span className={`relative block size-32 sm:size-44 ${OPEN_TO_WORK ? "active-frame" : "text-border"}`}>
+                        <span className={`relative block size-32 sm:size-44 lg:aspect-square lg:size-auto ${OPEN_TO_WORK ? "active-frame" : "text-border"}`}>
                             {/* hover: a particle brush uncovers a second photo; click: the whole portrait ripples over to it */}
                             <ParticlePortrait
                                 from="/assets/gallery/WEBP/IMG_1915.webp"
                                 to="/assets/avatars/krate-1-square.webp"
                                 alt={`Portrait of ${appName}`}
-                                size={176}
+                                size={352}
                             />
                             {/* the frame is its own span: next/image sets `color: transparent` on the img, so a border-current there would vanish */}
                             <span aria-hidden="true" className="pointer-events-none absolute inset-0 border border-current" />
@@ -77,12 +85,12 @@ export function ProfileHeader({ totalPosts, topics, role }: {
                 </div>
 
                 {/* identity */}
-                <div className="flex min-w-0 flex-col gap-5 p-6 pt-8 sm:p-8">
+                <div className="flex min-w-0 flex-col justify-center gap-5 p-6 pt-8 sm:p-8 lg:col-span-3 lg:gap-6 lg:px-12">
                     <span className={LABEL}>
                         <span className="text-primary">{"//"}</span> author <span className="text-muted-foreground">· profile</span>
                     </span>
-                    <div className="flex flex-col gap-2">
-                        <h2 id="author-h" className="font-display text-4xl font-normal uppercase leading-[1.05] text-foreground sm:text-5xl">
+                    <div className="flex flex-col gap-2 lg:gap-4">
+                        <h2 id="author-h" className="font-display text-4xl font-normal uppercase leading-[1.05] text-foreground sm:text-5xl lg:text-7xl">
                             {DISPLAY_NAME}
                         </h2>
                         {/* every social profile, as mono `icon handle` links (from contact.json, shared with /contact) */}
@@ -112,7 +120,7 @@ export function ProfileHeader({ totalPosts, topics, role }: {
                     </div>
                     <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
                         Senior front-end developer and UI/UX designer in Phnom Penh, writing about React, Next.js, TypeScript and the craft of
-                        shipping interfaces.{totalPosts ? ` ${plural(totalPosts, "post")} in the journal${topics.length ? ` across ${plural(topics.length, "topic")}` : ""}.` : ""}
+                        shipping interfaces.
                     </p>
                     {/* actions */}
                     <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
@@ -130,8 +138,18 @@ export function ProfileHeader({ totalPosts, topics, role }: {
                         </Link>
                     </div>
                 </div>
-
             </div>
+
+            {/* facts: one band of four at lg, two by two on tablets, stacked on phones; each cell draws its own hairline */}
+            <dl className="grid grid-cols-1 gap-px overflow-hidden pt-px font-mono text-[11px] sm:grid-cols-2 lg:grid-cols-4">
+                {facts.map(([label, value, note]) => (
+                    <div key={label} className="flex flex-col gap-1 px-6 py-4 shadow-[0_0_0_1px_hsl(var(--border))] sm:px-8 lg:px-5">
+                        <dt className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{label}</dt>
+                        <dd className="text-xs lowercase text-foreground">{value}</dd>
+                        {note && <dd className="lowercase text-muted-foreground">{note}</dd>}
+                    </div>
+                ))}
+            </dl>
 
             <Packages />
         </section>

@@ -1,3 +1,5 @@
+import { cache } from 'react';
+
 export interface Package {
     name: string;
     description: string;
@@ -112,14 +114,15 @@ interface NpmPackument {
     versions: Record<string, { dist: { attestations?: { provenance?: unknown } } }>;
 }
 
-async function npmRelease(name: string): Promise<Release> {
+const newestFirst = (a: Release, b: Release) => Date.parse(b.date) - Date.parse(a.date);
+
+async function npmReleases(name: string): Promise<Release[]> {
     const data = await getJson<NpmPackument>(`https://registry.npmjs.org/${name.replace('/', '%2F')}`);
-    const version = data['dist-tags'].latest;
-    return {
-        version,
-        date: data.time[version],
-        verified: Boolean(data.versions[version]?.dist.attestations?.provenance),
-    };
+    const latest = data['dist-tags'].latest;
+    return Object.entries(data.versions)
+        .map(([version, { dist }]) => ({ version, date: data.time[version], verified: Boolean(dist.attestations?.provenance) }))
+        // `latest` leads even when an older line was patched after it
+        .sort((a, b) => Number(b.version === latest) - Number(a.version === latest) || newestFirst(a, b));
 }
 
 interface JsrVersion {
@@ -130,13 +133,13 @@ interface JsrVersion {
     rekorLogId: string | null;
 }
 
-async function jsrRelease(name: string): Promise<Release | undefined> {
+async function jsrReleases(name: string): Promise<Release[]> {
     const [scope, pkg] = name.slice(1).split('/');
     const { items } = await getJson<{ items: JsrVersion[] }>(`https://api.jsr.io/scopes/${scope}/packages/${pkg}/versions?limit=100`);
-    const [latest] = items
+    return items
         .filter(({ yanked }) => !yanked)
-        .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
-    return latest && { version: latest.version, date: latest.createdAt, verified: Boolean(latest.rekorLogId) };
+        .map(({ version, createdAt, rekorLogId }) => ({ version, date: createdAt, verified: Boolean(rekorLogId) }))
+        .sort(newestFirst);
 }
 
 interface DockerTag {
@@ -144,34 +147,37 @@ interface DockerTag {
     last_updated: string;
 }
 
-/** The newest version tag (`latest` and commit tags skipped). Docker Hub reports no provenance. */
-async function dockerRelease(name: string): Promise<Release | undefined> {
+/** The version tags (`latest` and commit tags skipped). Docker Hub reports no provenance. */
+async function dockerReleases(name: string): Promise<Release[]> {
     const { results } = await getJson<{ results: DockerTag[] }>(
         `https://hub.docker.com/v2/repositories/${name}/tags?page_size=100&ordering=last_updated`,
     );
-    const [latest] = results
+    return results
         .filter((tag) => /^v?\d+\.\d+\.\d+$/.test(tag.name))
-        .sort((a, b) => Date.parse(b.last_updated) - Date.parse(a.last_updated));
-    return latest && { version: latest.name.replace(/^v/, ''), date: latest.last_updated, verified: false };
+        .map((tag) => ({ version: tag.name.replace(/^v/, ''), date: tag.last_updated, verified: false }))
+        .sort(newestFirst);
 }
 
-/** How to read a release; GitHub has no public version data for containers without a token. */
-const READERS: Partial<Record<Registry, (name: string) => Promise<Release | undefined>>> = {
-    npm: npmRelease,
-    docker: dockerRelease,
-    jsr: jsrRelease,
+/** How to read a package's releases, latest first; GitHub has no public version data for containers without a token. */
+const READERS: Partial<Record<Registry, (name: string) => Promise<Release[]>>> = {
+    npm: npmReleases,
+    docker: dockerReleases,
+    jsr: jsrReleases,
 };
 
-/** Latest releases by package page; a package whose registry fails or has no reader is left out. */
-export async function getReleases(): Promise<Map<string, Release>> {
-    const releases = new Map<string, Release>();
+/**
+ * Releases by package page, latest first; a package whose registry fails or has no reader is left
+ * out. Read once per render: the package list and the side logs share it.
+ */
+export const getReleases = cache(async (): Promise<Map<string, Release[]>> => {
+    const releases = new Map<string, Release[]>();
     await Promise.all(PACKAGE_GROUPS.flatMap(({ registry, packages }) => packages.map(async ({ name, href }) => {
         try {
-            const release = await READERS[registry]?.(name);
-            if (release) releases.set(href, release);
+            const history = await READERS[registry]?.(name);
+            if (history?.length) releases.set(href, history);
         } catch (error) {
-            console.error(`Failed to load the latest ${registry} release of ${name}:`, error);
+            console.error(`Failed to load the ${registry} releases of ${name}:`, error);
         }
     })));
     return releases;
-}
+});
