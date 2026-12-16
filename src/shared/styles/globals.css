@@ -386,8 +386,8 @@
 
 /* The projects' pinned deck (src/app/(home)/project-deck.tsx): only where there is room for it,
    motion is welcome and JS can drive it; elsewhere the section is just its grid. Until the frame
-   lands, the featured cell's cover stays out of sight, in colour, so it takes over unnoticed and
-   then fades to grey. */
+   lands, the featured cell's cover stays out of sight (its hairlines stay), so it takes over
+   unnoticed. */
 .project-deck {
   display: none;
 }
@@ -397,10 +397,10 @@
   }
 }
 [data-deck="flying"] [data-dock-target] {
-  visibility: hidden;
+  background: none;
 }
-[data-deck="flying"] [data-dock-target] img {
-  filter: none;
+[data-deck="flying"] [data-dock-target] > * {
+  visibility: hidden;
 }
 
 @keyframes dock-enter-right {

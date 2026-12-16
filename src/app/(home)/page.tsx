@@ -67,7 +67,7 @@ export default async function Home() {
             <article className="relative mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
                 <ContentRulers />
                 <div id="journal" className="scroll-mt-20">
-                    <SectionTopics groups={groups} posts={posts.items} total={posts.total} />
+                    <SectionTopics posts={posts.items} total={posts.total} />
                 </div>
             </article>
             <SectionProjects projects={projects.items} total={projects.total} />
