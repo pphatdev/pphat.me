@@ -6,7 +6,8 @@
 import { upstream } from '@/app/api/lib/client';
 import type { IArticle } from '@/shared/interfaces/articles';
 import type { Project } from '@/shared/interfaces/projects';
-import { parseApiDate } from './content';
+import { parseApiDate, publishedAt } from './content';
+import { canonicalAuthor, postAuthors } from '@/shared/libs/author';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from './site';
 import { absoluteUrl } from './structured-data';
 
@@ -78,9 +79,9 @@ export const blogFeed: FeedSource = async () => {
             .map((p) => ({
                 title: p.title,
                 url: `${SITE_URL}/posts/${encodeURIComponent(p.slug)}`,
-                published: parseApiDate(p.createdAt),
+                published: parseApiDate(publishedAt(p)),
                 updated: parseApiDate(p.updatedAt),
-                author: p.authors?.[0]?.name || p.owner?.name || SITE_NAME,
+                author: postAuthors(p)[0]?.name || SITE_NAME,
                 summary: p.description || undefined,
                 categories: (p.tags ?? []).map((t) => t.tag),
                 image: p.thumbnail ? absoluteUrl(p.thumbnail) : undefined,
@@ -105,7 +106,7 @@ export const projectFeed: FeedSource = async () => {
                 url: `${SITE_URL}/projects/${encodeURIComponent(p.slug)}`,
                 published: parseApiDate(p.createdAt),
                 updated: parseApiDate(p.updatedAt),
-                author: p.contributors?.[0]?.name || SITE_NAME,
+                author: (p.contributors?.[0] && canonicalAuthor(p.contributors[0]).name) || SITE_NAME,
                 summary: p.description || undefined,
                 categories: (p.tags ?? []).map((t) => t.tag),
                 image: p.thumbnail ? absoluteUrl(p.thumbnail) : undefined,

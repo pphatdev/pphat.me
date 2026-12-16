@@ -42,6 +42,8 @@ export interface IArticle extends ISeoFields {
     /** People invited to help write it (detail responses only). */
     contributors?: IPerson[];
     createdAt: string;
+    /** When a scheduled post went live; empty for one published right away. */
+    publishAt?: string | null;
     updatedAt: string;
     content: string;
     filePath?: string;

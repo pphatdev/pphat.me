@@ -1,3 +1,4 @@
+import { publishedAt } from "@/shared/seo/content";
 import Link from "next/link";
 import { appName } from "@/shared/data";
 import { IArticle } from "@/shared/interfaces/articles";
@@ -38,7 +39,7 @@ export function HeroSection({ posts, totalPosts, role, agents, stack }: {
     const short = (post: IArticle): TerminalPost & TickerPost => ({
         title: post.title,
         slug: post.slug,
-        date: formatDate(post.createdAt)?.replace(/, \d{4}$/, "") ?? null,
+        date: formatDate(publishedAt(post))?.replace(/, \d{4}$/, "") ?? null,
     });
     const terminalPosts = posts.slice(0, FEED_SIZE).map(short);
     const tickerPosts = posts.slice(0, TICKER_SIZE).map(short);

@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/components/ui/avatar';
 import type { IArticle, IPerson } from '@/shared/interfaces/articles';
-import { authorAvatar, authorHref } from '@/shared/libs/author';
+import { authorAvatar, authorHref, postAuthors } from '@/shared/libs/author';
 import { cn } from '@/shared/libs/utils';
 
 /** One credited person, whatever the source (author profile, owner, contributor). */
@@ -96,11 +96,8 @@ export function CreditGroup({ label, people, className }: { label: string; peopl
  * contributors invited to help. Contributors never repeat the owner.
  */
 export function Credits({ article }: { article: IArticle }) {
-    const authors: Credit[] = (article.authors ?? []).length
-        ? article.authors.map((a, i) => ({ key: `a${i}`, name: a.name, avatar: authorAvatar(a), href: authorHref(a) ?? undefined }))
-        : article.owner?.name
-          ? [{ key: article.owner.id, name: article.owner.name, avatar: safeAvatar(article.owner.avatar) }]
-          : [];
+    const authors: Credit[] = postAuthors(article)
+        .map((a, i) => ({ key: `a${i}`, name: a.name, avatar: authorAvatar(a), href: authorHref(a) ?? undefined }));
     const contributors: Credit[] = (article.contributors ?? [])
         .filter((c): c is IPerson & { name: string } => !!c.name && c.id !== article.owner?.id)
         .map((c) => ({ key: c.id, name: c.name, avatar: safeAvatar(c.avatar) }));

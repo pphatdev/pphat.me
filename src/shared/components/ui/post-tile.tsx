@@ -1,3 +1,4 @@
+import { parseApiDate, publishedAt } from "@/shared/seo/content";
 import Link from "next/link";
 import { IArticle } from "@/shared/interfaces/articles";
 import { cn } from "@/shared/libs/utils";
@@ -5,9 +6,8 @@ import { PostCoverImage } from "@/app/projects/[slug]/cover";
 
 /** "Dec 12, 2026". UTC so server and client agree. */
 export function formatDate(value: string | null | undefined): string | null {
-    if (!value) return null;
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return null;
+    const date = parseApiDate(value);
+    if (!date) return null;
     return date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
 }
 
@@ -23,7 +23,7 @@ export const isKhmer = (text: string) => /[ក-៿]/.test(text);
  * unfiltered first sheet).
  */
 export function PostTile({ article, index, featured = false }: { article: IArticle; index: number; featured?: boolean }) {
-    const date = formatDate(article.createdAt);
+    const date = formatDate(publishedAt(article));
     const minutes = article.stats?.readingMins;
     const tags = (article.tags ?? []).slice(0, featured ? 3 : 2);
     const khmer = isKhmer(article.title);
@@ -90,7 +90,7 @@ export function PostTile({ article, index, featured = false }: { article: IArtic
                         )}
                     </span>
                     <span className={cn("flex h-10 items-center gap-3 border-t border-dashed border-border font-mono text-[10px] uppercase tracking-widest text-muted-foreground", featured ? "px-6 sm:px-8" : "px-5")}>
-                        {date && <time dateTime={article.createdAt} className="tabular-nums">{date}</time>}
+                        {date && <time dateTime={publishedAt(article)} className="tabular-nums">{date}</time>}
                         <span className="ml-auto text-foreground/80 transition-colors group-hover:text-foreground">
                             read <span aria-hidden="true" className="inline-block transition-transform group-hover:translate-x-0.5">→</span>
                         </span>

@@ -1,3 +1,4 @@
+import { publishedAt } from "@/shared/seo/content";
 import Link from "next/link";
 import { IArticle } from "@/shared/interfaces/articles";
 import { Brackets, GroupHeading } from "@/shared/components/ui/tech";
@@ -42,7 +43,7 @@ function dateParts(value: string | null | undefined) {
  * over its lower edge, then title, summary, tags and the way in. The whole cell is one link.
  */
 function PostCard({ article, index }: { article: IArticle; index: number }) {
-    const date = dateParts(article.createdAt);
+    const date = dateParts(publishedAt(article));
     const minutes = article.stats?.readingMins;
     // the first tag is the topic, named in the strip
     const [first, ...rest] = article.tags ?? [];
@@ -75,7 +76,7 @@ function PostCard({ article, index }: { article: IArticle; index: number }) {
 
                 <span className="flex flex-1 flex-col px-5 pb-6 sm:px-6">
                     {date && (
-                        <time dateTime={article.createdAt} className="relative -mt-10 flex size-20 shrink-0 flex-col items-center justify-center gap-1.5 border border-border bg-background font-mono uppercase">
+                        <time dateTime={publishedAt(article)} className="relative -mt-10 flex size-20 shrink-0 flex-col items-center justify-center gap-1.5 border border-border bg-background font-mono uppercase">
                             <span className="font-display text-3xl leading-none tabular-nums text-foreground">{date.day}</span>
                             <span className="text-[10px] leading-none text-muted-foreground">{date.month} {date.year}</span>
                         </time>
