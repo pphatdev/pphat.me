@@ -63,6 +63,7 @@ declare module 'next/cache' {
 
 declare module 'next/server' {
     export { after } from 'next/dist/server/after';
+    export { connection } from 'next/dist/server/request/connection';
     export class NextRequest extends Request {
         constructor(input: RequestInfo | URL, init?: RequestInit);
         get cookies(): any;

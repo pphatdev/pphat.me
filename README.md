@@ -57,8 +57,7 @@ See [`.env.example`](.env.example). The main ones:
 | `pnpm dev` | Start the dev server |
 | `pnpm build` | Production Next.js build |
 | `pnpm lint` | Run ESLint |
-| `pnpm sitemap` | Regenerate the sitemaps in `public/` from the API |
-| `pnpm cf:build` | Full Cloudflare build: sitemaps, OpenNext worker into `.open-next/`, `_headers` |
+| `pnpm cf:build` | Full Cloudflare build: OpenNext worker into `.open-next/`, `_headers` |
 | `pnpm preview` | Build and run the worker locally with Wrangler (uses `.dev.vars`, see `.dev.vars.example`) |
 | `pnpm deploy` | Build and deploy the Worker from your machine (refuses if the bundle would contain secrets from `.env*`) |
 | `pnpm upload` | Build and upload a new Worker version without making it live (same secret check) |
@@ -77,8 +76,8 @@ src/
     extension/         Markdown renderer, theme and progress-bar providers
     libs/              API client, constants, email service, brand icons
     seo/  styles/  hooks/  interfaces/
-public/                Static assets, brand icons, generated sitemaps
-scripts/               Build helpers (sitemap, brand snapshot, Cloudflare post-build, dev wrapper)
+public/                Static assets, brand icons
+scripts/               Build helpers (brand snapshot, Cloudflare post-build, dev wrapper)
 docs/                  Postman collection for the content API
 ```
 
@@ -89,13 +88,13 @@ The site is a Cloudflare Worker (`next` in [`wrangler.jsonc`](wrangler.jsonc)), 
 - Build command: `pnpm run cf:build` (not `pnpm run build`: that only runs `next build`, and the deploy then fails with "Could not find compiled Open Next config")
 - Deploy command: `node scripts/check-deploy-env.mjs && pnpm exec opennextjs-cloudflare deploy` (production, from `master`)
 - Preview command for other branches: `node scripts/check-deploy-env.mjs && pnpm exec opennextjs-cloudflare upload`
-- Build secret: `NEXT_PPHAT_API_KEY` (Build → Variables and secrets). Runtime secrets are not available to the build, and without it the sitemaps and the prerendered home page come out empty.
+- Runtime secrets such as `NEXT_PPHAT_API_KEY` are not available to the build. Anything listing posts or projects (the home page, feeds, sitemaps) is therefore rendered on request, never at build time.
 
 A route can belong to only one Worker. If a deploy fails with `code: 10020` ("A route with the same pattern already exists"), remove that route from the other Worker (Settings → Domains & Routes) and retry.
 
 **Never deploy with secrets in `.env*`.** OpenNext copies every `.env`, `.env.local`, `.env.<mode>` and `.env.<mode>.local` value into the worker bundle. [`scripts/check-deploy-env.mjs`](scripts/check-deploy-env.mjs) runs before every deploy/upload and refuses when the bundle would contain anything other than `NEXT_PUBLIC_*`. Keep secrets in Worker secrets (`npx wrangler secret put <NAME>`).
 
-`cf:build` regenerates the sitemaps, builds the worker into `.open-next/`, and writes `_headers` so static files get the same security headers as pages ([`scripts/cf-postbuild.mjs`](scripts/cf-postbuild.mjs)).
+`cf:build` builds the worker into `.open-next/`, and writes `_headers` so static files get the same security headers as pages ([`scripts/cf-postbuild.mjs`](scripts/cf-postbuild.mjs)).
 
 Caching and images ([`open-next.config.ts`](open-next.config.ts), [`wrangler.jsonc`](wrangler.jsonc)):
 

@@ -41,3 +41,11 @@ export const DETAILS: Record<string, Detail> = {
         tools: [["schema.org"], ["open graph"], ["sitemap.xml"], ["robots.txt"], ["llms.txt"], ["core web vitals"]],
     },
 };
+
+/** How a job goes, whichever service it is. */
+export const STEPS: [name: string, text: string][] = [
+    ["talk", "You tell me what you need, who it is for, and what you have today."],
+    ["plan", "I write down what will be done and in which order, so we both know before work starts."],
+    ["build", "You see the work as it grows, and can steer it along the way."],
+    ["launch", "It goes live, we check it together, and you know how to look after it."],
+];
