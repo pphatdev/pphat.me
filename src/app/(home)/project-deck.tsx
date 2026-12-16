@@ -6,11 +6,14 @@ import { PostCoverImage } from "@/app/projects/[slug]/cover";
 import { Brackets } from "@/shared/components/tech/Brackets";
 import { SideRulers } from "@/shared/components/tech/SideRulers";
 import { LABEL } from "@/shared/components/ui/tech";
+import { paceWheel } from "./pace-wheel";
 
 /** Scroll (share of the viewport height) spent on each project before the next one is uncovered. */
 const STEP = 0.55;
 /** The first part of a step holds the project still, so it can be looked at. */
 const HOLD = 0.3;
+/** The least time (s) a project takes to go by under the wheel, however hard it is spun. */
+const MIN_SECONDS = 0.9;
 /** Room (px) kept in the stage above and below the sheet. */
 const ROOM = 128;
 /** The sheet's hairline: the frame sits just inside it. */
@@ -153,8 +156,15 @@ export function ProjectDeck({ projects }: { projects: DeckProject[] }) {
         });
         io.observe(section);
         window.addEventListener("scroll", schedule, { passive: true });
+        // from the moment the sheet pins until the cover lands, a hard flick can't skip projects
+        const unpace = paceWheel(section, () => {
+            if (!box) return null;
+            const from = window.scrollY + track.getBoundingClientRect().top;
+            return { from, to: from + box.wipes + box.dy, speed: box.step / MIN_SECONDS, lead: box.step * 0.4 };
+        });
         return () => {
             cancelAnimationFrame(raf);
+            unpace();
             ro.disconnect();
             io.disconnect();
             window.removeEventListener("scroll", schedule);
