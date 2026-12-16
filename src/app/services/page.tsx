@@ -23,7 +23,7 @@ const description = "Website design and development, and SEO improvement, by LEA
 export const metadata: Metadata = {
     title,
     description,
-    alternates: { canonical: "/services", types: { "text/markdown": "/services/llms.txt" } },
+    alternates: { canonical: "/services", types: { "text/markdown": "/services.md" } },
     openGraph: {
         ...openGraphBase,
         title,

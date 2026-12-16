@@ -12,7 +12,7 @@ const description = "Get in touch with LEAT Sophat. I'm always open to discussin
 export const metadata: Metadata = {
     title: "Contact",
     description,
-    alternates: { canonical: "/contact", types: { "text/markdown": "/contact/llms.txt" } },
+    alternates: { canonical: "/contact", types: { "text/markdown": "/contact.md" } },
     openGraph: {
         ...openGraphBase,
         title: "Contact LEAT Sophat",

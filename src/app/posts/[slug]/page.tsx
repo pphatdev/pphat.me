@@ -45,7 +45,7 @@ export async function generateMetadata(props: Params): Promise<Metadata> {
         keywords: itemKeywords(data),
         alternates: {
             canonical,
-            types: { 'text/markdown': `${canonical}/llms.txt` },
+            types: { 'text/markdown': `${canonical}.md` },
         },
         // Author profiles, else the post's owner (a member's own post), else the site.
         authors: authors.length

@@ -15,7 +15,7 @@ const description = "I am Leat Sophat (LEAT Sophat, PPhat), a Senior Front-end D
 export const metadata: Metadata = {
     title: "About",
     description,
-    alternates: { canonical: "/about", types: { "text/markdown": "/about/llms.txt" } },
+    alternates: { canonical: "/about", types: { "text/markdown": "/about.md" } },
     openGraph: {
         ...openGraphBase,
         title: "About LEAT Sophat",

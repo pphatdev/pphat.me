@@ -12,6 +12,9 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, SOCIAL_PROFILES } from './site';
  *   /about/llms.txt             /about/llms.txt
  *   /contact/llms.txt           /contact/llms.txt
  *
+ * Each page's file is also at the page's address plus `.md` (a rewrite in next.config.ts), which is how
+ * they are linked. /llms-full.txt joins them all.
+ *
  * The index (/llms.txt) is the site's own introduction and page list around the API's lists of
  * posts and projects, and /services/llms.txt is written here, since the API doesn't know that page.
  *
@@ -21,11 +24,15 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, SOCIAL_PROFILES } from './site';
  */
 const API_ORIGIN = new URL(process.env.NEXT_PUBLIC_APP_API || 'https://api.pphat.me').origin;
 
+/** A page's llms.txt on this site, whose `.md` address is linked instead. */
+const PAGE_FILE = new RegExp(`${SITE_URL.replace(/[.]/g, '\\.')}/((?:posts|projects)/[^/\\s)]+|about|contact|services)/llms\\.txt`, 'g');
+
 function toSiteLinks(text: string): string {
     return text
         .replaceAll(`${API_ORIGIN}/articles/`, `${SITE_URL}/posts/`)
         .replaceAll(`${API_ORIGIN}/`, `${SITE_URL}/`)
-        .replaceAll(`${SITE_URL}/articles/`, `${SITE_URL}/posts/`);
+        .replaceAll(`${SITE_URL}/articles/`, `${SITE_URL}/posts/`)
+        .replace(PAGE_FILE, (_, page: string) => `${SITE_URL}/${page}.md`);
 }
 
 /** Give up on the API after this long (ms). */
@@ -38,7 +45,7 @@ const INDEX_HEAD = `# ${SITE_NAME}
 
 > ${SITE_DESCRIPTION}
 
-Every link ending in llms.txt is the full page in plain Markdown.
+Every link ending in .md is the full page in plain Markdown.
 
 - Website: ${SITE_URL}
 - Also known as: PPhat, pphatdev
@@ -49,13 +56,14 @@ Every link ending in llms.txt is the full page in plain Markdown.
 
 ## Pages
 
-- [Services](${SITE_URL}/services/llms.txt): Website building and SEO, what each covers and how a job goes
-- [About](${SITE_URL}/about/llms.txt): Background and FAQ
-- [Contact](${SITE_URL}/contact/llms.txt): How to get in touch
+- [Services](${SITE_URL}/services.md): Website building and SEO, what each covers and how a job goes
+- [About](${SITE_URL}/about.md): Background and FAQ
+- [Contact](${SITE_URL}/contact.md): How to get in touch
 `;
 
 const INDEX_FOOT = `## Optional
 
+- [Full text](${SITE_URL}/llms-full.txt): Every page above in one file
 - [Website](${SITE_URL}): The site itself
 - [Posts feed](${SITE_URL}/blogs/rss.xml): RSS of every post
 - [Projects feed](${SITE_URL}/projects/rss.xml): RSS of every project
@@ -128,4 +136,38 @@ export async function proxyLlmsIndex(tags: string[]): Promise<Response> {
     if (lists) return textResponse(index(lists), 200);
     if (!response) after(() => fromApi.then(() => undefined));
     return textResponse(index(FALLBACK_LISTS), 200, false);
+}
+
+/** A page's text without its closing links, which /llms-full.txt makes redundant. */
+function withoutRelated(markdown: string): string {
+    const related = markdown.lastIndexOf('\n## Related\n');
+    return (related === -1 ? markdown : markdown.slice(0, related)).trim();
+}
+
+/**
+ * /llms-full.txt: the services page (its text is the site's own), About, Contact, then every post and
+ * project the API lists. All or nothing: a page that fails gives a 503, not a file that looks complete.
+ */
+export async function llmsFull(services: string): Promise<Response> {
+    const unavailable = () => textResponse('# Temporarily unavailable\n\n> Please try again later.\n', 503);
+
+    const list = await proxyLlms('/llms.txt', ['articles', 'posts', 'projects']);
+    const lists = list.ok ? apiLists(await list.text()) : null;
+    if (!lists) return unavailable();
+
+    const listed = [...lists.matchAll(/^- \[.*\]\(([^)\s]+)\.md\)/gm)].map(([, url]) => new URL(url).pathname);
+    const pages = await Promise.all([
+        proxyLlms('/about/llms.txt', ['about']),
+        proxyLlms('/contact/llms.txt', ['contact']),
+        ...listed.map((path) => (path.startsWith('/posts/')
+            ? proxyLlms(`${path.replace('/posts/', '/articles/')}/llms.txt`, ['articles', 'posts'])
+            : proxyLlms(`${path}/llms.txt`, ['projects']))),
+    ]);
+    // a 404 is a page unpublished since the list was made
+    if (pages.some((page) => !page.ok && page.status !== 404)) return unavailable();
+    const texts = await Promise.all(pages.filter((page) => page.ok).map((page) => page.text()));
+
+    const intro = INDEX_HEAD.slice(0, INDEX_HEAD.indexOf('\n## Pages'))
+        .replace('Every link ending in .md is the full page in plain Markdown.', `The full text of every page listed in ${SITE_URL}/llms.txt, separated by rules.`);
+    return textResponse([intro, services, ...texts].map(withoutRelated).join('\n\n---\n\n') + '\n', 200);
 }
