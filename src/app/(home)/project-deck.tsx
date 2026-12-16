@@ -10,10 +10,12 @@ import { paceWheel } from "./pace-wheel";
 
 /** Scroll (share of the viewport height) spent on each project before the next one is uncovered. */
 const STEP = 0.55;
-/** The first part of a step holds the project still, so it can be looked at. */
-const HOLD = 0.3;
+/** How briskly a cover glides to its place: a spring without bounce, settled in about half a second. */
+const SPRING = 12;
+/** Scrolling towards the next project lifts the cover's edge by up to this share, as a hint. */
+const PEEK = 0.07;
 /** The least time (s) a project takes to go by under the wheel, however hard it is spun. */
-const MIN_SECONDS = 0.9;
+const MIN_SECONDS = 0.4;
 /** Room (px) kept in the stage above and below the sheet. */
 const ROOM = 128;
 /** The sheet's hairline: the frame sits just inside it. */
@@ -26,6 +28,14 @@ const RATIO = 16 / 9;
 const pad2 = (n: number) => String(n).padStart(2, "0");
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const ramp = (n: number, from: number, to: number) => clamp((n - from) / (to - from));
+/**
+ * Where the deck should rest for a scroll position, both counted in projects: on the nearest
+ * one, its edge lifting once the scroll is well on its way to the next.
+ */
+function restAt(position: number) {
+    const nearest = Math.round(position);
+    return nearest + PEEK * ramp(position - nearest, 0.15, 0.5);
+}
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -50,7 +60,8 @@ export interface DeckProject {
 /**
  * The projects' opening (`.project-deck`, globals.css, decides when it shows: `lg`, with motion).
  * A sheet is pinned, the cover on the left and a panel about it on the right, while the page's scroll wipes each screenshot up off the next, last project
- * first, behind a lit edge. Once only the first is left, the panel fades and the cover holds its
+ * first, behind a lit edge. The scroll picks the project and the cover glides there by itself, so
+ * it never stops halfway; the index jumps to a project. Once only the first is left, the panel fades and the cover holds its
  * height on screen as the grid rises under it, shrinks and crops to the featured cell's shape, and lands exactly on that cell's cover (`[data-dock-target]` in the same section),
  * which takes over. Decorative: the grid below holds the same projects, so it is hidden from
  * assistive tech and the tab order. Styles are written straight to the DOM, once per frame.
@@ -73,6 +84,10 @@ export function ProjectDeck({ projects }: { projects: DeckProject[] }) {
         const rows = [...sheetEl.querySelectorAll<HTMLElement>("[data-row]")];
         let raf = 0;
         let visible = true;
+        // the deck's own position, in projects wiped: it chases the scroll's
+        let head = 0;
+        let velocity = 0;
+        let last = 0;
         // the frame at rest, its trip to the cell, and the scroll spent wiping; a resize changes them
         let box: { y: number; h: number; dx: number; dy: number; scale: number; cropX: number; cropY: number; step: number; wipes: number } | null = null;
 
@@ -104,29 +119,47 @@ export function ProjectDeck({ projects }: { projects: DeckProject[] }) {
             schedule();
         };
 
-        const update = () => {
+        const chase = (goal: number, now: number) => {
+            const gap = now - last;
+            last = now;
+            // fresh in view: start in place rather than playing through the projects
+            if (gap > 1000 && !velocity && Math.abs(goal - head) > 1) head = goal;
+            // small fixed steps keep the spring steady whatever the frame rate
+            for (let left = Math.min(gap, 100) / 1000; left > 0; left -= 1 / 240) {
+                const dt = Math.min(left, 1 / 240);
+                velocity += (SPRING * SPRING * (goal - head) - 2 * SPRING * velocity) * dt;
+                head += velocity * dt;
+            }
+            if (Math.abs(goal - head) < 0.001 && Math.abs(velocity) < 0.01) {
+                head = goal;
+                velocity = 0;
+            }
+        };
+
+        const update = (now: number) => {
             raf = 0;
             if (!box) return;
             const { y, h, dx, dy, scale, cropX, cropY, step, wipes } = box;
             const scrolled = -track.getBoundingClientRect().top;
 
-            let shown = 0;
+            const end = layers.length - 1;
+            chase(restAt(Math.min(end, Math.max(0, scrolled / step))), now);
+            const shown = Math.min(end, Math.max(0, Math.round(head)));
             let edge = 0;
             layers.forEach((layer, i) => {
-                const wiped = i < layers.length - 1 ? easeInOut(ramp(scrolled, (i + HOLD) * step, (i + 1) * step)) : 0;
-                const uncovered = i ? easeInOut(ramp(scrolled, (i - 1 + HOLD) * step, i * step)) : 1;
+                const wiped = i < end ? ramp(head, i, i + 1) : 0;
+                const uncovered = i ? ramp(head, i - 1, i) : 1;
                 layer.style.clipPath = `inset(0 0 ${wiped * 100}% 0)`;
                 layer.style.visibility = wiped === 1 || uncovered === 0 ? "hidden" : "visible";
                 layer.style.setProperty("--zoom", String(lerp(1.08, 1, uncovered)));
                 layer.style.setProperty("--shade", String(0.6 * (1 - uncovered)));
                 layer.style.setProperty("--lift", `${-10 * wiped}%`);
                 if (wiped > 0 && wiped < 1) edge = 1 - wiped;
-                if (uncovered > 0.5) shown = i;
             });
             notes.forEach((note, i) => note.toggleAttribute("data-active", i === shown));
             rows.forEach((row, i) => {
                 row.toggleAttribute("data-active", i === shown);
-                row.style.setProperty("--done", String(ramp(scrolled, i * step, (i + 1) * step)));
+                row.style.setProperty("--done", String(ramp(scrolled, Math.max(0, i - 0.5) * step, (i + 0.5) * step)));
             });
             seamEl.style.visibility = edge ? "visible" : "hidden";
             seamEl.style.transform = `translate3d(0, ${edge * h}px, 0)`;
@@ -140,6 +173,7 @@ export function ProjectDeck({ projects }: { projects: DeckProject[] }) {
             sheetEl.style.visibility = trip > 0.18 ? "hidden" : "visible";
             frameEl.style.visibility = trip === 1 ? "hidden" : "visible";
             section.dataset.deck = trip === 1 ? "landed" : "flying";
+            if (velocity || head !== restAt(Math.min(end, Math.max(0, scrolled / step)))) schedule();
         };
         const schedule = () => {
             if (!raf && visible) raf = requestAnimationFrame(update);
@@ -156,15 +190,22 @@ export function ProjectDeck({ projects }: { projects: DeckProject[] }) {
         });
         io.observe(section);
         window.addEventListener("scroll", schedule, { passive: true });
-        // from the moment the sheet pins until the cover lands, a hard flick can't skip projects
+        const onPick = (event: MouseEvent) => {
+            const row = rows.findIndex((el) => el.contains(event.target as Node));
+            if (row < 0 || !box) return;
+            window.scrollTo({ top: window.scrollY + track.getBoundingClientRect().top + row * box.step, behavior: "smooth" });
+        };
+        sheetEl.addEventListener("click", onPick);
+        // while the covers wipe, a hard flick can't skip projects; the landing scrolls freely
         const unpace = paceWheel(section, () => {
             if (!box) return null;
             const from = window.scrollY + track.getBoundingClientRect().top;
-            return { from, to: from + box.wipes + box.dy, speed: box.step / MIN_SECONDS, lead: box.step * 0.4 };
+            return { from, to: from + box.wipes, speed: box.step / MIN_SECONDS, lead: box.step * 0.6 };
         });
         return () => {
             cancelAnimationFrame(raf);
             unpace();
+            sheetEl.removeEventListener("click", onPick);
             ro.disconnect();
             io.disconnect();
             window.removeEventListener("scroll", schedule);
@@ -217,7 +258,7 @@ export function ProjectDeck({ projects }: { projects: DeckProject[] }) {
                                 <li
                                     key={slug}
                                     data-row
-                                    className="relative flex items-center gap-3 border-b border-border px-5 py-1.5 text-muted-foreground transition-colors duration-300 first:border-b-0 data-active:bg-muted/40 data-active:text-foreground"
+                                    className="relative flex cursor-pointer items-center gap-3 border-b border-border px-5 py-1.5 text-muted-foreground transition-colors duration-300 hover:text-foreground first:border-b-0 data-active:bg-muted/40 data-active:text-foreground"
                                 >
                                     <span className="absolute inset-x-0 -bottom-px h-px origin-left scale-x-(--done) bg-primary" />
                                     <span className="tabular-nums text-primary">{n}</span>
