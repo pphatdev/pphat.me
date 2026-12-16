@@ -15,7 +15,7 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 /**
  * Projects: the section header (headline, one-line intro, all-projects button), then the first
  * project as a large featured cell and the rest as screenshot cards around it, in one hairline
- * grid (3 columns at lg, 2 at md): with nine projects it fills four even rows. Below md the rest
+ * grid (4 columns at xl, 3 at lg, 2 at md): with nine projects the rows come out even. Below md the rest
  * are compact rows (small screenshot, kind, title, two lines), so nine projects
  * stay a short scroll on a phone. At lg a pinned deck of the first five (`ProjectDeck`) opens the
  * section and lands on the featured cell.
@@ -62,7 +62,7 @@ export function SectionProjects({ projects, total }: { projects: Project[]; tota
                             )}
                             <Reveal className="relative border border-border">
                                 <Brackets size={10} inset={-1} />
-                                <ul aria-label="Selected projects" className="grid grid-cols-1 gap-px bg-border md:grid-cols-2 lg:grid-cols-3">
+                                <ul aria-label="Selected projects" className="grid grid-cols-1 gap-px bg-border md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                                     {projects.map((project, i) => (
                                         <ProjectCard key={project.id ?? project.slug} project={project} index={i} featured={i === 0} />
                                     ))}

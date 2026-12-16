@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { IArticle } from "@/shared/interfaces/articles";
 import { Brackets, GroupHeading } from "@/shared/components/ui/tech";
-import { isKhmer, PostFillers } from "@/shared/components/ui/post-tile";
+import { isKhmer } from "@/shared/components/ui/post-tile";
 import { cn } from "@/shared/libs/utils";
 import { PostCoverImage } from "@/app/projects/[slug]/cover";
 import { Reveal } from "./reveal";
@@ -10,8 +10,8 @@ import { at } from "./reveal-at";
 export type TopicGroup = [topic: string, posts: IArticle[]];
 
 const UNTAGGED = "general";
-/** Posts on the home page; with the archive cell they fill 2 and 3 column rows. The rest are on /posts. */
-const SHOWN = 5;
+/** Posts on the home page: one row of four, or two of two. The rest are on /posts. */
+const SHOWN = 4;
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
 /** Posts grouped by their first tag, largest group first (ties by name); untagged posts go last as `general`. */
@@ -44,8 +44,10 @@ function dateParts(value: string | null | undefined) {
 function PostCard({ article, index }: { article: IArticle; index: number }) {
     const date = dateParts(article.createdAt);
     const minutes = article.stats?.readingMins;
-    const tags = (article.tags ?? []).slice(0, 3);
-    const topic = tags[0]?.tag ?? UNTAGGED;
+    // the first tag is the topic, named in the strip
+    const [first, ...rest] = article.tags ?? [];
+    const topic = first?.tag ?? UNTAGGED;
+    const tags = rest.slice(0, 2);
     const khmer = isKhmer(article.title);
 
     return (
@@ -66,7 +68,7 @@ function PostCard({ article, index }: { article: IArticle; index: number }) {
                         src={article.thumbnail}
                         alt=""
                         fallbackLabel={topic}
-                        sizes="(min-width: 1024px) 410px, (min-width: 768px) 50vw, 100vw"
+                        sizes="(min-width: 1280px) 308px, (min-width: 768px) 50vw, 100vw"
                         className="transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none"
                     />
                 </span>
@@ -80,11 +82,11 @@ function PostCard({ article, index }: { article: IArticle; index: number }) {
                     )}
                     <span
                         lang={khmer ? "km" : undefined}
-                        className={cn("mt-5 line-clamp-2 text-xl font-bold text-foreground transition-colors [text-wrap:balance] group-hover:text-primary", khmer ? "leading-normal" : "leading-snug")}
+                        className={cn("mt-5 line-clamp-2 text-xl xl:text-lg font-bold text-foreground transition-colors [text-wrap:balance] group-hover:text-primary", khmer ? "leading-normal" : "leading-snug")}
                     >
                         {article.title}
                     </span>
-                    {article.description && <span className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">{article.description}</span>}
+                    {article.description && <span className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-muted-foreground sm:text-[15px] xl:text-sm">{article.description}</span>}
                     <span className="mb-8 mt-5 flex flex-wrap items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                         {tags.map(({ tag }) => <span key={tag} className="border border-border px-1.5 py-0.5">{tag}</span>)}
                         {minutes !== undefined && <span className="border border-border px-1.5 py-0.5 tabular-nums">{minutes} min read</span>}
@@ -98,31 +100,10 @@ function PostCard({ article, index }: { article: IArticle; index: number }) {
     );
 }
 
-/** The grid's last cell: the way to the full archive. */
-function ArchiveCell({ shown, total }: { shown: number; total: number }) {
-    return (
-        <li className="group relative flex bg-background">
-            <Link
-                href="/posts"
-                style={at(3 + shown)}
-                className="reveal flex min-h-48 w-full flex-col justify-between gap-8 bg-hatch p-5 transition-colors hover:bg-muted/25 sm:p-6"
-            >
-                <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">latest {shown} of {total}</span>
-                <span className="flex flex-col gap-3">
-                    <span className="font-display text-3xl uppercase leading-none text-foreground transition-colors group-hover:text-primary">The archive</span>
-                    <span className="font-mono text-[11px] uppercase tracking-widest text-foreground">
-                        browse all posts <span aria-hidden="true" className="ml-1 inline-block transition-transform group-hover:translate-x-0.5">→</span>
-                    </span>
-                </span>
-            </Link>
-        </li>
-    );
-}
-
 /**
  * The journal: what I write, newest first. A plain headline says what it is, and the latest
- * posts follow as cards in one framed hairline grid (1 → 2 → 3 columns) that ends with the way to
- * the full archive.
+ * posts follow as cards in one framed hairline grid (1 → 2 → 4 columns), with the way to the
+ * full archive at the foot.
  */
 export function SectionTopics({ posts, total }: { posts: IArticle[]; total: number }) {
     if (!posts.length) {
@@ -168,13 +149,19 @@ export function SectionTopics({ posts, total }: { posts: IArticle[]; total: numb
 
                 <div className="relative border border-border">
                     <Brackets size={10} inset={-1} />
-                    <ol aria-label="Latest posts" className="grid grid-cols-1 gap-px bg-border md:grid-cols-2 lg:grid-cols-3">
+                    <ol aria-label="Latest posts" className="grid grid-cols-1 gap-px bg-border md:grid-cols-2 xl:grid-cols-4">
                         {shown.map((post, i) => (
                             <PostCard key={post.id || post.slug} article={post} index={i} />
                         ))}
-                        <ArchiveCell shown={shown.length} total={total} />
-                        <PostFillers count={shown.length + 1} />
+                        {/* fewer posts than cells: hatch the rest of the row */}
+                        {Array.from({ length: SHOWN - shown.length }, (_, i) => (
+                            <li key={`filler-${i}`} aria-hidden="true" className={cn("hidden bg-background bg-hatch xl:block", i < shown.length % 2 && "md:block")} />
+                        ))}
                     </ol>
+                    <p className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border px-5 py-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground sm:px-6">
+                        <span>latest {shown.length} of {total}</span>
+                        <Link href="/posts" className="text-foreground/80 transition-colors hover:text-primary">read the archive →</Link>
+                    </p>
                 </div>
             </Reveal>
         </section>

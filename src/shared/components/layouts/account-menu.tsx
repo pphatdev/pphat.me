@@ -35,7 +35,7 @@ function ReaderAvatar({ src, fallback, className, textClass }: { src: string | n
 /**
  * "Sign in" link, or the signed-in reader's avatar with a profile menu drawn like the rest of
  * the sheet: square, hairlines, mono labels. `index` prefixes the trigger with a rail number
- * (`07`), as on the dock. `rail` marks the dock's turned rail: the avatar is turned back
+ * (`08`), as on the dock. `rail` marks the dock's turned rail: the avatar is turned back
  * upright and the menu opens beside the rail instead of below it.
  */
 export function AccountMenu({ className, index, rail = false }: { className?: string; index?: string; rail?: boolean }) {

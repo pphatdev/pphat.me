@@ -12,8 +12,8 @@ import { paceWheel } from "./pace-wheel";
 const STEP = 0.55;
 /** The last project rests for less, in steps after it is picked: the grid is what comes next. */
 const LAST_REST = 0.2;
-/** The cover meets the rising grid this far (share) along its way up, rather than waiting for it. */
-const LAND = 0.65;
+/** The grid waits this far (px) under the sheet, clear of its ruler, when the trip to it starts. */
+const BELOW = 56;
 /** How briskly a cover glides to its place: a spring without bounce, settled in about half a second. */
 const SPRING = 12;
 /** Scrolling towards the next project lifts the cover's edge by up to this share, as a hint. */
@@ -32,9 +32,9 @@ const FALLEN = 0.75;
 const STAGGER = 0.5;
 /** How far a letter drops, as a share of the viewport height. */
 const DROP = 0.55;
-/** The grid's first cells drop into place over this stretch (shares) of the trip, from this high (px). */
+/** The grid's first cells settle over this stretch (shares) of the trip, from this far (px): the featured one from above, the others from below. */
 const SETTLE = [0.35, 1] as const;
-const SETTLE_FROM = 96;
+const SETTLE_FROM = 48;
 /** A cell part further down the page settles as it rises through this share of the viewport instead. */
 const SETTLE_IN = 0.25;
 /** The frame is cropped to the cell's shape by this point (share) of the trip, clear of the cells beside it. */
@@ -53,11 +53,6 @@ function restAt(position: number) {
     const nearest = Math.round(position);
     return nearest + PEEK * ramp(position - nearest, 0.15, 0.5);
 }
-/**
- * The trip to the grid, 0 → 1: it sets off holding still on screen (moving at the scroll's own
- * pace), speeds up towards the cell and comes to rest on it, with no jolt at either end.
- */
-const landing = (t: number) => LAND * (t ** 3 - 2 * t ** 2 + t) + 3 * t ** 2 - 2 * t ** 3;
 /** Scroll, in steps, from the sheet pinning until it lets go, for `count` projects. */
 const pinned = (count: number) => count - 1.5 + LAST_REST;
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -165,7 +160,7 @@ function Drift({ covers, side }: { covers: Cover[]; side: "left" | "right" | "to
 
     return (
         <div
-            className={`marquee-row absolute overflow-hidden ${place} ${column
+            className={`marquee-row pointer-events-auto absolute overflow-hidden ${place} ${column
                 ? "inset-y-0 hidden w-[min(12.5rem,calc((100vw-77rem)/2-10rem))] [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)] min-[1760px]:block"
                 : "inset-x-0 flex h-(--row) items-center [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)] min-[1760px]:hidden"}`}
         >
@@ -189,9 +184,9 @@ function Drift({ covers, side }: { covers: Cover[]; side: "left" | "right" | "to
  * The projects' opening (`.project-deck`, globals.css, decides when it shows: `lg`, with motion).
  * A sheet is pinned, the cover on the left and a panel about it on the right, while the page's scroll wipes each screenshot up off the next, last project
  * first, behind a lit edge. The scroll picks the project and the cover glides there by itself, so
- * it never stops halfway; the index jumps to a project. Once only the first is left, the panel fades, the letters of its title and summary drop one by one, and the cover drops to
- * meet the grid rising under it, shrinks and crops to the featured cell's shape, and lands exactly on that cell's cover (`[data-dock-target]` in the same section),
- * which takes over. The first cells' parts (`[data-land]`) drop into place along with it. Every project's cover drifts by around the sheet (`Drift`). Decorative: the grid below holds the same projects, so it is hidden from
+ * it never stops halfway; the index jumps to a project. Once only the first is left, the panel fades, the letters of its title and summary drop one by one, and the cover holds
+ * still while the grid, pulled up to just under the sheet, rises and docks around it: it takes on the featured cell's shape and ends exactly on that cell's cover (`[data-dock-target]` in the same section),
+ * which takes over. The first cells' parts (`[data-land]`) settle along with it. Every project's cover drifts by around the sheet (`Drift`). Decorative: the grid below holds the same projects, so it is hidden from
  * assistive tech and the tab order. Styles are written straight to the DOM, once per frame.
  */
 export function ProjectDeck({ projects, all }: { projects: DeckProject[]; all: Cover[] }) {
@@ -216,14 +211,16 @@ export function ProjectDeck({ projects, all }: { projects: DeckProject[]; all: C
         const lastNote = notes.find((note) => Number(note.dataset.note) === layers.length - 1 && note.querySelector("[data-fall]"));
         const texts = lastNote ? [...lastNote.querySelectorAll<HTMLElement>("[data-fall]")] : [];
         let letters: HTMLElement[] = [];
-        // the parts of the featured cell and the two beside it, and how far down the page each sits
-        const cells = [...(target.closest("ul")?.children ?? [])].slice(0, 3);
-        const parts = cells.flatMap((cell) => [...cell.querySelectorAll<HTMLElement>("[data-land]")]).map((el) => ({ el, y: 0 }));
+        // the parts of the featured cell and the four beside it (two at lg), and how far down the page each sits
+        const cells = [...(target.closest("ul")?.children ?? [])].slice(0, 5);
+        const parts = cells.flatMap((cell, i) => [...cell.querySelectorAll<HTMLElement>("[data-land]")].map((el) => ({ el, y: 0, offset: i ? SETTLE_FROM : -SETTLE_FROM })));
         const settle = () => parts.forEach(({ el }) => {
             el.style.transform = "";
             el.style.opacity = "";
         });
         let gone = false;
+        // how far the grid is pulled up (px), over the room the stage leaves when it scrolls away
+        let pulled = 0;
         let raf = 0;
         let visible = true;
         // the deck's own position, in projects wiped: it chases the scroll's
@@ -237,6 +234,8 @@ export function ProjectDeck({ projects, all }: { projects: DeckProject[]; all: C
             const height = stageEl.clientHeight;
             if (!height || !target.offsetWidth || !target.offsetHeight) {
                 box = null;
+                pulled = 0;
+                track.style.marginBottom = "";
                 settle();
                 delete section.dataset.deck;
                 return;
@@ -260,13 +259,17 @@ export function ProjectDeck({ projects, all }: { projects: DeckProject[]; all: C
             sheetEl.style.paddingLeft = `${w}px`;
             if (lastNote) letters = spell(fallEl, lastNote, texts);
             const from = pageOffset(track);
+            const step = height * STEP;
+            const wipes = step * pinned(layers.length);
+            const strip = pageOffset(target).y - pageOffset(target.closest("ul") ?? target).y;
+            const apart = pageOffset(target).y + pulled - from.y - wipes - y;
+            pulled = Math.max(0, Math.round(apart - (h + strip + BELOW)));
+            track.style.marginBottom = `${-pulled}px`;
             const to = pageOffset(target);
             // inside the cell's hairlines, where its image is
             to.x += target.clientLeft;
             to.y += target.clientTop;
             for (const part of parts) part.y = pageOffset(part.el).y - from.y;
-            const step = height * STEP;
-            const wipes = step * pinned(layers.length);
             box = { y, h, dx: to.x - from.x - LINE, dy: to.y - from.y - wipes - y, scale, cropX, cropY, step, wipes };
             schedule();
         };
@@ -317,21 +320,26 @@ export function ProjectDeck({ projects, all }: { projects: DeckProject[]; all: C
             seamEl.style.visibility = edge ? "visible" : "hidden";
             seamEl.style.transform = `translate3d(0, ${edge * h}px, 0)`;
 
-            const trip = clamp((scrolled - wipes) / (dy * LAND));
-            const shrink = landing(trip);
-            frameEl.style.transform = `translate3d(${LINE + dx * shrink}px, ${y + dy * shrink}px, 0) scale(${lerp(1, scale, shrink)})`;
+            // going down the page at the scroll's own pace keeps the cover still on screen
+            const trip = clamp((scrolled - wipes) / dy);
+            const shrink = smooth(trip);
+            frameEl.style.transform = `translate3d(${LINE + dx * shrink}px, ${y + dy * trip}px, 0) scale(${lerp(1, scale, shrink)})`;
             const crop = smooth(ramp(trip, 0, CROPPED));
             frameEl.style.clipPath = crop ? `inset(0 ${cropX * crop}px ${cropY * crop}px 0)` : "";
             const screen = stageEl.clientHeight;
-            for (const { el, y: top } of parts) {
+            for (const { el, y: top, offset } of parts) {
                 const t = smooth(Math.min(ramp(trip, ...SETTLE), ramp(screen - (top - scrolled), 0, screen * SETTLE_IN)));
-                el.style.transform = t < 1 ? `translate3d(0, ${(t - 1) * SETTLE_FROM}px, 0)` : "";
+                el.style.transform = t < 1 ? `translate3d(0, ${(1 - t) * offset}px, 0)` : "";
                 el.style.opacity = t < 1 ? String(t) : "";
             }
+            // these too hold still on screen while they go
+            for (const el of [sheetEl, sidesEl, fallEl]) el.style.transform = trip ? `translate3d(0, ${dy * trip}px, 0)` : "";
             for (const el of [sheetEl, sidesEl]) {
                 el.style.opacity = String(1 - ramp(trip, 0, 0.18));
                 el.style.visibility = trip > 0.18 ? "hidden" : "visible";
             }
+            // the active note is `visible` in its own right: without this it would catch the grid's clicks
+            sheetEl.style.pointerEvents = trip > 0.18 ? "none" : "";
             // the letters let go one after another, each picking up speed and fading on its way down
             const falling = trip > 0 && trip < FALLEN && shown === end;
             fallEl.style.visibility = falling ? "visible" : "hidden";
@@ -387,6 +395,7 @@ export function ProjectDeck({ projects, all }: { projects: DeckProject[]; all: C
             cancelAnimationFrame(raf);
             fallEl.replaceChildren();
             settle();
+            track.style.marginBottom = "";
             for (const text of texts) text.style.visibility = "";
             unpace();
             sheetEl.removeEventListener("click", onPick);
@@ -401,16 +410,16 @@ export function ProjectDeck({ projects, all }: { projects: DeckProject[]; all: C
     const layers = projects.map((project, i) => ({ ...project, n: pad2(i + 1) })).reverse();
 
     return (
-        <div ref={root} aria-hidden="true" className="project-deck relative z-20" style={{ height: `${100 + pinned(layers.length) * STEP * 100}vh` }}>
+        <div ref={root} aria-hidden="true" className="project-deck pointer-events-none relative z-20" style={{ height: `${100 + pinned(layers.length) * STEP * 100}vh` }}>
             <div ref={stage} className="sticky top-0 h-screen">
-                <div ref={sides}>
+                <div ref={sides} className="absolute inset-0">
                     <Drift covers={all} side="left" />
                     <Drift covers={all} side="right" />
                     <Drift covers={all} side="top" />
                     <Drift covers={all} side="bottom" />
                 </div>
                 {/* the sheet: its left is the frame's place, the panel fills the rest */}
-                <div ref={sheet} className="absolute inset-x-0 border border-border bg-background">
+                <div ref={sheet} className="pointer-events-auto absolute inset-x-0 border border-border bg-background">
                     <Brackets size={10} inset={-1} />
                     {/* a ruler border, 8px clear of the hairline: ticks point away from it, numbers read off the page's scroll (sides only where the rails leave a margin) */}
                     <div className="absolute inset-x-0 bottom-full mb-2 h-8"><SideRulers edges="bottom" follow /></div>
@@ -487,7 +496,7 @@ export function ProjectDeck({ projects, all }: { projects: DeckProject[]; all: C
                 </div>
                 {/* the last project's letters, on their way down (`spell`) */}
                 <div ref={fall} className="pointer-events-none invisible absolute inset-0" />
-                <div ref={frame} className="absolute left-0 top-0 origin-top-left overflow-hidden bg-muted will-change-transform">
+                <div ref={frame} className="pointer-events-auto absolute left-0 top-0 origin-top-left overflow-hidden bg-muted will-change-transform">
                     {layers.map(({ slug, title, thumbnail }, i) => (
                         <Link
                             key={slug}
