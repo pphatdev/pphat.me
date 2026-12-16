@@ -6,9 +6,10 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-08-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  // Staging/redesign custom domain. Production hostnames (pphat.me,
-  // blog.pphat.me, leatsophat.com) stay on the `pphat-me` Worker.
+  // Every custom domain of this Worker. A deploy replaces the whole list, so a
+  // domain added only in the dashboard is detached by the next deploy.
   "routes": [
+    { "pattern": "pphat.me", "custom_domain": true },
     { "pattern": "next.pphat.me", "custom_domain": true }
   ],
   // Keep the workers.dev URL and per-version preview URLs
