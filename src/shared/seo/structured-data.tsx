@@ -308,8 +308,46 @@ export function projectStructuredData(project: ProjectLike, keywords: string[]) 
     };
 }
 
-/** ProfilePage + BreadcrumbList for /about. */
-export function profilePageStructuredData(description: string) {
+export interface FaqItem {
+    question: string;
+    answer: string;
+    links?: { label: string; href: string }[];
+}
+
+/**
+ * FAQPage node for publisher-written multi-question FAQs. Per Google's guidelines,
+ * QAPage is reserved for single-question pages with user-submitted answers; FAQs use FAQPage
+ * and must mirror the exact visible Q&As rendered on the page.
+ */
+function faqPageNode(items: FaqItem[], path: string) {
+    const url = `${SITE_URL}${path}`;
+    return {
+        '@type': 'FAQPage',
+        '@id': `${url}#faq`,
+        url: `${url}#faq`,
+        inLanguage: 'en',
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+        mainEntity: items.map(({ question, answer }) => ({
+            '@type': 'Question',
+            name: question,
+            acceptedAnswer: {
+                '@type': 'Answer',
+                text: answer,
+            },
+        })),
+    };
+}
+
+/** Standalone FAQPage JSON-LD helper when a page emits FAQ markup on its own. */
+export function faqPageStructuredData(items: FaqItem[], path: string) {
+    return {
+        '@context': 'https://schema.org',
+        ...faqPageNode(items, path),
+    };
+}
+
+/** ProfilePage + optional FAQPage + BreadcrumbList for /about. */
+export function profilePageStructuredData(description: string, faqs: FaqItem[] = []) {
     const url = `${SITE_URL}/about`;
     return {
         '@context': 'https://schema.org',
@@ -324,6 +362,7 @@ export function profilePageStructuredData(description: string) {
                 mainEntity: OWNER,
                 isPartOf: { '@id': `${SITE_URL}/#website` },
             },
+            ...(faqs.length ? [faqPageNode(faqs, '/about')] : []),
             breadcrumbs([
                 { name: 'Home', url: SITE_URL },
                 { name: 'About', url },

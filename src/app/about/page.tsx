@@ -5,8 +5,10 @@ import { SectionExperience } from "@/app/(home)/experience";
 import { experiencesData } from "@/app/(home)/experience-data";
 import { OPEN_TO_WORK } from "@/app/(home)/profile";
 import { Brackets, Readouts, TitleStrip } from "@/shared/components/ui/tech";
+import { faqData } from "@/shared/data";
 import { OG_IMAGES, openGraphBase, twitterBase } from "@/shared/seo/site";
 import { JsonLd, profilePageStructuredData } from "@/shared/seo/structured-data";
+import { SectionFaq } from "./faq";
 
 const description = "I am Leat Sophat (LEAT Sophat, PPhat), a Senior Front-end Developer and Freelance UI/UX Designer from Phnom Penh, Cambodia. Learn more about my journey, skills, and experience.";
 
@@ -53,9 +55,11 @@ export default function About() {
         .filter((year) => !Number.isNaN(year))
         .reduce((a, b) => Math.min(a, b), Infinity);
 
+    const faqs = faqData.en_US;
+
     return (
         <>
-            <JsonLd data={profilePageStructuredData(description)} />
+            <JsonLd data={profilePageStructuredData(description, faqs)} />
             <main className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6">
             <nav aria-label="Breadcrumb" className="mt-6 font-mono text-xs text-muted-foreground sm:mt-10">
                 <Link href="/" className="text-muted-foreground hover:text-foreground">home</Link>
@@ -143,6 +147,7 @@ export default function About() {
             </header>
 
             <SectionExperience experiences={experiencesData} />
+            <SectionFaq items={faqs} />
         </main>
         </>
     );
