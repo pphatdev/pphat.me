@@ -14,7 +14,7 @@ export function formatDate(value: string | null | undefined): string | null {
 const pad = (n: number) => String(n).padStart(3, "0");
 
 /** Khmer titles get `lang="km"` (the Khmer face, line-breaking) and taller leading for the stacked marks. */
-const isKhmer = (text: string) => /[ក-៿]/.test(text);
+export const isKhmer = (text: string) => /[ក-៿]/.test(text);
 
 /**
  * One cell of a `PostGrid`, styled like a skills.pphat.me catalog card: index, tags and reading

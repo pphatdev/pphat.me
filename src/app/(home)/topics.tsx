@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { IArticle } from "@/shared/interfaces/articles";
-import { Brackets, GroupHeading, LABEL } from "@/shared/components/ui/tech";
+import { Brackets, GroupHeading } from "@/shared/components/ui/tech";
+import { isKhmer, PostFillers } from "@/shared/components/ui/post-tile";
+import { cn } from "@/shared/libs/utils";
+import { PostCoverImage } from "@/app/projects/[slug]/cover";
 import { Reveal } from "./reveal";
 import { at } from "./reveal-at";
 
 export type TopicGroup = [topic: string, posts: IArticle[]];
 
 const UNTAGGED = "general";
-/** Posts listed on the home page; the rest are on /posts. */
+/** Posts on the home page; with the archive cell they fill 2 and 3 column rows. The rest are on /posts. */
 const SHOWN = 5;
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
@@ -34,46 +37,94 @@ function dateParts(value: string | null | undefined) {
     };
 }
 
-/** One entry of the reading list: its date on the left, then title, summary and topic. */
-function PostRow({ article, index }: { article: IArticle; index: number }) {
+/**
+ * One cell of the journal grid: a strip with its number and topic, the cover with the date stamped
+ * over its lower edge, then title, summary, tags and the way in. The whole cell is one link.
+ */
+function PostCard({ article, index }: { article: IArticle; index: number }) {
     const date = dateParts(article.createdAt);
     const minutes = article.stats?.readingMins;
-    const topic = article.tags?.[0]?.tag;
+    const tags = (article.tags ?? []).slice(0, 3);
+    const topic = tags[0]?.tag ?? UNTAGGED;
+    const khmer = isKhmer(article.title);
 
     return (
-        <li className="group relative bg-background transition-colors hover:bg-muted/25">
-            <span aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5 bg-primary opacity-0 transition-opacity group-hover:opacity-100" />
+        <li className="group relative flex bg-background">
+            <span aria-hidden="true" className="absolute inset-x-0 top-0 z-10 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-500 ease-out group-focus-within:scale-x-100 group-hover:scale-x-100 motion-reduce:transition-none" />
             <Link
                 href={`/posts/${encodeURIComponent(article.slug)}`}
-                style={at(4 + index)}
-                className="reveal grid min-h-36 grid-cols-1 content-center gap-3 px-4 py-7 sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:gap-8 sm:px-8 sm:py-8"
+                style={at(3 + index)}
+                className="reveal flex w-full min-w-0 flex-col transition-colors hover:bg-muted/25"
             >
-                {date && (
-                    <time dateTime={article.createdAt} className="flex items-baseline gap-2 font-mono uppercase sm:flex-col sm:items-start sm:gap-1">
-                        <span className="font-display text-3xl leading-none tabular-nums text-foreground sm:text-4xl">{date.day}</span>
-                        <span className="text-[10px] tracking-widest text-muted-foreground">{date.month} {date.year}</span>
-                    </time>
-                )}
-                <span className="flex min-w-0 flex-col gap-2.5">
-                    <span className="text-lg font-bold leading-snug text-foreground group-hover:text-primary sm:text-xl">{article.title}</span>
-                    {article.description && <span className="line-clamp-2 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">{article.description}</span>}
-                    <span className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                        {topic && <span className="border border-border px-1.5">{topic}</span>}
-                        {minutes !== undefined && <span className="tabular-nums">{minutes} min read</span>}
+                <span className="flex h-12 items-center justify-between gap-4 px-5 font-mono text-[11px] uppercase tracking-widest sm:px-6">
+                    <span aria-hidden="true" className="inline-flex h-6 items-center bg-primary px-2 tabular-nums text-primary-foreground">{pad2(index + 1)}</span>
+                    <span className="truncate text-muted-foreground">{topic}</span>
+                </span>
+
+                <span className="relative block aspect-video w-full shrink-0 overflow-hidden border-y border-border bg-muted">
+                    <PostCoverImage
+                        src={article.thumbnail}
+                        alt=""
+                        fallbackLabel={topic}
+                        sizes="(min-width: 1024px) 410px, (min-width: 768px) 50vw, 100vw"
+                        className="transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none"
+                    />
+                </span>
+
+                <span className="flex flex-1 flex-col px-5 pb-6 sm:px-6">
+                    {date && (
+                        <time dateTime={article.createdAt} className="relative -mt-10 flex size-20 shrink-0 flex-col items-center justify-center gap-1.5 border border-border bg-background font-mono uppercase">
+                            <span className="font-display text-3xl leading-none tabular-nums text-foreground">{date.day}</span>
+                            <span className="text-[10px] leading-none text-muted-foreground">{date.month} {date.year}</span>
+                        </time>
+                    )}
+                    <span
+                        lang={khmer ? "km" : undefined}
+                        className={cn("mt-5 line-clamp-2 text-xl font-bold text-foreground transition-colors [text-wrap:balance] group-hover:text-primary", khmer ? "leading-normal" : "leading-snug")}
+                    >
+                        {article.title}
+                    </span>
+                    {article.description && <span className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">{article.description}</span>}
+                    <span className="mb-8 mt-5 flex flex-wrap items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                        {tags.map(({ tag }) => <span key={tag} className="border border-border px-1.5 py-0.5">{tag}</span>)}
+                        {minutes !== undefined && <span className="border border-border px-1.5 py-0.5 tabular-nums">{minutes} min read</span>}
+                    </span>
+                    <span className="mt-auto font-mono text-[11px] uppercase tracking-widest text-foreground">
+                        read post <span aria-hidden="true" className="ml-1 inline-block transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
                     </span>
                 </span>
-                <span aria-hidden="true" className="hidden self-center font-mono text-sm text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary sm:block">→</span>
+            </Link>
+        </li>
+    );
+}
+
+/** The grid's last cell: the way to the full archive. */
+function ArchiveCell({ shown, total }: { shown: number; total: number }) {
+    return (
+        <li className="group relative flex bg-background">
+            <Link
+                href="/posts"
+                style={at(3 + shown)}
+                className="reveal flex min-h-48 w-full flex-col justify-between gap-8 bg-hatch p-5 transition-colors hover:bg-muted/25 sm:p-6"
+            >
+                <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">latest {shown} of {total}</span>
+                <span className="flex flex-col gap-3">
+                    <span className="font-display text-3xl uppercase leading-none text-foreground transition-colors group-hover:text-primary">The archive</span>
+                    <span className="font-mono text-[11px] uppercase tracking-widest text-foreground">
+                        browse all posts <span aria-hidden="true" className="ml-1 inline-block transition-transform group-hover:translate-x-0.5">→</span>
+                    </span>
+                </span>
             </Link>
         </li>
     );
 }
 
 /**
- * The journal: what I write, newest first. A plain headline says what it is, topic chips browse
- * the archive (a search on /posts), and the latest posts follow as dated entries in one framed
- * list, with the way to the full archive at the foot.
+ * The journal: what I write, newest first. A plain headline says what it is, and the latest
+ * posts follow as cards in one framed hairline grid (1 → 2 → 3 columns) that ends with the way to
+ * the full archive.
  */
-export function SectionTopics({ groups, posts, total }: { groups: TopicGroup[]; posts: IArticle[]; total: number }) {
+export function SectionTopics({ posts, total }: { posts: IArticle[]; total: number }) {
     if (!posts.length) {
         return (
             <section aria-labelledby="journal-h" className="pt-10">
@@ -113,35 +164,17 @@ export function SectionTopics({ groups, posts, total }: { groups: TopicGroup[]; 
                             <span aria-hidden="true" className="relative transition-transform duration-300 group-hover:translate-x-0.5">→</span>
                         </Link>
                     </div>
-
-                    {groups.length > 1 && (
-                        <nav aria-label="Browse by topic" style={at(3)} className="reveal flex flex-wrap items-center gap-2">
-                            <span className={`${LABEL} mr-1 text-[10px]`}>topics</span>
-                            {groups.map(([topic, list]) => (
-                                <Link
-                                    key={topic}
-                                    href={`/posts?q=${encodeURIComponent(topic)}`}
-                                    className="inline-flex h-7 items-center gap-2 border border-border px-2.5 font-mono text-[11px] lowercase text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
-                                >
-                                    {topic}
-                                    <span className="tabular-nums text-muted-foreground">{pad2(list.length)}</span>
-                                </Link>
-                            ))}
-                        </nav>
-                    )}
                 </div>
 
                 <div className="relative border border-border">
                     <Brackets size={10} inset={-1} />
-                    <ol aria-label="Latest posts" className="flex flex-col gap-px bg-border">
+                    <ol aria-label="Latest posts" className="grid grid-cols-1 gap-px bg-border md:grid-cols-2 lg:grid-cols-3">
                         {shown.map((post, i) => (
-                            <PostRow key={post.id || post.slug} article={post} index={i} />
+                            <PostCard key={post.id || post.slug} article={post} index={i} />
                         ))}
+                        <ArchiveCell shown={shown.length} total={total} />
+                        <PostFillers count={shown.length + 1} />
                     </ol>
-                    <p className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border px-4 py-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground sm:px-6">
-                        <span>latest {shown.length} of {total}</span>
-                        <Link href="/posts" className="text-foreground/80 transition-colors hover:text-primary">read the archive →</Link>
-                    </p>
                 </div>
             </Reveal>
         </section>
