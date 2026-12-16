@@ -133,27 +133,49 @@ export interface DeckProject {
 
 type Cover = Pick<DeckProject, "slug" | "title" | "thumbnail">;
 
+/** From this width (px) the page's margins have room for the covers; narrower, they run above and below. */
+const WIDE = 1760;
+/** Room (px) the rows above and below ask for, as long as the sheet stays this tall. */
+const ROOM_ROWS = 240;
+const SHEET_MIN = 420;
+/** Between a row and the sheet: its ruler (40px) and some air. Under `ROW_MIN` a row is left out. */
+const ROW_GAP = 56;
+const ROW_MIN = 48;
+
 /**
- * A column of covers beside the sheet, drifting up on the left and down on the right; it stops
- * under the pointer, so a cover can be picked. Only where the page's margin has room for it
- * between the sheet's ruler (64px) and the docked rail (72px, and some air).
+ * Covers drifting by around the sheet; they stop under the pointer, so one can be picked. On wide
+ * screens (`WIDE`) a column on each side, up on the left and down on the right, between the sheet's
+ * ruler (64px) and the docked rail (72px, and some air). Narrower, a row above (leftwards) and one
+ * below (rightwards), as tall as the room the sheet leaves (`--row`, set by the deck).
  */
-function Drift({ covers, side }: { covers: Cover[]; side: "left" | "right" }) {
-    const left = side === "left";
-    // the right one starts halfway down the list, so the two don't show the same covers
-    const from = left ? 0 : Math.ceil(covers.length / 2);
+function Drift({ covers, side }: { covers: Cover[]; side: "left" | "right" | "top" | "bottom" }) {
+    const first = side === "left" || side === "top";
+    const column = side === "left" || side === "right";
+    // the second one starts halfway down the list, so the two don't show the same covers
+    const from = first ? 0 : Math.ceil(covers.length / 2);
     const list = [...covers.slice(from), ...covers.slice(0, from)];
-    // twice over to outgrow a tall screen, and that twice again for the loop
+    // twice over to outgrow a large screen, and that twice again for the loop
     const loop = [...list, ...list, ...list, ...list];
+    const place = {
+        left: "right-full mr-18",
+        right: "left-full ml-18",
+        top: "top-0",
+        bottom: "bottom-0",
+    }[side];
 
     return (
         <div
-            className={`marquee-row absolute inset-y-0 hidden w-[min(12.5rem,calc((100vw-77rem)/2-10rem))] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)] min-[1760px]:block ${left ? "right-full mr-18" : "left-full ml-18"}`}
+            className={`marquee-row absolute overflow-hidden ${place} ${column
+                ? "inset-y-0 hidden w-[min(12.5rem,calc((100vw-77rem)/2-10rem))] [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)] min-[1760px]:block"
+                : "inset-x-0 flex h-(--row) items-center [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)] min-[1760px]:hidden"}`}
         >
-            <div className="marquee-track flex flex-col" style={{ animation: `marquee-y ${list.length * 2 * 7}s linear infinite${left ? "" : " reverse"}` }}>
+            <div
+                className={`marquee-track flex ${column ? "flex-col" : "h-[min(100%-0.75rem,8rem)] w-max"}`}
+                style={{ animation: `${column ? "marquee-y" : "marquee"} ${list.length * 2 * 7}s linear infinite${first ? "" : " reverse"}` }}
+            >
                 {loop.map(({ slug, title, thumbnail }, i) => (
-                    <Link key={i} href={`/projects/${encodeURIComponent(slug)}`} tabIndex={-1} className="group/cover block pb-3">
-                        <span className="relative block aspect-video overflow-hidden border border-border bg-muted opacity-45 transition-[opacity,border-color] duration-300 group-hover/cover:border-primary group-hover/cover:opacity-100">
+                    <Link key={i} href={`/projects/${encodeURIComponent(slug)}`} tabIndex={-1} className={`group/cover block shrink-0 ${column ? "pb-3" : "h-full pr-3"}`}>
+                        <span className={`relative block aspect-video overflow-hidden border border-border bg-muted opacity-45 transition-[opacity,border-color] duration-300 group-hover/cover:border-primary group-hover/cover:opacity-100 ${column ? "" : "h-full"}`}>
                             <PostCoverImage src={thumbnail} alt="" sizes="200px" compactFallback fallbackLabel={title} className="object-top" />
                         </span>
                     </Link>
@@ -169,7 +191,7 @@ function Drift({ covers, side }: { covers: Cover[]; side: "left" | "right" }) {
  * first, behind a lit edge. The scroll picks the project and the cover glides there by itself, so
  * it never stops halfway; the index jumps to a project. Once only the first is left, the panel fades, the letters of its title and summary drop one by one, and the cover drops to
  * meet the grid rising under it, shrinks and crops to the featured cell's shape, and lands exactly on that cell's cover (`[data-dock-target]` in the same section),
- * which takes over. The first cells' parts (`[data-land]`) drop into place along with it. Wide screens get a column of every project's cover drifting by on each side (`Drift`). Decorative: the grid below holds the same projects, so it is hidden from
+ * which takes over. The first cells' parts (`[data-land]`) drop into place along with it. Every project's cover drifts by around the sheet (`Drift`). Decorative: the grid below holds the same projects, so it is hidden from
  * assistive tech and the tab order. Styles are written straight to the DOM, once per frame.
  */
 export function ProjectDeck({ projects, all }: { projects: DeckProject[]; all: Cover[] }) {
@@ -219,7 +241,9 @@ export function ProjectDeck({ projects, all }: { projects: DeckProject[]; all: C
                 delete section.dataset.deck;
                 return;
             }
-            const w = Math.min(stageEl.clientWidth - PANEL - 2 * LINE, (height - ROOM) * RATIO);
+            const rows = window.innerWidth < WIDE;
+            const room = rows ? Math.max(ROOM, Math.min(ROOM_ROWS, height - SHEET_MIN)) : ROOM;
+            const w = Math.min(stageEl.clientWidth - PANEL - 2 * LINE, (height - room) * RATIO);
             const h = w / RATIO;
             // landed, the frame covers the cell the way its image does (`object-cover object-left-top`):
             // scaled to fill it, the overflow cropped off the right or the bottom
@@ -227,6 +251,8 @@ export function ProjectDeck({ projects, all }: { projects: DeckProject[]; all: C
             const cropX = w - target.clientWidth / scale;
             const cropY = h - target.clientHeight / scale;
             const y = Math.round((height - h) / 2);
+            const row = y - ROW_GAP;
+            sidesEl.style.setProperty("--row", `${row < ROW_MIN ? 0 : row}px`);
             frameEl.style.width = `${w}px`;
             frameEl.style.height = `${h}px`;
             sheetEl.style.top = `${y - LINE}px`;
@@ -380,6 +406,8 @@ export function ProjectDeck({ projects, all }: { projects: DeckProject[]; all: C
                 <div ref={sides}>
                     <Drift covers={all} side="left" />
                     <Drift covers={all} side="right" />
+                    <Drift covers={all} side="top" />
+                    <Drift covers={all} side="bottom" />
                 </div>
                 {/* the sheet: its left is the frame's place, the panel fills the rest */}
                 <div ref={sheet} className="absolute inset-x-0 border border-border bg-background">
