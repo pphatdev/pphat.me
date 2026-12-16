@@ -40,7 +40,10 @@ const API_TIMEOUT_MS = 10_000;
 /** How long (ms) the index waits for an uncached API reply: crawlers and audits drop slow fetches. */
 const INDEX_WAIT_MS = 1_000;
 
-/** The index's opening: who this is, then the pages that aren't posts or projects. */
+/**
+ * The index's opening: who this is, then the pages that aren't posts or projects.
+ * Social profiles are facts here, not links to fetch: LinkedIn refuses crawlers, so a link fails audits.
+ */
 const INDEX_HEAD = `# ${SITE_NAME}
 
 > ${SITE_DESCRIPTION}
@@ -53,6 +56,7 @@ Every link ending in .md is the full page in plain Markdown.
 - Location: Phnom Penh, Cambodia
 - Services: Website building and SEO
 - Contact: ${SITE_URL}/contact
+- Profiles: ${SOCIAL_PROFILES.join(', ')}
 
 ## Pages
 
@@ -68,7 +72,6 @@ const INDEX_FOOT = `## Optional
 - [Posts feed](${SITE_URL}/blogs/rss.xml): RSS of every post
 - [Projects feed](${SITE_URL}/projects/rss.xml): RSS of every project
 - [Sitemap](${SITE_URL}/sitemap-index.xml): Every page
-${SOCIAL_PROFILES.map((url) => `- [${new URL(url).host.replace(/^www\./, '')}](${url}): Profile`).join('\n')}
 `;
 
 /** For when the API is slow or down: the index pages stand in for the lists. */
