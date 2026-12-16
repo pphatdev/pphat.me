@@ -27,6 +27,11 @@ export function parseApiDate(value: string | null | undefined): Date | null {
     return Number.isNaN(date.getTime()) ? null : date;
 }
 
+/** When readers could first see a post: its schedule, else its creation (a draft can be days older). */
+export function publishedAt(post: { createdAt?: string | null; publishAt?: string | null }): string | undefined {
+    return post.publishAt || post.createdAt || undefined;
+}
+
 /** ISO 8601 form of an API timestamp, for JSON-LD and Open Graph. */
 export function isoDate(value: string | null | undefined): string | undefined {
     return parseApiDate(value)?.toISOString();

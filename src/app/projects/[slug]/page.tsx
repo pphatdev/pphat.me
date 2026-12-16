@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import React, { cache, Suspense } from 'react';
 
 import { safeSegment, upstream } from '@/app/api/lib/client';
-import { authorAvatar, authorHref } from '@/shared/libs/author';
+import { authorAvatar, authorHref, canonicalAuthor } from '@/shared/libs/author';
 import { getSkill } from '@/shared/libs/brands';
 import { slugFromNavigation } from '@/shared/libs/content';
 import { OG_IMAGES, resolveSocialImage, SITE_NAME, SITE_URL, twitterBase } from '@/shared/seo/site';
@@ -110,8 +110,8 @@ export async function generateMetadata(props: Params): Promise<Metadata> {
             types: { 'text/markdown': `${canonical}/llms.txt` },
         },
         authors: data.contributors?.length
-            ? data.contributors.map((author) => ({ name: author.name, url: author.url }))
-            : [{ name: appName, url: SITE_URL }],
+            ? data.contributors.map(canonicalAuthor).map((author) => ({ name: author.name, url: authorHref(author) ?? undefined }))
+            : [{ name: appName, url: `${SITE_URL}/about` }],
         // openGraph replaces the layout's object wholesale, so repeat site fields.
         openGraph: {
             title: data.title,
@@ -322,6 +322,7 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
 
     const contributors: Credit[] = (data.contributors ?? [])
         .filter((c) => !!c.name)
+        .map(canonicalAuthor)
         .map((c, i) => ({ key: `c${c.id ?? i}`, name: c.name, avatar: authorAvatar(c), href: authorHref(c) ?? undefined }));
 
     return (

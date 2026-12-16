@@ -1,6 +1,23 @@
 import { appName, appPositions } from '@/shared/data';
 import { OG_IMAGES, SITE_DESCRIPTION, SITE_EMAIL, SITE_URL, SOCIAL_PROFILES } from './site';
-import { isoDate } from './content';
+import { isoDate, publishedAt } from './content';
+import { coverImages } from './covers';
+import { authorHref, canonicalAuthor, isSiteOwner, postAuthors, type AuthorLike } from '@/shared/libs/author';
+
+/**
+ * The site's owner, named and linked wherever they are referenced: Google reads an author's name and
+ * profile page from the article itself. The `@id` ties it to the full Person in SiteStructuredData.
+ */
+const OWNER = { '@type': 'Person', '@id': `${SITE_URL}/#person`, name: appName, url: `${SITE_URL}/about` };
+
+/** Everyone credited, one Person each; the owner alone when nobody is. */
+function people(credited: AuthorLike[]) {
+    if (!credited.length) return [OWNER];
+    return credited.map((person) => {
+        if (isSiteOwner(person)) return OWNER;
+        return { '@type': 'Person', name: person.name, url: authorHref(person) ?? undefined };
+    });
+}
 
 const KHMER_RE = /[\u1780-\u17FF]/;
 
@@ -13,11 +30,8 @@ export function SiteStructuredData() {
         '@context': 'https://schema.org',
         '@graph': [
             {
-                '@type': 'Person',
-                '@id': `${SITE_URL}/#person`,
-                name: appName,
+                ...OWNER,
                 alternateName: ['Leat Sophat', 'PPhat', 'pphatdev'],
-                url: SITE_URL,
                 email: `mailto:${SITE_EMAIL}`,
                 description: SITE_DESCRIPTION,
                 image: {
@@ -58,7 +72,7 @@ export function SiteStructuredData() {
                 alternateName: ['pphat.me', 'PPhat'],
                 description: SITE_DESCRIPTION,
                 inLanguage: ['en', 'km'],
-                publisher: { '@id': `${SITE_URL}/#person` },
+                publisher: OWNER,
                 potentialAction: {
                     '@type': 'SearchAction',
                     target: {
@@ -114,8 +128,10 @@ interface PostLike {
     updatedAt?: string | null;
     content?: string | null;
     tags?: { tag: string }[] | null;
-    authors?: { name: string; url?: string }[] | null;
-    owner?: { name: string | null } | null;
+    publishAt?: string | null;
+    authors?: AuthorLike[] | null;
+    owner?: { id?: string; name: string | null; avatar?: string | null } | null;
+    contributors?: { id: string; name: string | null; avatar: string | null }[] | null;
     stats?: { readingMins?: number } | null;
 }
 
@@ -126,11 +142,11 @@ interface PostLike {
 export function postStructuredData(post: PostLike, keywords: string[]) {
     const url = `${SITE_URL}/posts/${encodeURIComponent(post.slug)}`;
     const imageUrl = absoluteUrl(post.thumbnail?.trim() || OG_IMAGES.posts.url);
-    const authors = post.authors?.length
-        ? post.authors.map((a) => ({ '@type': 'Person', name: a.name, ...(a.url ? { url: a.url } : {}) }))
-        : post.owner?.name
-            ? [{ '@type': 'Person', name: post.owner.name }]
-            : [{ '@id': `${SITE_URL}/#person` }];
+    // the same people the page credits, see Credits
+    const contributors = (post.contributors ?? [])
+        .filter((c) => c.name && c.id !== post.owner?.id)
+        .map((c) => ({ name: c.name as string, avatarUrl: c.avatar }));
+    const published = isoDate(publishedAt(post));
     const words = post.content ? post.content.trim().split(/\s+/).filter(Boolean).length : undefined;
     const inLanguage = KHMER_RE.test(post.title) ? 'km' : 'en';
 
@@ -142,14 +158,15 @@ export function postStructuredData(post: PostLike, keywords: string[]) {
                 '@id': `${url}#article`,
                 mainEntityOfPage: { '@type': 'WebPage', '@id': url },
                 url,
-                headline: post.title.slice(0, 110),
+                headline: post.title,
                 description: post.description || undefined,
-                image: [imageUrl],
+                image: [imageUrl, ...coverImages(post)],
                 thumbnailUrl: imageUrl,
-                datePublished: isoDate(post.createdAt),
-                dateModified: isoDate(post.updatedAt) ?? isoDate(post.createdAt),
-                author: authors,
-                publisher: { '@id': `${SITE_URL}/#person` },
+                datePublished: published,
+                dateModified: isoDate(post.updatedAt) ?? published,
+                author: people(postAuthors(post)),
+                contributor: contributors.length ? people(contributors) : undefined,
+                publisher: OWNER,
                 isPartOf: { '@id': `${SITE_URL}/#website` },
                 inLanguage,
                 keywords: keywords.length ? keywords.join(', ') : undefined,
@@ -173,7 +190,7 @@ interface ProjectLike {
     thumbnail?: string | null;
     createdAt?: string | null;
     updatedAt?: string | null;
-    contributors?: { name: string; url?: string }[] | null;
+    contributors?: AuthorLike[] | null;
     details?: {
         repoUrl?: string | null;
         demoUrl?: string | null;
@@ -187,9 +204,7 @@ interface ProjectLike {
 export function projectStructuredData(project: ProjectLike, keywords: string[]) {
     const url = `${SITE_URL}/projects/${encodeURIComponent(project.slug)}`;
     const imageUrl = absoluteUrl(project.thumbnail?.trim() || OG_IMAGES.projects.url);
-    const authors = project.contributors?.length
-        ? project.contributors.map((c) => ({ '@type': 'Person', name: c.name, ...(c.url ? { url: c.url } : {}) }))
-        : [{ '@id': `${SITE_URL}/#person` }];
+    const authors = people((project.contributors ?? []).map(canonicalAuthor));
     const hasRepo = Boolean(project.details?.repoUrl && /^https?:\/\//i.test(project.details.repoUrl));
     const demoUrl = project.details?.demoUrl && /^https?:\/\//i.test(project.details.demoUrl)
         ? project.details.demoUrl
@@ -213,7 +228,7 @@ export function projectStructuredData(project: ProjectLike, keywords: string[]) 
                 dateModified: isoDate(project.updatedAt) ?? isoDate(project.createdAt),
                 author: authors,
                 creator: authors,
-                publisher: { '@id': `${SITE_URL}/#person` },
+                publisher: OWNER,
                 isPartOf: { '@id': `${SITE_URL}/#website` },
                 inLanguage: KHMER_RE.test(project.title) ? 'km' : 'en',
                 keywords: keywords.length ? keywords.join(', ') : undefined,
@@ -243,7 +258,7 @@ export function profilePageStructuredData(description: string) {
                 name: `About ${appName}`,
                 description,
                 primaryImageOfPage: absoluteUrl(OG_IMAGES.about.url),
-                mainEntity: { '@id': `${SITE_URL}/#person` },
+                mainEntity: OWNER,
                 isPartOf: { '@id': `${SITE_URL}/#website` },
             },
             breadcrumbs([
@@ -267,7 +282,7 @@ export function contactPageStructuredData(description: string) {
                 name: `Contact ${appName}`,
                 description,
                 primaryImageOfPage: absoluteUrl(OG_IMAGES.contact.url),
-                mainEntity: { '@id': `${SITE_URL}/#person` },
+                mainEntity: OWNER,
                 isPartOf: { '@id': `${SITE_URL}/#website` },
             },
             breadcrumbs([

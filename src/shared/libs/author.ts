@@ -7,6 +7,8 @@
  * fallback below keeps the blog correct whichever side deploys first.
  */
 
+import { SITE_NAME, SITE_URL } from '@/shared/seo/site';
+
 export interface AuthorLike {
     name: string;
     profile?: string | null;
@@ -29,6 +31,46 @@ function httpUrl(value: string | null | undefined): URL | null {
 function githubUser(url: URL | null): string | null {
     if (!url || url.hostname !== 'github.com') return null;
     return /^\/([A-Za-z0-9-]+)(?:\.png)?\/?$/.exec(url.pathname)?.[1] ?? null;
+}
+
+/** Names and accounts of the site's owner. The name alone isn't proof: members pick their own. */
+const OWNER_NAMES = new Set(['leatsophat', 'pphat', 'pphatdev']);
+const OWNER_GITHUB = { user: 'pphatdev', id: '65520537' };
+
+/**
+ * @description Whether a credited person is the site's owner: one of their names, backed by a link
+ * to this site or their GitHub picture.
+ * @param { AuthorLike } author The author
+ * @returns { boolean }
+ */
+export function isSiteOwner(author: AuthorLike): boolean {
+    if (!OWNER_NAMES.has(author.name.toLowerCase().replace(/[^a-z]/g, ''))) return false;
+    const avatar = httpUrl(author.avatarUrl) ?? httpUrl(author.profile);
+    return httpUrl(author.url)?.origin === new URL(SITE_URL).origin
+        || githubUser(avatar) === OWNER_GITHUB.user
+        || (avatar?.hostname === 'avatars.githubusercontent.com' && avatar.pathname === `/u/${OWNER_GITHUB.id}`);
+}
+
+/**
+ * @description The owner under one name, linked to the about page, whichever account or author
+ * profile they used; anyone else unchanged. Pages and structured data must agree on both.
+ * @param { AuthorLike } author The author
+ * @returns { AuthorLike }
+ */
+export function canonicalAuthor<T extends AuthorLike>(author: T): T {
+    return isSiteOwner(author) ? { ...author, name: SITE_NAME, url: `${SITE_URL}/about` } : author;
+}
+
+/**
+ * @description A post's authors: the profiles attached to it, else the account that owns it.
+ * @returns { AuthorLike[] }
+ */
+export function postAuthors(post: {
+    authors?: AuthorLike[] | null;
+    owner?: { name: string | null; avatar?: string | null } | null;
+}): AuthorLike[] {
+    if (post.authors?.length) return post.authors.map(canonicalAuthor);
+    return post.owner?.name ? [canonicalAuthor({ name: post.owner.name, avatarUrl: post.owner.avatar })] : [];
 }
 
 /**

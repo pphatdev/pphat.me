@@ -14,11 +14,11 @@ import { Credits } from './credits';
 import { getMarkdownHeadings, MarkdownRenderer } from '@/shared/extension/markdown/renderer';
 import { PostCoverImage } from '../../projects/[slug]/cover'; // Reusing cover component
 import { IArticleDetailResponse } from '@/shared/interfaces/articles';
-import { appName } from '@/shared/data';
+import { authorHref, postAuthors } from '@/shared/libs/author';
 import { ADMIN_URL } from '@/shared/libs/constants';
 import { slugFromNavigation } from '@/shared/libs/content';
 import { OG_IMAGES, resolveSocialImage, SITE_NAME, SITE_URL, twitterBase } from '@/shared/seo/site';
-import { isoDate, itemKeywords } from '@/shared/seo/content';
+import { isoDate, itemKeywords, publishedAt } from '@/shared/seo/content';
 import { JsonLd, postStructuredData } from '@/shared/seo/structured-data';
 
 interface Params {
@@ -36,11 +36,7 @@ export async function generateMetadata(props: Params): Promise<Metadata> {
 
     const canonical = `/posts/${encodeURIComponent(data.slug)}`;
     const social = resolveSocialImage(data.thumbnail, data.title, OG_IMAGES.posts);
-    const ogAuthors = data.authors?.length
-        ? data.authors.map((author) => author.name)
-        : data.owner?.name
-            ? [data.owner.name]
-            : [SITE_NAME];
+    const authors = postAuthors(data);
 
     return {
         title: data.title,
@@ -52,11 +48,9 @@ export async function generateMetadata(props: Params): Promise<Metadata> {
             types: { 'text/markdown': `${canonical}/llms.txt` },
         },
         // Author profiles, else the post's owner (a member's own post), else the site.
-        authors: data.authors?.length
-            ? data.authors.map((author) => ({ name: author.name, url: author.url }))
-            : data.owner?.name
-                ? [{ name: data.owner.name }]
-                : [{ name: appName, url: SITE_URL }],
+        authors: authors.length
+            ? authors.map((author) => ({ name: author.name, url: authorHref(author) ?? undefined }))
+            : [{ name: SITE_NAME, url: `${SITE_URL}/about` }],
         // openGraph replaces the layout's object wholesale, so repeat site fields.
         openGraph: {
             title: data.title,
@@ -65,9 +59,9 @@ export async function generateMetadata(props: Params): Promise<Metadata> {
             url: canonical,
             siteName: SITE_NAME,
             locale: 'en_US',
-            publishedTime: isoDate(data.createdAt),
+            publishedTime: isoDate(publishedAt(data)),
             modifiedTime: isoDate(data.updatedAt),
-            authors: ogAuthors,
+            authors: authors.length ? authors.map((author) => author.name) : [SITE_NAME],
             tags: data.tags?.map((tag) => tag.tag),
             section: data.tags?.[0]?.tag,
             images: [social.og],
@@ -146,7 +140,7 @@ async function BlogContent({ params }: { params: Promise<{ slug: string }> }) {
     // Posts written with # headings get their h1s listed, as the counter numbers them.
     const h2 = getMarkdownHeadings(data.content ?? '');
     const headings = h2.length ? h2 : getMarkdownHeadings(data.content ?? '', 1);
-    const published = formatDate(data.createdAt);
+    const published = formatDate(publishedAt(data));
     const updated = formatDate(data.updatedAt);
     // Khmer stacks vowels and subscripts above and below the line: give it room, and tag it for screen readers.
     const khmerTitle = /[\u1780-\u17FF]/.test(data.title);
@@ -215,8 +209,8 @@ async function BlogContent({ params }: { params: Promise<{ slug: string }> }) {
                             <Readouts
                                 size='md'
                                 items={[
-                                    { label: 'published', value: published ? <time dateTime={data.createdAt}>{published}</time> : '—' },
-                                    { label: 'updated', value: updated ? <time dateTime={data.updatedAt}>{updated}</time> : '—' },
+                                    { label: 'published', value: published ? <time dateTime={isoDate(publishedAt(data))}>{published}</time> : '—' },
+                                    { label: 'updated', value: updated ? <time dateTime={isoDate(data.updatedAt)}>{updated}</time> : '—' },
                                     { label: 'reading', value: data.stats?.readingMins !== undefined ? `${data.stats.readingMins} min` : '—' },
                                     { label: 'sections', value: headings.length ? String(headings.length).padStart(2, '0') : '—' },
                                 ]}
