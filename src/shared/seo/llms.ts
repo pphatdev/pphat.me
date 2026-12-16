@@ -38,7 +38,14 @@ const INDEX_HEAD = `# ${SITE_NAME}
 
 > ${SITE_DESCRIPTION}
 
-Also known as PPhat (pphatdev). Offers website building and SEO as services. Links ending in llms.txt are plain Markdown versions of the pages.
+Every link ending in llms.txt is the full page in plain Markdown.
+
+- Website: ${SITE_URL}
+- Also known as: PPhat, pphatdev
+- Role: Senior Front-end Developer and UI/UX Designer
+- Location: Phnom Penh, Cambodia
+- Services: Website building and SEO
+- Contact: ${SITE_URL}/contact
 
 ## Pages
 
