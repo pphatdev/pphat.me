@@ -107,7 +107,7 @@ export async function generateMetadata(props: Params): Promise<Metadata> {
         keywords: itemKeywords(data),
         alternates: {
             canonical,
-            types: { 'text/markdown': `${canonical}/llms.txt` },
+            types: { 'text/markdown': `${canonical}.md` },
         },
         authors: data.contributors?.length
             ? data.contributors.map(canonicalAuthor).map((author) => ({ name: author.name, url: authorHref(author) ?? undefined }))

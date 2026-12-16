@@ -24,6 +24,13 @@ const nextConfig: NextConfig = {
             },
         ];
     },
+    // a page's Markdown twin, at the page's address plus .md (llmstxt.org)
+    async rewrites() {
+        return [
+            { source: '/:page(about|contact|services).md', destination: '/:page/llms.txt' },
+            { source: '/:section(posts|projects)/:slug.md', destination: '/:section/:slug/llms.txt' },
+        ];
+    },
     async redirects() {
         return [
             {
