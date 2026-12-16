@@ -91,6 +91,24 @@ export const SOCIAL_PROFILES = [
     'https://x.com/pphatdev',
 ];
 
+export const ORG_NAME = 'PPhat Labs';
+
+export const ORG_ALTERNATE_NAMES = ["PPhat's Labs", 'pphatlabs'];
+
+export const ORG_DESCRIPTION =
+    'Independent front-end engineering, UI/UX design, and open-source software studio founded by LEAT Sophat in Phnom Penh, Cambodia.';
+
+/** 512×512 dark mark on transparent background: meets Google's ≥112×112 and light-background logo guidelines. */
+export const ORG_LOGO = {
+    url: '/assets/logo/logo-transparent-light-mode.png',
+    width: 512,
+    height: 512,
+} as const;
+
+export const ORG_SOCIAL_PROFILES = [
+    'https://github.com/pphatlabs',
+];
+
 export const TWITTER_HANDLE = '@pphatdev';
 
 /**

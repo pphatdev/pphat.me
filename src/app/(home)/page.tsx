@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { OG_IMAGES, openGraphBase, SITE_DESCRIPTION, SITE_TITLE, twitterBase } from "@/shared/seo/site";
+import { JsonLd, organizationStructuredData } from "@/shared/seo/structured-data";
 import { ContentRulers } from "@/shared/components/tech/ContentRulers";
 import { HeroSection } from "./hero";
 import { SectionAbout } from "./about";
@@ -60,25 +61,28 @@ export default async function Home() {
     ).map(([title, mark]) => (mark.length === 2 ? { title, monogram: mark } : getSkill(title, mark)));
 
     return (
-        <main className="relative flex-1">
-            <HeroSection posts={posts.items} totalPosts={posts.total} role={role} agents={agents} stack={stackItems} />
-            <SectionWorkflow agents={agents} />
-            <SectionStack agents={agents} />
-            <SectionAbout totalPosts={posts.total} topics={groups.map(([topic]) => topic)} role={role} />
-            <SectionServices />
-            <article className="relative mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
-                <ContentRulers />
-                <div id="journal" className="scroll-mt-20">
-                    <SectionTopics posts={posts.items} total={posts.total} />
-                </div>
-            </article>
-            <SectionProjects projects={projects.items} total={projects.total} />
-            {/* top padding is small: SectionExperience brings its own pt-10. No rulers here: the
-                roadmap breaks out past the column into their space. */}
-            <article className="relative mx-auto w-full max-w-7xl px-4 pb-12 pt-2 sm:px-6 sm:pb-16 sm:pt-6">
-                <SectionExperience experiences={experiencesData} />
-            </article>
-        </main>
+        <>
+            <JsonLd data={organizationStructuredData()} />
+            <main className="relative flex-1">
+                <HeroSection posts={posts.items} totalPosts={posts.total} role={role} agents={agents} stack={stackItems} />
+                <SectionWorkflow agents={agents} />
+                <SectionStack agents={agents} />
+                <SectionAbout totalPosts={posts.total} topics={groups.map(([topic]) => topic)} role={role} />
+                <SectionServices />
+                <article className="relative mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
+                    <ContentRulers />
+                    <div id="journal" className="scroll-mt-20">
+                        <SectionTopics posts={posts.items} total={posts.total} />
+                    </div>
+                </article>
+                <SectionProjects projects={projects.items} total={projects.total} />
+                {/* top padding is small: SectionExperience brings its own pt-10. No rulers here: the
+                    roadmap breaks out past the column into their space. */}
+                <article className="relative mx-auto w-full max-w-7xl px-4 pb-12 pt-2 sm:px-6 sm:pb-16 sm:pt-6">
+                    <SectionExperience experiences={experiencesData} />
+                </article>
+            </main>
+        </>
     );
 }
 

@@ -1,5 +1,16 @@
 import { appName, appPositions } from '@/shared/data';
-import { OG_IMAGES, SITE_DESCRIPTION, SITE_EMAIL, SITE_URL, SOCIAL_PROFILES } from './site';
+import {
+    OG_IMAGES,
+    ORG_ALTERNATE_NAMES,
+    ORG_DESCRIPTION,
+    ORG_LOGO,
+    ORG_NAME,
+    ORG_SOCIAL_PROFILES,
+    SITE_DESCRIPTION,
+    SITE_EMAIL,
+    SITE_URL,
+    SOCIAL_PROFILES,
+} from './site';
 import { isoDate, publishedAt } from './content';
 import { coverImages } from './covers';
 import { authorHref, canonicalAuthor, isSiteOwner, postAuthors, type AuthorLike } from '@/shared/libs/author';
@@ -9,6 +20,23 @@ import { authorHref, canonicalAuthor, isSiteOwner, postAuthors, type AuthorLike 
  * profile page from the article itself. The `@id` ties it to the full Person in SiteStructuredData.
  */
 const OWNER = { '@type': 'Person', '@id': `${SITE_URL}/#person`, name: appName, url: `${SITE_URL}/about` };
+
+/**
+ * The publishing organization, named and given its logo wherever it is referenced as publisher.
+ * The `@id` ties it to the full Organization on the home page (per Google's Organization guide).
+ */
+const ORG = {
+    '@type': 'Organization',
+    '@id': `${SITE_URL}/#organization`,
+    name: ORG_NAME,
+    url: SITE_URL,
+    logo: {
+        '@type': 'ImageObject',
+        url: `${SITE_URL}${ORG_LOGO.url}`,
+        width: ORG_LOGO.width,
+        height: ORG_LOGO.height,
+    },
+};
 
 /** Everyone credited, one Person each; the owner alone when nobody is. */
 function people(credited: AuthorLike[]) {
@@ -46,6 +74,7 @@ export function SiteStructuredData() {
                     name: 'TURBOTECH',
                     url: 'https://turbotech.com.kh/',
                 },
+                affiliation: { '@id': ORG['@id'] },
                 knowsAbout: [
                     'Front-end Development',
                     'UI/UX Design',
@@ -69,10 +98,10 @@ export function SiteStructuredData() {
                 '@id': `${SITE_URL}/#website`,
                 url: SITE_URL,
                 name: appName,
-                alternateName: ['pphat.me', 'PPhat'],
+                alternateName: ['pphat.me', 'PPhat', ORG_NAME],
                 description: SITE_DESCRIPTION,
                 inLanguage: ['en', 'km'],
-                publisher: OWNER,
+                publisher: ORG,
                 potentialAction: {
                     '@type': 'SearchAction',
                     target: {
@@ -86,6 +115,40 @@ export function SiteStructuredData() {
     };
 
     return <JsonLd data={graph} />;
+}
+
+/**
+ * Full Organization JSON-LD for the home page, following Google's Organization guide:
+ * placed once on `/` rather than every page, and linked from site-wide publisher references via `@id`.
+ */
+export function organizationStructuredData() {
+    return {
+        '@context': 'https://schema.org',
+        ...ORG,
+        alternateName: ORG_ALTERNATE_NAMES,
+        description: ORG_DESCRIPTION,
+        image: {
+            '@type': 'ImageObject',
+            url: `${SITE_URL}${OG_IMAGES.home.url}`,
+            width: OG_IMAGES.home.width,
+            height: OG_IMAGES.home.height,
+        },
+        email: SITE_EMAIL,
+        founder: OWNER,
+        address: {
+            '@type': 'PostalAddress',
+            addressLocality: 'Phnom Penh',
+            addressCountry: 'KH',
+        },
+        contactPoint: {
+            '@type': 'ContactPoint',
+            contactType: 'customer support',
+            email: SITE_EMAIL,
+            url: `${SITE_URL}/contact`,
+            availableLanguage: ['English', 'Khmer'],
+        },
+        sameAs: ORG_SOCIAL_PROFILES,
+    };
 }
 
 /** Render any JSON-LD object; "<" is escaped so content can't close the tag. */
@@ -166,7 +229,7 @@ export function postStructuredData(post: PostLike, keywords: string[]) {
                 dateModified: isoDate(post.updatedAt) ?? published,
                 author: people(postAuthors(post)),
                 contributor: contributors.length ? people(contributors) : undefined,
-                publisher: OWNER,
+                publisher: ORG,
                 isPartOf: { '@id': `${SITE_URL}/#website` },
                 inLanguage,
                 keywords: keywords.length ? keywords.join(', ') : undefined,
@@ -228,7 +291,7 @@ export function projectStructuredData(project: ProjectLike, keywords: string[]) 
                 dateModified: isoDate(project.updatedAt) ?? isoDate(project.createdAt),
                 author: authors,
                 creator: authors,
-                publisher: OWNER,
+                publisher: ORG,
                 isPartOf: { '@id': `${SITE_URL}/#website` },
                 inLanguage: KHMER_RE.test(project.title) ? 'km' : 'en',
                 keywords: keywords.length ? keywords.join(', ') : undefined,
