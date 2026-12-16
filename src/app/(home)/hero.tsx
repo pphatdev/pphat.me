@@ -1,4 +1,5 @@
 import { publishedAt } from "@/shared/seo/content";
+import { SPEAKABLE } from "@/shared/seo/structured-data";
 import Link from "next/link";
 import { appName } from "@/shared/data";
 import { IArticle } from "@/shared/interfaces/articles";
@@ -71,7 +72,7 @@ export function HeroSection({ posts, totalPosts, role, agents, stack }: {
                             {/* the first line cycles through HEADLINE_FIRST, letter by letter */}
                             <RotatingWords words={HEADLINE_FIRST} /> Build it. <span className="text-primary">Ship it.</span>
                         </h1>
-                        <p className="max-w-md text-base leading-relaxed text-muted-foreground sm:text-[17px]">
+                        <p className={`${SPEAKABLE.summary} max-w-md text-base leading-relaxed text-muted-foreground sm:text-[17px]`}>
                             I&apos;m <b className="font-semibold text-foreground">PPhat</b>, a senior front-end developer and UI/UX designer in Phnom Penh, Cambodia.{" "}
                             {years} years taking products from Figma to production with <Kw>React</Kw>, <Kw>Next.js</Kw>, <Kw>TypeScript</Kw> and{" "}
                             <Kw>Laravel</Kw>, and writing up what I learn along the way.

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { OG_IMAGES, openGraphBase, SITE_DESCRIPTION, SITE_TITLE, twitterBase } from "@/shared/seo/site";
-import { JsonLd, organizationStructuredData } from "@/shared/seo/structured-data";
+import { homeStructuredData, JsonLd } from "@/shared/seo/structured-data";
 import { ContentRulers } from "@/shared/components/tech/ContentRulers";
 import { HeroSection } from "./hero";
 import { SectionAbout } from "./about";
@@ -62,7 +62,7 @@ export default async function Home() {
 
     return (
         <>
-            <JsonLd data={organizationStructuredData()} />
+            <JsonLd data={homeStructuredData()} />
             <main className="relative flex-1">
                 <HeroSection posts={posts.items} totalPosts={posts.total} role={role} agents={agents} stack={stackItems} />
                 <SectionWorkflow agents={agents} />

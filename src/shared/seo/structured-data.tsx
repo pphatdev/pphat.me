@@ -8,6 +8,7 @@ import {
     ORG_SOCIAL_PROFILES,
     SITE_DESCRIPTION,
     SITE_EMAIL,
+    SITE_TITLE,
     SITE_URL,
     SOCIAL_PROFILES,
 } from './site';
@@ -118,12 +119,27 @@ export function SiteStructuredData() {
 }
 
 /**
- * Full Organization JSON-LD for the home page, following Google's Organization guide:
- * placed once on `/` rather than every page, and linked from site-wide publisher references via `@id`.
+ * Class names shared by page markup and `SpeakableSpecification.cssSelector`, so selectors
+ * stay pinned to visible headline/summary blocks (~20–30s of spoken text).
  */
-export function organizationStructuredData() {
+export const SPEAKABLE = {
+    headline: 'speakable-headline',
+    summary: 'speakable-summary',
+} as const;
+
+/**
+ * SpeakableSpecification (Google Beta): only attach to `Article` (incl. `BlogPosting`) or
+ * `WebPage` subtypes, targeting concise, visible headline/summary elements.
+ */
+function speakable(cssSelector: string[]) {
     return {
-        '@context': 'https://schema.org',
+        '@type': 'SpeakableSpecification',
+        cssSelector,
+    };
+}
+
+function organizationNode() {
+    return {
         ...ORG,
         alternateName: ORG_ALTERNATE_NAMES,
         description: ORG_DESCRIPTION,
@@ -148,6 +164,40 @@ export function organizationStructuredData() {
             availableLanguage: ['English', 'Khmer'],
         },
         sameAs: ORG_SOCIAL_PROFILES,
+    };
+}
+
+/**
+ * Full Organization JSON-LD for the home page, following Google's Organization guide:
+ * placed once on `/` rather than every page, and linked from site-wide publisher references via `@id`.
+ */
+export function organizationStructuredData() {
+    return {
+        '@context': 'https://schema.org',
+        ...organizationNode(),
+    };
+}
+
+/** Home page JSON-LD: full Organization + WebPage with Speakable targeting the hero intro. */
+export function homeStructuredData() {
+    return {
+        '@context': 'https://schema.org',
+        '@graph': [
+            organizationNode(),
+            {
+                '@type': 'WebPage',
+                '@id': `${SITE_URL}/#webpage`,
+                url: SITE_URL,
+                name: SITE_TITLE,
+                description: SITE_DESCRIPTION,
+                inLanguage: 'en',
+                isPartOf: { '@id': `${SITE_URL}/#website` },
+                about: { '@id': OWNER['@id'] },
+                publisher: { '@id': ORG['@id'] },
+                primaryImageOfPage: `${SITE_URL}${OG_IMAGES.home.url}`,
+                speakable: speakable([`.${SPEAKABLE.summary}`]),
+            },
+        ],
     };
 }
 
@@ -236,6 +286,10 @@ export function postStructuredData(post: PostLike, keywords: string[]) {
                 articleSection: post.tags?.[0]?.tag || undefined,
                 wordCount: words,
                 timeRequired: post.stats?.readingMins ? `PT${post.stats.readingMins}M` : undefined,
+                speakable: speakable([
+                    `.${SPEAKABLE.headline}`,
+                    ...(post.description?.trim() ? [`.${SPEAKABLE.summary}`] : []),
+                ]),
             },
             breadcrumbs([
                 { name: 'Home', url: SITE_URL },
@@ -280,7 +334,14 @@ export function projectStructuredData(project: ProjectLike, keywords: string[]) 
             {
                 '@type': hasRepo ? 'SoftwareSourceCode' : 'CreativeWork',
                 '@id': `${url}#project`,
-                mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+                mainEntityOfPage: {
+                    '@type': 'WebPage',
+                    '@id': url,
+                    speakable: speakable([
+                        `.${SPEAKABLE.headline}`,
+                        ...(project.description?.trim() ? [`.${SPEAKABLE.summary}`] : []),
+                    ]),
+                },
                 name: project.title,
                 headline: project.title.slice(0, 110),
                 description: project.description || undefined,
@@ -361,6 +422,7 @@ export function profilePageStructuredData(description: string, faqs: FaqItem[] =
                 primaryImageOfPage: absoluteUrl(OG_IMAGES.about.url),
                 mainEntity: OWNER,
                 isPartOf: { '@id': `${SITE_URL}/#website` },
+                speakable: speakable([`.${SPEAKABLE.summary}`]),
             },
             ...(faqs.length ? [faqPageNode(faqs, '/about')] : []),
             breadcrumbs([
@@ -402,12 +464,14 @@ export function collectionPageStructuredData({
     description,
     image,
     items = [],
+    speakableSelectors = [],
 }: {
     name: string;
     path: string;
     description: string;
     image: string;
     items?: { name: string; url: string }[];
+    speakableSelectors?: string[];
 }) {
     const url = `${SITE_URL}${path}`;
     return {
@@ -421,6 +485,7 @@ export function collectionPageStructuredData({
                 description,
                 primaryImageOfPage: absoluteUrl(image),
                 isPartOf: { '@id': `${SITE_URL}/#website` },
+                ...(speakableSelectors.length ? { speakable: speakable(speakableSelectors) } : {}),
                 ...(items.length
                     ? {
                         mainEntity: {
