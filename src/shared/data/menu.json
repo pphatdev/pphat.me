@@ -5,6 +5,10 @@
             "link": "/"
         },
         {
+            "name": "Services",
+            "link": "/services"
+        },
+        {
             "name": "Posts",
             "link": "/posts"
         },
