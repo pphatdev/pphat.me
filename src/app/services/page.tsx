@@ -14,7 +14,7 @@ import { Brackets, GroupHeading, LABEL, Readouts, TitleStrip } from "@/shared/co
 import { getSkill } from "@/shared/libs/brands";
 import { cn } from "@/shared/libs/utils";
 import { OG_IMAGES, openGraphBase, SITE_URL, twitterBase } from "@/shared/seo/site";
-import { collectionPageStructuredData, JsonLd } from "@/shared/seo/structured-data";
+import { collectionPageStructuredData, JsonLd, SPEAKABLE } from "@/shared/seo/structured-data";
 import { DETAILS, STEPS } from "./details";
 
 const title = "Services: Website Development & SEO";
@@ -193,6 +193,7 @@ export default async function Services() {
                     description,
                     image: OG_IMAGES.home.url,
                     items: SERVICES.map(({ id, title: name }) => ({ name, url: `${SITE_URL}/services#${id}` })),
+                    speakableSelectors: [`.${SPEAKABLE.headline}`, `.${SPEAKABLE.summary}`],
                 })}
             />
             <main className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6">
@@ -213,11 +214,11 @@ export default async function Services() {
                         <div className="grid gap-8 p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12 lg:py-14">
                             <div className="flex min-w-0 flex-col gap-5">
                                 <p className="font-mono text-[13px] text-primary">{"// services · what i can do"}</p>
-                                <h1 className="font-display text-[clamp(1.5rem,9vw,3rem)] uppercase leading-[1.05] sm:text-6xl lg:text-[2.75rem] xl:text-7xl">
+                                <h1 className={cn(SPEAKABLE.headline, "font-display text-[clamp(1.5rem,9vw,3rem)] uppercase leading-[1.05] sm:text-6xl lg:text-[2.75rem] xl:text-7xl")}>
                                     <span className="block">Get it built,</span>{" "}
                                     <span className="block text-primary">get it found.</span>
                                 </h1>
-                                <p className="max-w-xl text-base leading-relaxed text-foreground/80 sm:text-[17px]">
+                                <p className={cn(SPEAKABLE.summary, "max-w-xl text-base leading-relaxed text-foreground/80 sm:text-[17px]")}>
                                     I build websites, and I help the ones you already have show up in search. Pick one, or start with both.
                                 </p>
                             </div>

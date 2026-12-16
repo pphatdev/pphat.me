@@ -10,7 +10,7 @@ import { getSkill } from '@/shared/libs/brands';
 import { slugFromNavigation } from '@/shared/libs/content';
 import { OG_IMAGES, resolveSocialImage, SITE_NAME, SITE_URL, twitterBase } from '@/shared/seo/site';
 import { isoDate, itemKeywords } from '@/shared/seo/content';
-import { JsonLd, projectStructuredData } from '@/shared/seo/structured-data';
+import { JsonLd, projectStructuredData, SPEAKABLE } from '@/shared/seo/structured-data';
 import { appName } from '@/shared/data';
 
 import { Brackets, Readouts, TitleStrip } from '@/shared/components/ui/tech';
@@ -353,9 +353,9 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
                         <p className='font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground'>
                             <span className='text-primary'>{'//'}</span> case study
                         </p>
-                        <h1 className='font-display text-[clamp(2.25rem,5.5vw,4.25rem)] uppercase leading-[1.02] text-foreground [overflow-wrap:break-word] [text-wrap:balance]'>{breakable(data.title)}</h1>
-                        {data.description && (
-                            <p className='max-w-2xl text-lg leading-relaxed text-foreground/80'>{data.description}</p>
+                        <h1 className={cn(SPEAKABLE.headline, 'font-display text-[clamp(2.25rem,5.5vw,4.25rem)] uppercase leading-[1.02] text-foreground [overflow-wrap:break-word] [text-wrap:balance]')}>{breakable(data.title)}</h1>
+                        {data.description?.trim() && (
+                            <p className={cn(SPEAKABLE.summary, 'max-w-2xl text-lg leading-relaxed text-foreground/80')}>{data.description}</p>
                         )}
                         <div className='mt-1 flex flex-wrap gap-2.5'>
                             <ExternalAction href={demoUrl} missing='no live demo' primary>live demo</ExternalAction>

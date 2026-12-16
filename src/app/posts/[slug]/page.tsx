@@ -19,7 +19,7 @@ import { ADMIN_URL } from '@/shared/libs/constants';
 import { slugFromNavigation } from '@/shared/libs/content';
 import { OG_IMAGES, resolveSocialImage, SITE_NAME, SITE_URL, twitterBase } from '@/shared/seo/site';
 import { isoDate, itemKeywords, publishedAt } from '@/shared/seo/content';
-import { JsonLd, postStructuredData } from '@/shared/seo/structured-data';
+import { JsonLd, postStructuredData, SPEAKABLE } from '@/shared/seo/structured-data';
 
 interface Params {
     params: Promise<{
@@ -196,9 +196,9 @@ async function BlogContent({ params }: { params: Promise<{ slug: string }> }) {
                     {/* title on the left; on lg a spec panel on the right: readouts, then the edit action */}
                     <div className='grid gap-10 bg-background/60 p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12'>
                         <div className='flex min-w-0 flex-col gap-5'>
-                            <h1 lang={khmerTitle ? 'km' : undefined} className={cn('font-display text-[clamp(1.75rem,4vw,3rem)] uppercase text-foreground [overflow-wrap:break-word] [text-wrap:balance]', khmerTitle ? 'leading-[1.4]' : 'leading-[1.1]')}>{data.title}</h1>
-                            {data.description && (
-                                <p className='max-w-2xl text-lg leading-relaxed text-foreground/80'>{data.description}</p>
+                            <h1 lang={khmerTitle ? 'km' : undefined} className={cn(SPEAKABLE.headline, 'font-display text-[clamp(1.75rem,4vw,3rem)] uppercase text-foreground [overflow-wrap:break-word] [text-wrap:balance]', khmerTitle ? 'leading-[1.4]' : 'leading-[1.1]')}>{data.title}</h1>
+                            {data.description?.trim() && (
+                                <p className={cn(SPEAKABLE.summary, 'max-w-2xl text-lg leading-relaxed text-foreground/80')}>{data.description}</p>
                             )}
                             <div className='mt-auto border-t border-dashed border-border pt-5 text-sm text-muted-foreground'>
                                 <Credits article={data} />

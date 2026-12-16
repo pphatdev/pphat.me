@@ -7,7 +7,7 @@ import { OPEN_TO_WORK } from "@/app/(home)/profile";
 import { Brackets, Readouts, TitleStrip } from "@/shared/components/ui/tech";
 import { faqData } from "@/shared/data";
 import { OG_IMAGES, openGraphBase, twitterBase } from "@/shared/seo/site";
-import { JsonLd, profilePageStructuredData } from "@/shared/seo/structured-data";
+import { JsonLd, profilePageStructuredData, SPEAKABLE } from "@/shared/seo/structured-data";
 import { SectionFaq } from "./faq";
 
 const description = "I am Leat Sophat (LEAT Sophat, PPhat), a Senior Front-end Developer and Freelance UI/UX Designer from Phnom Penh, Cambodia. Learn more about my journey, skills, and experience.";
@@ -84,7 +84,7 @@ export default function About() {
                         <p className="font-mono text-xs lowercase tracking-wide text-muted-foreground">
                             leat sophat <span aria-hidden="true" className="text-muted-foreground">·</span> pphat
                         </p>
-                        <div className="flex max-w-2xl flex-col gap-4 text-base leading-relaxed text-foreground/80 sm:text-[17px]">
+                        <div className={`${SPEAKABLE.summary} flex max-w-2xl flex-col gap-4 text-base leading-relaxed text-foreground/80 sm:text-[17px]`}>
                             <p>
                                 I&apos;m <b className="font-semibold text-foreground">Leat Sophat</b>, known online as{" "}
                                 <b className="font-semibold text-foreground">PPhat</b>: a senior front-end developer at{" "}
