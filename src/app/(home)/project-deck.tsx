@@ -10,6 +10,10 @@ import { paceWheel } from "./pace-wheel";
 
 /** Scroll (share of the viewport height) spent on each project before the next one is uncovered. */
 const STEP = 0.55;
+/** The last project rests for less, in steps after it is picked: the grid is what comes next. */
+const LAST_REST = 0.2;
+/** The cover meets the rising grid this far (share) along its way up, rather than waiting for it. */
+const LAND = 0.65;
 /** How briskly a cover glides to its place: a spring without bounce, settled in about half a second. */
 const SPRING = 12;
 /** Scrolling towards the next project lifts the cover's edge by up to this share, as a hint. */
@@ -36,7 +40,13 @@ function restAt(position: number) {
     const nearest = Math.round(position);
     return nearest + PEEK * ramp(position - nearest, 0.15, 0.5);
 }
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
+/**
+ * The trip to the grid, 0 → 1: it sets off holding still on screen (moving at the scroll's own
+ * pace), speeds up towards the cell and comes to rest on it, with no jolt at either end.
+ */
+const landing = (t: number) => LAND * (t ** 3 - 2 * t ** 2 + t) + 3 * t ** 2 - 2 * t ** 3;
+/** Scroll, in steps, from the sheet pinning until it lets go, for `count` projects. */
+const pinned = (count: number) => count - 1.5 + LAST_REST;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** Layout position in the page, ignoring transforms (the grid may still be playing in). */
@@ -61,8 +71,8 @@ export interface DeckProject {
  * The projects' opening (`.project-deck`, globals.css, decides when it shows: `lg`, with motion).
  * A sheet is pinned, the cover on the left and a panel about it on the right, while the page's scroll wipes each screenshot up off the next, last project
  * first, behind a lit edge. The scroll picks the project and the cover glides there by itself, so
- * it never stops halfway; the index jumps to a project. Once only the first is left, the panel fades and the cover holds its
- * height on screen as the grid rises under it, shrinks and crops to the featured cell's shape, and lands exactly on that cell's cover (`[data-dock-target]` in the same section),
+ * it never stops halfway; the index jumps to a project. Once only the first is left, the panel fades and the cover drops to
+ * meet the grid rising under it, shrinks and crops to the featured cell's shape, and lands exactly on that cell's cover (`[data-dock-target]` in the same section),
  * which takes over. Decorative: the grid below holds the same projects, so it is hidden from
  * assistive tech and the tab order. Styles are written straight to the DOM, once per frame.
  */
@@ -114,7 +124,7 @@ export function ProjectDeck({ projects }: { projects: DeckProject[] }) {
             const from = pageOffset(track);
             const to = pageOffset(target);
             const step = height * STEP;
-            const wipes = step * (layers.length - 1);
+            const wipes = step * pinned(layers.length);
             box = { y, h, dx: to.x - from.x - LINE, dy: to.y - from.y - wipes - y, scale, cropX, cropY, step, wipes };
             schedule();
         };
@@ -164,15 +174,16 @@ export function ProjectDeck({ projects }: { projects: DeckProject[] }) {
             seamEl.style.visibility = edge ? "visible" : "hidden";
             seamEl.style.transform = `translate3d(0, ${edge * h}px, 0)`;
 
-            // the trip is as long as the way down to the cell, so on screen the frame stays put
-            const trip = clamp((scrolled - wipes) / dy);
-            const shrink = easeInOut(trip);
-            frameEl.style.transform = `translate3d(${LINE + dx * shrink}px, ${y + dy * trip}px, 0) scale(${lerp(1, scale, shrink)})`;
+            const trip = clamp((scrolled - wipes) / (dy * LAND));
+            const shrink = landing(trip);
+            frameEl.style.transform = `translate3d(${LINE + dx * shrink}px, ${y + dy * shrink}px, 0) scale(${lerp(1, scale, shrink)})`;
             frameEl.style.clipPath = shrink ? `inset(0 ${cropX * shrink}px ${cropY * shrink}px 0)` : "";
             sheetEl.style.opacity = String(1 - ramp(trip, 0, 0.18));
             sheetEl.style.visibility = trip > 0.18 ? "hidden" : "visible";
-            frameEl.style.visibility = trip === 1 ? "hidden" : "visible";
-            section.dataset.deck = trip === 1 ? "landed" : "flying";
+            // after a hard flick the last cover may still be gliding in: it rides on the cell until done
+            const landed = trip === 1 && head === end;
+            frameEl.style.visibility = landed ? "hidden" : "visible";
+            section.dataset.deck = landed ? "landed" : "flying";
             if (velocity || head !== restAt(Math.min(end, Math.max(0, scrolled / step)))) schedule();
         };
         const schedule = () => {
@@ -193,14 +204,14 @@ export function ProjectDeck({ projects }: { projects: DeckProject[] }) {
         const onPick = (event: MouseEvent) => {
             const row = rows.findIndex((el) => el.contains(event.target as Node));
             if (row < 0 || !box) return;
-            window.scrollTo({ top: window.scrollY + track.getBoundingClientRect().top + row * box.step, behavior: "smooth" });
+            window.scrollTo({ top: window.scrollY + track.getBoundingClientRect().top + Math.min(row * box.step, box.wipes), behavior: "smooth" });
         };
         sheetEl.addEventListener("click", onPick);
-        // while the covers wipe, a hard flick can't skip projects; the landing scrolls freely
+        // a hard flick can't skip projects; once the last is picked, the page scrolls freely
         const unpace = paceWheel(section, () => {
             if (!box) return null;
             const from = window.scrollY + track.getBoundingClientRect().top;
-            return { from, to: from + box.wipes, speed: box.step / MIN_SECONDS, lead: box.step * 0.6 };
+            return { from, to: from + (layers.length - 1.5) * box.step, speed: box.step / MIN_SECONDS, lead: box.step * 0.6 };
         });
         return () => {
             cancelAnimationFrame(raf);
@@ -217,7 +228,7 @@ export function ProjectDeck({ projects }: { projects: DeckProject[] }) {
     const layers = projects.map((project, i) => ({ ...project, n: pad2(i + 1) })).reverse();
 
     return (
-        <div ref={root} aria-hidden="true" className="project-deck relative z-20" style={{ height: `${100 + (layers.length - 1) * STEP * 100}vh` }}>
+        <div ref={root} aria-hidden="true" className="project-deck relative z-20" style={{ height: `${100 + pinned(layers.length) * STEP * 100}vh` }}>
             <div ref={stage} className="sticky top-0 h-screen">
                 {/* the sheet: its left is the frame's place, the panel fills the rest */}
                 <div ref={sheet} className="absolute inset-x-0 border border-border bg-background">
