@@ -12,6 +12,7 @@ import { AccountMenu } from "@/shared/components/layouts/account-menu";
 /** `dockHidden`: left off the rail on docked screens, where the right dock (RightDock) has it. */
 const links: { label: string; href: string; exact?: boolean; dockHidden?: boolean }[] = [
     { label: "Home", href: "/", exact: true },
+    { label: "Services", href: "/services" },
     { label: "Posts", href: "/posts" },
     { label: "Projects", href: "/projects" },
     { label: "About", href: "/about" },
@@ -19,13 +20,13 @@ const links: { label: string; href: string; exact?: boolean; dockHidden?: boolea
 ];
 
 /** One-word note beside each route in the phone menu. */
-const NOTES: Record<string, string> = { "/": "Start", "/posts": "Writing", "/projects": "Work", "/about": "Profile", "/contact": "Say hi" };
+const NOTES: Record<string, string> = { "/": "Start", "/services": "Hire me", "/posts": "Writing", "/projects": "Work", "/about": "Profile", "/contact": "Say hi" };
 
 const GITHUB_URL = "https://github.com/pphatdev";
 const RSS_URL = "/blogs/rss.xml";
 const index = (i: number) => String(i + 1).padStart(2, "0");
 /** Dock rail: the hairline segment drawn in each gap between labels (hidden on the bar). */
-const SEG = "hidden dock:block self-center w-5 h-px bg-border";
+const SEG = "hidden dock:block self-center w-5 [@media(max-height:45rem)]:w-2.5 h-px bg-border";
 const SEG_SM = "hidden dock:block self-center w-2 h-px bg-border";
 /*
  * Rail ⇄ bar morph runs in two steps: swing (rotate + top) and slide (left + translate).
@@ -387,9 +388,9 @@ export default function Header() {
                                 <Link
                                     href={link.href}
                                     aria-current={active ? "page" : undefined}
-                                    className={`group relative inline-flex items-center gap-1.5 px-2.5 sm:px-4 dock:px-2 ${link.dockHidden ? "dock:hidden" : ""} text-[11px] font-bold uppercase tracking-widest transition-colors duration-200 ${active ? "text-foreground bg-muted/60 dock:bg-transparent" : "text-muted-foreground hover:text-foreground hover:bg-muted/30 dock:hover:bg-transparent"}`}
+                                    className={`group relative inline-flex items-center gap-1.5 px-3 lg:px-4 dock:px-2 ${link.dockHidden ? "dock:hidden" : ""} text-[11px] font-bold uppercase tracking-widest transition-colors duration-200 ${active ? "text-foreground bg-muted/60 dock:bg-transparent" : "text-muted-foreground hover:text-foreground hover:bg-muted/30 dock:hover:bg-transparent"}`}
                                 >
-                                    <span className={`hidden sm:inline dock:inline text-[9px] tabular-nums ${active ? "text-primary" : "text-muted-foreground"}`}>{index(i)}</span>
+                                    <span className={`hidden lg:inline dock:inline text-[9px] tabular-nums ${active ? "text-primary" : "text-muted-foreground"}`}>{index(i)}</span>
                                     {link.label}
                                     {/* bottom edge on the bar; top edge (= the rail's left edge) in rail layout */}
                                     <span

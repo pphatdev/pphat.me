@@ -3,6 +3,7 @@ import { OG_IMAGES, openGraphBase, SITE_DESCRIPTION, SITE_TITLE, twitterBase } f
 import { ContentRulers } from "@/shared/components/tech/ContentRulers";
 import { HeroSection } from "./hero";
 import { SectionAbout } from "./about";
+import { SectionServices } from "./services";
 import { SectionWorkflow } from "./workflow";
 import { SectionStack } from "./stack";
 import { groupByTopic, SectionTopics } from "./topics";
@@ -64,6 +65,7 @@ export default async function Home() {
             <SectionWorkflow agents={agents} />
             <SectionStack agents={agents} />
             <SectionAbout totalPosts={posts.total} topics={groups.map(([topic]) => topic)} role={role} />
+            <SectionServices />
             <article className="relative mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
                 <ContentRulers />
                 <div id="journal" className="scroll-mt-20">

@@ -6,6 +6,8 @@
 /* Rails (nav docked on the left, secondary nav on the right) on screens tall and wide enough for them.
    Phones (portrait, under 48rem) get the top bar: two 3rem rails would eat a quarter of the width. */
 @custom-variant dock (@media (min-height: 42.5rem) and (min-width: 48rem));
+/* the home services run as pinned slides (service-slides.tsx): room for a slide beside the docked rails, motion allowed */
+@custom-variant slides (@media (min-width: 64rem) and (min-height: 42.5rem) and (prefers-reduced-motion: no-preference));
 
 @property --tw-gradient-from {
   syntax: "<color>";
