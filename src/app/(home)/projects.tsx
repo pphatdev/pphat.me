@@ -3,7 +3,7 @@ import { Project } from "@/shared/interfaces/projects";
 import { Brackets } from "@/shared/components/tech/Brackets";
 import { SideRulers } from "@/shared/components/tech/SideRulers";
 import { GroupHeading } from "@/shared/components/ui/tech";
-import { ProjectTile } from "@/shared/components/ui/project-tile";
+import { describeProject, ProjectCard } from "./project-card";
 import { ProjectDeck } from "./project-deck";
 import { Reveal } from "./reveal";
 import { at } from "./reveal-at";
@@ -16,7 +16,7 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
  * Projects: the section header (headline, one-line intro, all-projects button), then the first
  * project as a large featured cell and the rest as screenshot cards around it, in one hairline
  * grid (3 columns at lg, 2 at md): with nine projects it fills four even rows. Below md the rest
- * are compact rows (`compact`: small screenshot, one tag, title, two lines), so nine projects
+ * are compact rows (small screenshot, kind, title, two lines), so nine projects
  * stay a short scroll on a phone. At lg a pinned deck of the first five (`ProjectDeck`) opens the
  * section and lands on the featured cell.
  */
@@ -54,13 +54,17 @@ export function SectionProjects({ projects, total }: { projects: Project[]; tota
                     {projects.length > 0 ? (
                         <>
                             {projects.length > 1 && (
-                                <ProjectDeck projects={projects.slice(0, DECK).map(({ slug, title, description, thumbnail }) => ({ slug, title, description, thumbnail }))} />
+                                <ProjectDeck projects={projects.slice(0, DECK).map((project) => {
+                                    const { slug, title, description, thumbnail } = project;
+                                    const { tech, kind, rest } = describeProject(project);
+                                    return { slug, title, description, thumbnail, kind, icon: tech?.icon, chips: rest.slice(0, 3) };
+                                })} all={projects.map(({ slug, title, thumbnail }) => ({ slug, title, thumbnail }))} />
                             )}
                             <Reveal className="relative border border-border">
                                 <Brackets size={10} inset={-1} />
                                 <ul aria-label="Selected projects" className="grid grid-cols-1 gap-px bg-border md:grid-cols-2 lg:grid-cols-3">
                                     {projects.map((project, i) => (
-                                        <ProjectTile key={project.id ?? project.slug} project={project} index={i} featured={i === 0} eager={false} compact className="reveal" style={at(i)} />
+                                        <ProjectCard key={project.id ?? project.slug} project={project} index={i} featured={i === 0} />
                                     ))}
                                 </ul>
                                 <p className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border px-4 py-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground sm:px-6">

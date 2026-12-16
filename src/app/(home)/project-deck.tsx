@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { PostCoverImage } from "@/app/projects/[slug]/cover";
 import { Brackets } from "@/shared/components/tech/Brackets";
 import { SideRulers } from "@/shared/components/tech/SideRulers";
-import { LABEL } from "@/shared/components/ui/tech";
+import { BrandIcon } from "@/shared/components/ui/brand-icon";
 import { paceWheel } from "./pace-wheel";
 
 /** Scroll (share of the viewport height) spent on each project before the next one is uncovered. */
@@ -25,7 +25,20 @@ const ROOM = 128;
 /** The sheet's hairline: the frame sits just inside it. */
 const LINE = 1;
 /** Least width (px) of the panel beside the frame. */
-const PANEL = 288;
+const PANEL = 320;
+/** The last project's letters are all down this far (share) along the trip to the grid. */
+const FALLEN = 0.75;
+/** How much of the fall goes by before the last letter lets go: the rest is each letter's own drop. */
+const STAGGER = 0.5;
+/** How far a letter drops, as a share of the viewport height. */
+const DROP = 0.55;
+/** The grid's first cells drop into place over this stretch (shares) of the trip, from this high (px). */
+const SETTLE = [0.35, 1] as const;
+const SETTLE_FROM = 96;
+/** A cell part further down the page settles as it rises through this share of the viewport instead. */
+const SETTLE_IN = 0.25;
+/** The frame is cropped to the cell's shape by this point (share) of the trip, clear of the cells beside it. */
+const CROPPED = 0.7;
 /** The covers' own shape, so the frame shows them whole. */
 const RATIO = 16 / 9;
 
@@ -47,6 +60,7 @@ function restAt(position: number) {
 const landing = (t: number) => LAND * (t ** 3 - 2 * t ** 2 + t) + 3 * t ** 2 - 2 * t ** 3;
 /** Scroll, in steps, from the sheet pinning until it lets go, for `count` projects. */
 const pinned = (count: number) => count - 1.5 + LAST_REST;
+const smooth = (t: number) => t * t * (3 - 2 * t);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** Layout position in the page, ignoring transforms (the grid may still be playing in). */
@@ -60,38 +74,134 @@ function pageOffset(el: HTMLElement) {
     return { x, y };
 }
 
+/** The characters of a text as they are read; Khmer stays in whole words, its letters stack. */
+function characters(text: string) {
+    const granularity = /[\u1780-\u17ff]/.test(text) ? "word" : "grapheme";
+    return [...new Intl.Segmenter(undefined, { granularity }).segment(text)];
+}
+
+/**
+ * Copies of every visible character of `texts`, each laid over its original in `layer`, so they
+ * can move on their own (the originals sit in clipped boxes). `data-fall` names the copy's colour.
+ */
+function spell(layer: HTMLElement, note: HTMLElement, texts: HTMLElement[]) {
+    const noteBox = note.getBoundingClientRect();
+    const at = pageOffset(note);
+    const origin = pageOffset(layer);
+    const range = document.createRange();
+    const letters: HTMLElement[] = [];
+    for (const text of texts) {
+        const node = text.firstChild;
+        if (!(node instanceof Text)) continue;
+        const bounds = text.getBoundingClientRect();
+        const { font, letterSpacing } = getComputedStyle(text);
+        for (const { segment, index } of characters(node.data)) {
+            if (!segment.trim()) continue;
+            range.setStart(node, index);
+            range.setEnd(node, index + segment.length);
+            const rect = range.getBoundingClientRect();
+            // past the last line shown (`line-clamp`)
+            if (!rect.width || rect.bottom > bounds.bottom + 4 || rect.right > bounds.right + 1) continue;
+            const letter = document.createElement("span");
+            letter.textContent = segment;
+            letter.className = `absolute whitespace-pre ${text.dataset.fall}`;
+            Object.assign(letter.style, {
+                font,
+                letterSpacing,
+                lineHeight: `${rect.height}px`,
+                left: `${rect.left - noteBox.left + at.x - origin.x}px`,
+                top: `${rect.top - noteBox.top + at.y - origin.y}px`,
+            });
+            letters.push(letter);
+        }
+    }
+    layer.replaceChildren(...letters);
+    // the order they fall in: the bottom line first, so no line drops through the one under it
+    return letters.sort((a, b) => parseFloat(b.style.top) - parseFloat(a.style.top) || parseFloat(a.style.left) - parseFloat(b.style.left));
+}
+
 export interface DeckProject {
     slug: string;
     title: string;
     description?: string;
     thumbnail?: string | null;
+    /** What kind of project it is, its main technology's logo and its other tags (`describeProject`). */
+    kind: string;
+    icon?: string;
+    chips: string[];
+}
+
+type Cover = Pick<DeckProject, "slug" | "title" | "thumbnail">;
+
+/**
+ * A column of covers beside the sheet, drifting up on the left and down on the right; it stops
+ * under the pointer, so a cover can be picked. Only where the page's margin has room for it
+ * between the sheet's ruler (64px) and the docked rail (72px, and some air).
+ */
+function Drift({ covers, side }: { covers: Cover[]; side: "left" | "right" }) {
+    const left = side === "left";
+    // the right one starts halfway down the list, so the two don't show the same covers
+    const from = left ? 0 : Math.ceil(covers.length / 2);
+    const list = [...covers.slice(from), ...covers.slice(0, from)];
+    // twice over to outgrow a tall screen, and that twice again for the loop
+    const loop = [...list, ...list, ...list, ...list];
+
+    return (
+        <div
+            className={`marquee-row absolute inset-y-0 hidden w-[min(12.5rem,calc((100vw-77rem)/2-10rem))] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)] min-[1760px]:block ${left ? "right-full mr-18" : "left-full ml-18"}`}
+        >
+            <div className="marquee-track flex flex-col" style={{ animation: `marquee-y ${list.length * 2 * 7}s linear infinite${left ? "" : " reverse"}` }}>
+                {loop.map(({ slug, title, thumbnail }, i) => (
+                    <Link key={i} href={`/projects/${encodeURIComponent(slug)}`} tabIndex={-1} className="group/cover block pb-3">
+                        <span className="relative block aspect-video overflow-hidden border border-border bg-muted opacity-45 transition-[opacity,border-color] duration-300 group-hover/cover:border-primary group-hover/cover:opacity-100">
+                            <PostCoverImage src={thumbnail} alt="" sizes="200px" compactFallback fallbackLabel={title} className="object-top" />
+                        </span>
+                    </Link>
+                ))}
+            </div>
+        </div>
+    );
 }
 
 /**
  * The projects' opening (`.project-deck`, globals.css, decides when it shows: `lg`, with motion).
  * A sheet is pinned, the cover on the left and a panel about it on the right, while the page's scroll wipes each screenshot up off the next, last project
  * first, behind a lit edge. The scroll picks the project and the cover glides there by itself, so
- * it never stops halfway; the index jumps to a project. Once only the first is left, the panel fades and the cover drops to
+ * it never stops halfway; the index jumps to a project. Once only the first is left, the panel fades, the letters of its title and summary drop one by one, and the cover drops to
  * meet the grid rising under it, shrinks and crops to the featured cell's shape, and lands exactly on that cell's cover (`[data-dock-target]` in the same section),
- * which takes over. Decorative: the grid below holds the same projects, so it is hidden from
+ * which takes over. The first cells' parts (`[data-land]`) drop into place along with it. Wide screens get a column of every project's cover drifting by on each side (`Drift`). Decorative: the grid below holds the same projects, so it is hidden from
  * assistive tech and the tab order. Styles are written straight to the DOM, once per frame.
  */
-export function ProjectDeck({ projects }: { projects: DeckProject[] }) {
+export function ProjectDeck({ projects, all }: { projects: DeckProject[]; all: Cover[] }) {
     const root = useRef<HTMLDivElement>(null);
     const stage = useRef<HTMLDivElement>(null);
     const frame = useRef<HTMLDivElement>(null);
     const sheet = useRef<HTMLDivElement>(null);
+    const sides = useRef<HTMLDivElement>(null);
+    const fall = useRef<HTMLDivElement>(null);
     const seam = useRef<HTMLSpanElement>(null);
 
     useEffect(() => {
         const track = root.current;
         const section = track?.closest("section");
         const target = section?.querySelector<HTMLElement>("[data-dock-target]");
-        if (!track || !section || !target || !stage.current || !frame.current || !sheet.current || !seam.current) return;
-        const [stageEl, frameEl, sheetEl, seamEl] = [stage.current, frame.current, sheet.current, seam.current];
+        if (!track || !section || !target || !stage.current || !frame.current || !sheet.current || !sides.current || !fall.current || !seam.current) return;
+        const [stageEl, frameEl, sheetEl, sidesEl, fallEl, seamEl] = [stage.current, frame.current, sheet.current, sides.current, fall.current, seam.current];
         const layers = [...frameEl.querySelectorAll<HTMLElement>("[data-layer]")];
         const notes = [...sheetEl.querySelectorAll<HTMLElement>("[data-note]")];
         const rows = [...sheetEl.querySelectorAll<HTMLElement>("[data-row]")];
+        // the last project's texts, and the letters that fall from them
+        const lastNote = notes.find((note) => Number(note.dataset.note) === layers.length - 1 && note.querySelector("[data-fall]"));
+        const texts = lastNote ? [...lastNote.querySelectorAll<HTMLElement>("[data-fall]")] : [];
+        let letters: HTMLElement[] = [];
+        // the parts of the featured cell and the two beside it, and how far down the page each sits
+        const cells = [...(target.closest("ul")?.children ?? [])].slice(0, 3);
+        const parts = cells.flatMap((cell) => [...cell.querySelectorAll<HTMLElement>("[data-land]")]).map((el) => ({ el, y: 0 }));
+        const settle = () => parts.forEach(({ el }) => {
+            el.style.transform = "";
+            el.style.opacity = "";
+        });
+        let gone = false;
         let raf = 0;
         let visible = true;
         // the deck's own position, in projects wiped: it chases the scroll's
@@ -105,6 +215,7 @@ export function ProjectDeck({ projects }: { projects: DeckProject[] }) {
             const height = stageEl.clientHeight;
             if (!height || !target.offsetWidth || !target.offsetHeight) {
                 box = null;
+                settle();
                 delete section.dataset.deck;
                 return;
             }
@@ -112,17 +223,22 @@ export function ProjectDeck({ projects }: { projects: DeckProject[] }) {
             const h = w / RATIO;
             // landed, the frame covers the cell the way its image does (`object-cover object-left-top`):
             // scaled to fill it, the overflow cropped off the right or the bottom
-            const scale = Math.max(target.offsetWidth / w, target.offsetHeight / h);
-            const cropX = w - target.offsetWidth / scale;
-            const cropY = h - target.offsetHeight / scale;
+            const scale = Math.max(target.clientWidth / w, target.clientHeight / h);
+            const cropX = w - target.clientWidth / scale;
+            const cropY = h - target.clientHeight / scale;
             const y = Math.round((height - h) / 2);
             frameEl.style.width = `${w}px`;
             frameEl.style.height = `${h}px`;
             sheetEl.style.top = `${y - LINE}px`;
             sheetEl.style.height = `${h + 2 * LINE}px`;
             sheetEl.style.paddingLeft = `${w}px`;
+            if (lastNote) letters = spell(fallEl, lastNote, texts);
             const from = pageOffset(track);
             const to = pageOffset(target);
+            // inside the cell's hairlines, where its image is
+            to.x += target.clientLeft;
+            to.y += target.clientTop;
+            for (const part of parts) part.y = pageOffset(part.el).y - from.y;
             const step = height * STEP;
             const wipes = step * pinned(layers.length);
             box = { y, h, dx: to.x - from.x - LINE, dy: to.y - from.y - wipes - y, scale, cropX, cropY, step, wipes };
@@ -160,13 +276,14 @@ export function ProjectDeck({ projects }: { projects: DeckProject[] }) {
                 const wiped = i < end ? ramp(head, i, i + 1) : 0;
                 const uncovered = i ? ramp(head, i - 1, i) : 1;
                 layer.style.clipPath = `inset(0 0 ${wiped * 100}% 0)`;
-                layer.style.visibility = wiped === 1 || uncovered === 0 ? "hidden" : "visible";
+                // never "visible": that would show it through the landed, hidden frame
+                layer.style.visibility = wiped === 1 || uncovered === 0 ? "hidden" : "";
                 layer.style.setProperty("--zoom", String(lerp(1.08, 1, uncovered)));
                 layer.style.setProperty("--shade", String(0.6 * (1 - uncovered)));
                 layer.style.setProperty("--lift", `${-10 * wiped}%`);
                 if (wiped > 0 && wiped < 1) edge = 1 - wiped;
             });
-            notes.forEach((note, i) => note.toggleAttribute("data-active", i === shown));
+            notes.forEach((note) => note.toggleAttribute("data-active", Number(note.dataset.note) === shown));
             rows.forEach((row, i) => {
                 row.toggleAttribute("data-active", i === shown);
                 row.style.setProperty("--done", String(ramp(scrolled, Math.max(0, i - 0.5) * step, (i + 0.5) * step)));
@@ -177,9 +294,31 @@ export function ProjectDeck({ projects }: { projects: DeckProject[] }) {
             const trip = clamp((scrolled - wipes) / (dy * LAND));
             const shrink = landing(trip);
             frameEl.style.transform = `translate3d(${LINE + dx * shrink}px, ${y + dy * shrink}px, 0) scale(${lerp(1, scale, shrink)})`;
-            frameEl.style.clipPath = shrink ? `inset(0 ${cropX * shrink}px ${cropY * shrink}px 0)` : "";
-            sheetEl.style.opacity = String(1 - ramp(trip, 0, 0.18));
-            sheetEl.style.visibility = trip > 0.18 ? "hidden" : "visible";
+            const crop = smooth(ramp(trip, 0, CROPPED));
+            frameEl.style.clipPath = crop ? `inset(0 ${cropX * crop}px ${cropY * crop}px 0)` : "";
+            const screen = stageEl.clientHeight;
+            for (const { el, y: top } of parts) {
+                const t = smooth(Math.min(ramp(trip, ...SETTLE), ramp(screen - (top - scrolled), 0, screen * SETTLE_IN)));
+                el.style.transform = t < 1 ? `translate3d(0, ${(t - 1) * SETTLE_FROM}px, 0)` : "";
+                el.style.opacity = t < 1 ? String(t) : "";
+            }
+            for (const el of [sheetEl, sidesEl]) {
+                el.style.opacity = String(1 - ramp(trip, 0, 0.18));
+                el.style.visibility = trip > 0.18 ? "hidden" : "visible";
+            }
+            // the letters let go one after another, each picking up speed and fading on its way down
+            const falling = trip > 0 && trip < FALLEN && shown === end;
+            fallEl.style.visibility = falling ? "visible" : "hidden";
+            for (const text of texts) text.style.visibility = trip > 0 && shown === end ? "hidden" : "";
+            if (falling) {
+                const drop = stageEl.clientHeight * DROP;
+                letters.forEach((letter, i) => {
+                    const start = (i / letters.length) * STAGGER;
+                    const t = ramp(trip / FALLEN, start, start + 1 - STAGGER);
+                    letter.style.transform = `translate3d(0, ${t * t * drop}px, 0)`;
+                    letter.style.opacity = String(1 - ramp(t, 0.5, 1));
+                });
+            }
             // after a hard flick the last cover may still be gliding in: it rides on the cell until done
             const landed = trip === 1 && head === end;
             frameEl.style.visibility = landed ? "hidden" : "visible";
@@ -191,6 +330,10 @@ export function ProjectDeck({ projects }: { projects: DeckProject[] }) {
         };
 
         measure();
+        // the letters are placed by the text's own layout, which the web fonts change
+        document.fonts.ready.then(() => {
+            if (!gone) measure();
+        });
         const ro = new ResizeObserver(measure);
         ro.observe(section);
         ro.observe(stageEl);
@@ -214,7 +357,11 @@ export function ProjectDeck({ projects }: { projects: DeckProject[] }) {
             return { from, to: from + (layers.length - 1.5) * box.step, speed: box.step / MIN_SECONDS, lead: box.step * 0.6 };
         });
         return () => {
+            gone = true;
             cancelAnimationFrame(raf);
+            fallEl.replaceChildren();
+            settle();
+            for (const text of texts) text.style.visibility = "";
             unpace();
             sheetEl.removeEventListener("click", onPick);
             ro.disconnect();
@@ -230,6 +377,10 @@ export function ProjectDeck({ projects }: { projects: DeckProject[] }) {
     return (
         <div ref={root} aria-hidden="true" className="project-deck relative z-20" style={{ height: `${100 + pinned(layers.length) * STEP * 100}vh` }}>
             <div ref={stage} className="sticky top-0 h-screen">
+                <div ref={sides}>
+                    <Drift covers={all} side="left" />
+                    <Drift covers={all} side="right" />
+                </div>
                 {/* the sheet: its left is the frame's place, the panel fills the rest */}
                 <div ref={sheet} className="absolute inset-x-0 border border-border bg-background">
                     <Brackets size={10} inset={-1} />
@@ -239,46 +390,75 @@ export function ProjectDeck({ projects }: { projects: DeckProject[] }) {
                     <div className="absolute inset-y-0 right-full mr-2 hidden w-12 dock:block"><SideRulers edges="right" follow /></div>
                     <div className="absolute inset-y-0 left-full ml-2 hidden w-12 dock:block"><SideRulers edges="left" follow /></div>
                     <div className="flex h-full flex-col border-l border-border">
-                        <p className={`${LABEL} flex items-center justify-between border-b border-border bg-hatch px-5 py-2.5`}>
-                            <span><span className="text-primary">{"//"}</span> selected</span>
-                            <span className="tabular-nums">{pad2(layers.length)}</span>
-                        </p>
+                        {/* the cards' strip (project-card.tsx): number and kind */}
+                        <div className="relative h-12 shrink-0 border-b border-border font-mono text-[11px] uppercase tracking-widest">
+                            {layers.map(({ slug, kind, n }, i) => (
+                                <div key={slug} data-note={i} className="invisible absolute inset-0 flex items-center justify-between gap-4 px-5 opacity-0 transition-[opacity,visibility] duration-300 data-active:visible data-active:opacity-100">
+                                    <span className="flex items-center gap-3">
+                                        <span className="inline-flex h-6 items-center bg-primary px-2 tabular-nums text-primary-foreground">{n}</span>
+                                        <span className="tabular-nums text-muted-foreground">/ {pad2(layers.length)}</span>
+                                    </span>
+                                    <span className="truncate text-muted-foreground">{kind}</span>
+                                </div>
+                            ))}
+                        </div>
                         <div className="relative min-h-0 flex-1 overflow-hidden">
-                            {layers.map(({ slug, title, description, n }) => (
+                            {layers.map(({ slug, title, description, icon, chips }, i) => (
                                 <div
                                     key={slug}
-                                    data-note
-                                    className="invisible absolute inset-0 flex translate-y-4 flex-col gap-2 p-5 opacity-0 transition-[opacity,translate,visibility] duration-300 ease-out data-active:visible data-active:translate-y-0 data-active:opacity-100"
+                                    data-note={i}
+                                    className="invisible absolute inset-0 flex translate-y-4 flex-col p-5 opacity-0 transition-[opacity,translate,visibility] duration-300 ease-out data-active:visible data-active:translate-y-0 data-active:opacity-100"
                                 >
-                                    <span className="font-display text-5xl leading-none text-primary xl:text-6xl">{n}</span>
-                                    <span className="mt-1 text-lg font-bold leading-snug text-foreground xl:text-xl">{title}</span>
-                                    <span className="line-clamp-3 text-sm leading-relaxed text-muted-foreground xl:line-clamp-4">{description}</span>
-                                    <Link
-                                        href={`/projects/${encodeURIComponent(slug)}`}
-                                        tabIndex={-1}
-                                        className="group mt-1 self-start font-mono text-[11px] uppercase tracking-widest text-foreground transition-colors hover:text-primary"
-                                    >
-                                        case study <span className="inline-block transition-transform group-hover:translate-x-0.5">→</span>
-                                    </Link>
+                                    <span className="flex shrink-0 items-center gap-3">
+                                        {icon && (
+                                            <span className="flex size-10 shrink-0 items-center justify-center border border-border text-foreground">
+                                                <BrandIcon icon={icon} className="size-6" />
+                                            </span>
+                                        )}
+                                        <span data-fall="text-foreground" className="line-clamp-1 min-w-0 text-lg font-bold leading-snug text-foreground">{title}</span>
+                                    </span>
+                                    <span data-fall="text-muted-foreground" className="mt-2 line-clamp-2 shrink-0 text-sm leading-relaxed text-muted-foreground min-[1400px]:line-clamp-3">{description}</span>
+                                    {/* one line of chips: the ones that don't fit wrap out of sight */}
+                                    <span className="mt-3 flex h-5 shrink-0 flex-wrap gap-1.5 overflow-hidden font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                                        {chips.map((chip) => <span key={chip} className="flex h-5 items-center border border-border px-1.5">{chip}</span>)}
+                                    </span>
                                 </div>
                             ))}
                         </div>
                         {/* the index (xl, where the sheet is tall enough), in the grid's order: the mark climbs to 01 as the covers wipe up */}
-                        <ol className="hidden flex-col-reverse border-t border-border font-mono text-[11px] xl:flex">
+                        <ol className="hidden shrink-0 flex-col-reverse border-t border-border font-mono text-[11px] xl:flex">
                             {layers.map(({ slug, title, n }) => (
                                 <li
                                     key={slug}
                                     data-row
-                                    className="relative flex cursor-pointer items-center gap-3 border-b border-border px-5 py-1.5 text-muted-foreground transition-colors duration-300 hover:text-foreground first:border-b-0 data-active:bg-muted/40 data-active:text-foreground"
+                                    className="group/row relative flex h-8 cursor-pointer items-center gap-3 px-5 text-muted-foreground transition-colors duration-300 hover:text-foreground data-active:bg-muted/40 data-active:text-foreground"
                                 >
-                                    <span className="absolute inset-x-0 -bottom-px h-px origin-left scale-x-(--done) bg-primary" />
-                                    <span className="tabular-nums text-primary">{n}</span>
+                                    {/* only the project in view shows how far the scroll is through it */}
+                                    <span className="absolute inset-y-0 left-0 w-0.5 origin-bottom scale-y-(--done) bg-primary opacity-0 transition-opacity duration-300 group-data-active/row:opacity-100" />
+                                    <span className="tabular-nums transition-colors duration-300 group-data-active/row:text-primary">{n}</span>
                                     <span className="truncate">{title}</span>
                                 </li>
                             ))}
                         </ol>
+                        <div className="relative h-11 shrink-0 border-t border-border">
+                            {layers.map(({ slug }, i) => (
+                                <Link
+                                    key={slug}
+                                    data-note={i}
+                                    href={`/projects/${encodeURIComponent(slug)}`}
+                                    tabIndex={-1}
+                                    className="group invisible absolute inset-0 flex items-center justify-between overflow-hidden px-5 font-mono text-[11px] uppercase tracking-widest text-foreground transition-colors duration-300 hover:text-background data-active:visible"
+                                >
+                                    <span className="absolute inset-0 origin-left scale-x-0 bg-foreground transition-transform duration-300 ease-out group-hover:scale-x-100" />
+                                    <span className="relative">case study</span>
+                                    <span className="relative transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
+                                </Link>
+                            ))}
+                        </div>
                     </div>
                 </div>
+                {/* the last project's letters, on their way down (`spell`) */}
+                <div ref={fall} className="pointer-events-none invisible absolute inset-0" />
                 <div ref={frame} className="absolute left-0 top-0 origin-top-left overflow-hidden bg-muted will-change-transform">
                     {layers.map(({ slug, title, thumbnail }, i) => (
                         <Link
@@ -290,7 +470,7 @@ export function ProjectDeck({ projects }: { projects: DeckProject[] }) {
                             className="absolute inset-0 overflow-hidden bg-muted"
                         >
                             <span className="absolute inset-0 origin-[50%_35%] translate-y-(--lift) scale-(--zoom)">
-                                <PostCoverImage src={thumbnail} alt="" sizes="(min-width: 1280px) 990px, 70vw" fallbackLabel={title} className="object-left-top" />
+                                <PostCoverImage src={thumbnail} alt="" sizes="(min-width: 1280px) 910px, 70vw" fallbackLabel={title} className="object-left-top" />
                             </span>
                             <span className="absolute inset-0 bg-black opacity-(--shade)" />
                         </Link>

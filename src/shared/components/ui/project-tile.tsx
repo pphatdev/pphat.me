@@ -1,5 +1,4 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import { PostCoverImage } from "@/app/projects/[slug]/cover";
 import { Project } from "@/shared/interfaces/projects";
 import { cn } from "@/shared/libs/utils";
@@ -9,20 +8,15 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 /**
  * One project cell of a hairline grid: its screenshot (grey until hovered), then index and tags,
  * title, a short summary and the way to its case study. The `featured` cell spans two columns
- * (md) and two rows (lg). `className` / `style` go on the inner link, so a home section can play
- * it in (`reveal` + `--at`) without moving the cell and its hairlines. `compact` (non-featured
+ * (md) and two rows (lg). `compact` (non-featured
  * only) makes it a row below md: a small screenshot on the left, one tag, the title and two lines
  * of summary on the right, the whole row the link; from md it is the usual card.
  */
-export function ProjectTile({ project, index, featured = false, compact = false, eager = featured, className, style }: {
+export function ProjectTile({ project, index, featured = false, compact = false }: {
     project: Project;
     index: number;
     featured?: boolean;
     compact?: boolean;
-    /** Load the cover at once, at high priority. Off when the tile sits below the fold. */
-    eager?: boolean;
-    className?: string;
-    style?: CSSProperties;
 }) {
     const tags = (project.tags ?? []).slice(0, featured ? 3 : 2);
     const row = compact && !featured;
@@ -30,10 +24,8 @@ export function ProjectTile({ project, index, featured = false, compact = false,
     return (
         <li className={cn("group relative flex bg-background", featured && "md:col-span-2 lg:row-span-2")}>
             <span aria-hidden="true" className="absolute inset-y-0 left-0 z-10 w-0.5 bg-primary opacity-0 transition-opacity group-hover:opacity-100" />
-            <Link href={`/projects/${encodeURIComponent(project.slug)}`} style={style} className={cn("flex w-full transition-colors hover:bg-muted/25", row ? "flex-row md:flex-col" : "flex-col", className)}>
-                {/* the home page's project deck lands on the featured cover (project-deck.tsx) */}
+            <Link href={`/projects/${encodeURIComponent(project.slug)}`} className={cn("flex w-full transition-colors hover:bg-muted/25", row ? "flex-row md:flex-col" : "flex-col")}>
                 <span
-                    data-dock-target={featured || undefined}
                     className={cn(
                         "relative block overflow-hidden border-border bg-muted",
                         featured ? "aspect-video w-full border-b lg:aspect-auto lg:flex-1" : row ? "min-h-24 w-28 shrink-0 border-r sm:w-36 md:aspect-video md:min-h-0 md:w-full md:border-b md:border-r-0" : "aspect-video w-full border-b",
@@ -43,7 +35,7 @@ export function ProjectTile({ project, index, featured = false, compact = false,
                         <PostCoverImage
                             src={project.thumbnail}
                             alt=""
-                            eager={eager}
+                            eager={featured}
                             compactFallback={row}
                             fallbackLabel={tags[0]?.tag ?? "project"}
                             sizes={featured ? "(min-width: 1024px) 760px, 100vw" : row ? "(min-width: 1024px) 380px, (min-width: 768px) 50vw, 144px" : "(min-width: 1024px) 380px, (min-width: 768px) 50vw, 100vw"}
