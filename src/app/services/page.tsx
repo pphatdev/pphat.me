@@ -15,7 +15,7 @@ import { getSkill } from "@/shared/libs/brands";
 import { cn } from "@/shared/libs/utils";
 import { OG_IMAGES, openGraphBase, SITE_URL, twitterBase } from "@/shared/seo/site";
 import { collectionPageStructuredData, JsonLd } from "@/shared/seo/structured-data";
-import { DETAILS } from "./details";
+import { DETAILS, STEPS } from "./details";
 
 const title = "Services: Website Development & SEO";
 const description = "Website design and development, and SEO improvement, by LEAT Sophat, a senior front-end developer and UI/UX designer in Phnom Penh, Cambodia.";
@@ -23,7 +23,7 @@ const description = "Website design and development, and SEO improvement, by LEA
 export const metadata: Metadata = {
     title,
     description,
-    alternates: { canonical: "/services" },
+    alternates: { canonical: "/services", types: { "text/markdown": "/services/llms.txt" } },
     openGraph: {
         ...openGraphBase,
         title,
@@ -41,14 +41,6 @@ export const metadata: Metadata = {
 
 /** Render on request: the build has no API key, so it would bake in an empty project list (see the home page). */
 export const dynamic = "force-dynamic";
-
-/** How a job goes, whichever service it is. */
-const STEPS: [name: string, text: string][] = [
-    ["talk", "You tell me what you need, who it is for, and what you have today."],
-    ["plan", "I write down what will be done and in which order, so we both know before work starts."],
-    ["build", "You see the work as it grows, and can steer it along the way."],
-    ["launch", "It goes live, we check it together, and you know how to look after it."],
-];
 
 /** Projects shown as examples: a full row at xl, two rows of two below it. */
 const WORK = 4;
