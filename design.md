@@ -138,11 +138,13 @@ Index-page parts, shared by `/projects` and `/posts` (`src/shared/components/ui/
 | `GutterRuler` | `src/app/projects/`: a numbered ruler in the left gutter from the first (featured) tile's top to the foot of the index, pagination included; measured on the client, from `2xl` (where the margin beside the 7xl column clears the rail). |
 
 The `/about` FAQ (`src/app/about/faq.tsx`) keeps its framed list of `<details>` rows. From `lg`,
-`FaqRails` (client) sets a rail either side of the list, each sticky (up to a screen tall) and
-driven by page scroll: the left rail runs the questions up in vertical display type (`TitleColumn`'s
-`./ name` look) beside a ruler whose tape runs down; the right rail mirrors it, its ruler running
-up and the questions down. The rulers are `ContentRulers`' tape, ticks facing the list. The rails
-are decorative (`aria-hidden`) and hold still under reduced motion.
+`FaqRails` (client) bleeds the section to the page's left and right edges (inside the docked
+rails) and sets a rail on each, the heading and list centred between them. Each rail is sticky
+(up to a screen tall, never taller than the section): the left one loops the questions up in
+vertical display type (`TitleColumn`'s `./ name` look, the `marquee-y` loop) beside a
+`ContentRulers`-style ruler whose tape runs down with page scroll; the right one mirrors it, its
+ruler running up and the questions looping down. Ticks face the content. The rails are
+decorative (`aria-hidden`) and hold still under reduced motion.
 
 Write-ups (post and project bodies) render through `MarkdownRenderer`
 (`src/shared/extension/markdown/`), with `@tailwindcss/typography` restyled to the sheet:

@@ -5,10 +5,12 @@ import React, { useEffect, useRef, useState } from "react";
 const GAP = 24; // minor tick every 24px, as in SideRulers / ContentRulers
 const MAJOR = GAP * 4; // major tick + label every 96px
 const INK = "hsl(var(--muted-foreground) / 0.3)";
-/** Travel per px of page scroll, for the rulers and the names alike. */
+/** Ruler travel per px of page scroll. */
 const RATE = 0.5;
 /** Each half of a name tape repeats until it's at least this many names (taller than the screen). */
 const MIN_NAMES = 12;
+/** Seconds each name takes to drift by (TitleColumn's 3xl pace). */
+const SECONDS = 12;
 
 const ticks = (len: number, period: number): React.CSSProperties => ({
     width: len,
@@ -20,20 +22,19 @@ const LABEL = "absolute -translate-y-1/2 font-mono text-[9px] leading-none text-
 const MASK = "[mask-image:linear-gradient(to_bottom,transparent,black_64px,black_calc(100%-64px),transparent)]";
 
 /**
- * The FAQ body from `lg`: the questions (`children`) between two rails, each held in view
- * (sticky, up to a screen tall) and driven by page scroll. The left rail runs the questions up
- * as vertical display type (`TitleColumn`'s look) beside a ruler whose tape runs down; the right
- * rail mirrors it, its ruler running up and the questions down. The rulers' ticks face the
- * questions and their labels count on as each major tick passes (`ContentRulers`' look).
- * Decorative and hidden from assistive tech; below `lg` only the questions show, and under
- * reduced motion the rails hold still.
+ * The FAQ section from `lg`: its heading and list (`children`) centred between two rails on the
+ * page's left and right edges, each held in view (sticky, up to a screen tall, never taller than
+ * the section). The left rail loops the questions up in vertical display type (`TitleColumn`'s
+ * look) beside a ruler whose tape runs down with page scroll; the right rail mirrors it, its
+ * ruler running up and the questions looping down. The rulers' ticks face the content and their
+ * labels count on as each major tick passes (`ContentRulers`' look). Decorative and hidden from
+ * assistive tech; below `lg` only the section's content shows, and under reduced motion the
+ * rails hold still.
  */
 export function FaqRails({ names, children }: { names: string[]; children: React.ReactNode }) {
     const root = useRef<HTMLDivElement>(null);
     const rulerL = useRef<HTMLDivElement>(null);
     const rulerR = useRef<HTMLDivElement>(null);
-    const namesL = useRef<HTMLUListElement>(null);
-    const namesR = useRef<HTMLUListElement>(null);
     const [height, setHeight] = useState(0);
     const [base, setBase] = useState(0); // whole majors travelled so far, in px
 
@@ -57,14 +58,6 @@ export function FaqRails({ names, children }: { names: string[]; children: React
             }
             if (rulerL.current) rulerL.current.style.transform = `translateY(${frac}px)`;
             if (rulerR.current) rulerR.current.style.transform = `translateY(${-frac}px)`;
-            // the name tapes hold two copies: wrap at one copy's height so the loop never shows a seam
-            for (const [tape, dir] of [[namesL.current, -1], [namesR.current, 1]] as const) {
-                if (!tape) continue;
-                const loop = tape.scrollHeight / 2;
-                if (!loop) continue;
-                const t = travel % loop;
-                tape.style.transform = `translateY(${dir < 0 ? -t : t - loop}px)`;
-            }
         };
         const onScroll = () => {
             if (!raf && visible) raf = requestAnimationFrame(paint);
@@ -96,53 +89,71 @@ export function FaqRails({ names, children }: { names: string[]; children: React
     const from = Math.ceil(names.length / 2);
     const halfR = [...half.slice(from), ...half.slice(0, from)];
 
-    const rail = "relative hidden w-24 shrink-0 overflow-clip lg:block";
+    // the sticky part sits in an absolute box, so a screen-tall rail never makes the section taller
+    const rail = "relative hidden lg:block";
     const sticky = `sticky top-0 flex h-svh max-h-full ${MASK}`;
+    const box = "absolute inset-0";
 
+    // from lg the wrapper bleeds to the page's edges (left 0 / right 0, inside the docked rails'
+    // 4.5rem when they dock), the rails on those edges and the section's content centred between
     return (
-        <div ref={root} className="flex">
-            {/* left: questions running up | ruler running down, ticks on its inner (right) edge */}
-            <div aria-hidden="true" className={`${rail} pointer-events-none select-none border-r border-dashed border-border`}>
-                <div className={sticky}>
-                    <NameTape ref={namesL} names={half} />
-                    <div className="relative h-full w-12 contain-strict overflow-hidden">
-                        <div ref={rulerL} className="absolute inset-x-0 will-change-transform" style={{ top: -MAJOR, height: span }}>
-                            <span className="absolute inset-y-0 right-0" style={ticks(5, GAP)} />
-                            <span className="absolute inset-y-0 right-0" style={ticks(10, MAJOR)} />
-                            {marks.map((y) => (
-                                <span key={y} className={`${LABEL} right-3.5`} style={{ top: y }} data-label={String(span - y + base).padStart(4, "0")} />
-                            ))}
+        <div
+            ref={root}
+            className="lg:mx-[calc(50%-50vw)] lg:grid lg:grid-cols-[6rem_minmax(0,1fr)_6rem] lg:dock:mx-[calc(50%-50vw+4.5rem)]"
+        >
+            {/* left: questions looping up | ruler running down, ticks on its inner (right) edge */}
+            <div aria-hidden="true" className={`${rail} pointer-events-none select-none`}>
+                <div className={box}>
+                    <div className={sticky}>
+                        <NameTape names={half} />
+                        <div className="relative h-full w-12 contain-strict overflow-hidden">
+                            <div ref={rulerL} className="absolute inset-x-0 will-change-transform" style={{ top: -MAJOR, height: span }}>
+                                <span className="absolute inset-y-0 right-0" style={ticks(5, GAP)} />
+                                <span className="absolute inset-y-0 right-0" style={ticks(10, MAJOR)} />
+                                {marks.map((y) => (
+                                    <span key={y} className={`${LABEL} right-3.5`} style={{ top: y }} data-label={String(span - y + base).padStart(4, "0")} />
+                                ))}
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div className="min-w-0 flex-1">{children}</div>
+            <div className="mx-auto w-full min-w-0 max-w-[77rem] lg:px-4">{children}</div>
 
-            {/* right: ruler running up, ticks on its inner (left) edge | questions running down */}
-            <div aria-hidden="true" className={`${rail} pointer-events-none select-none border-l border-dashed border-border`}>
-                <div className={sticky}>
-                    <div className="relative h-full w-12 contain-strict overflow-hidden">
-                        <div ref={rulerR} className="absolute inset-x-0 top-0 will-change-transform" style={{ height: span }}>
-                            <span className="absolute inset-y-0 left-0" style={ticks(5, GAP)} />
-                            <span className="absolute inset-y-0 left-0" style={ticks(10, MAJOR)} />
-                            {marks.map((y) => (
-                                <span key={y} className={`${LABEL} left-3.5`} style={{ top: y }} data-label={String(y + base).padStart(4, "0")} />
-                            ))}
+            {/* right: ruler running up, ticks on its inner (left) edge | questions looping down */}
+            <div aria-hidden="true" className={`${rail} pointer-events-none select-none`}>
+                <div className={box}>
+                    <div className={sticky}>
+                        <div className="relative h-full w-12 contain-strict overflow-hidden">
+                            <div ref={rulerR} className="absolute inset-x-0 top-0 will-change-transform" style={{ height: span }}>
+                                <span className="absolute inset-y-0 left-0" style={ticks(5, GAP)} />
+                                <span className="absolute inset-y-0 left-0" style={ticks(10, MAJOR)} />
+                                {marks.map((y) => (
+                                    <span key={y} className={`${LABEL} left-3.5`} style={{ top: y }} data-label={String(y + base).padStart(4, "0")} />
+                                ))}
+                            </div>
                         </div>
+                        <NameTape names={halfR} reverse />
                     </div>
-                    <NameTape ref={namesR} names={halfR} />
                 </div>
             </div>
         </div>
     );
 }
 
-/** A strip of names in vertical display type strung on one hairline (TitleColumn's look), twice over for the loop. */
-function NameTape({ names, ref }: { names: string[]; ref: React.Ref<HTMLUListElement> }) {
+/**
+ * A strip of names in vertical display type strung on one hairline (TitleColumn's look), twice
+ * over so it loops without a seam: drifting up forever, or down with `reverse`. Reduced motion
+ * stops it (`.marquee-track-y`, globals.css).
+ */
+function NameTape({ names, reverse = false }: { names: string[]; reverse?: boolean }) {
     return (
         <div className="relative h-full w-12 overflow-hidden">
-            <ul ref={ref} className="flex flex-col items-center will-change-transform">
+            <ul
+                className="marquee-track-y flex flex-col items-center will-change-transform"
+                style={{ animation: `marquee-y ${names.length * SECONDS}s linear infinite${reverse ? " reverse" : ""}` }}
+            >
                 {[...names, ...names].map((name, i) => (
                     <li key={i} className="flex flex-col items-center">
                         <span className="h-6 w-px bg-border" />

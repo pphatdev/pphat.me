@@ -8,29 +8,29 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 /**
  * Visible FAQ sheet on /about: server-rendered <details> rows sharing the exact data
  * serialized into the page's FAQPage JSON-LD, so crawlers and visitors see identical answers.
- * From `lg`, rails either side carry scroll-driven rulers and the questions in vertical type (faq-rails.tsx).
+ * From `lg`, rails on the section's two sides carry scroll-driven rulers and the questions in vertical type (faq-rails.tsx).
  */
 export function SectionFaq({ items }: { items: FaqItem[] }) {
     if (!items.length) return null;
 
     return (
         <section id="faq" aria-labelledby="faq-h" className="scroll-mt-24 pt-16 sm:pt-20">
-            <div className="flex flex-col gap-8">
-                <div className="flex flex-col gap-4">
-                    <GroupHeading id="faq-h" label="faq" count={items.length} className="mb-0" />
-                    <div className="flex max-w-2xl flex-col gap-2">
-                        <p className="font-display text-[clamp(1.75rem,4.5vw,2.5rem)] uppercase leading-[1.05] text-foreground">
-                            Common <span className="text-primary">questions.</span>
-                        </p>
-                        <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                            Quick answers about my work, stack, services, and how to get in touch.
-                        </p>
+            <FaqRails names={items.map((item) => item.question)}>
+                <div className="flex flex-col gap-8">
+                    <div className="flex flex-col gap-4">
+                        <GroupHeading id="faq-h" label="faq" count={items.length} className="mb-0" />
+                        <div className="flex max-w-2xl flex-col gap-2">
+                            <p className="font-display text-[clamp(1.75rem,4.5vw,2.5rem)] uppercase leading-[1.05] text-foreground">
+                                Common <span className="text-primary">questions.</span>
+                            </p>
+                            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                                Quick answers about my work, stack, services, and how to get in touch.
+                            </p>
+                        </div>
                     </div>
-                </div>
 
-                <div className="relative border border-border bg-background">
-                    <Brackets size={10} inset={-1} />
-                    <FaqRails names={items.map((item) => item.question)}>
+                    <div className="relative border border-border bg-background">
+                        <Brackets size={10} inset={-1} />
                         <ol className="divide-y divide-border">
                             {items.map((item, i) => (
                                 <li key={item.question}>
@@ -87,9 +87,9 @@ export function SectionFaq({ items }: { items: FaqItem[] }) {
                                 </li>
                             ))}
                         </ol>
-                    </FaqRails>
+                    </div>
                 </div>
-            </div>
+            </FaqRails>
         </section>
     );
 }
