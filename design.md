@@ -137,6 +137,16 @@ Index-page parts, shared by `/projects` and `/posts` (`src/shared/components/ui/
 | `CoverBackdrop` | Index-hero backdrop: the covers in two full-bleed rows drifting opposite ways (~16s a cover; a short list repeats to 8 a row so it loops clean), grayscale at 12% (16% dark), fading out top and bottom, an accent glow, and a `SideRulers` tape along the top. Render it first in a `relative isolate` wrapper; the hero sheet on it stays solid. Decorative (`aria-hidden`). |
 | `GutterRuler` | `src/app/projects/`: a numbered ruler in the left gutter from the first (featured) tile's top to the foot of the index, pagination included; measured on the client, from `2xl` (where the margin beside the 7xl column clears the rail). |
 
+The `/about` FAQ (`src/app/about/faq.tsx`) keeps its framed list of `<details>` rows, under a
+drifting `SideRulers edges="top" scroll flip` ruler across the section's full width. From `lg`,
+`FaqRails` (client) bleeds the section to the page's left and right edges (inside the docked
+rails) and sets a rail on each, the heading and list centred between them. Each rail is sticky
+(up to a screen tall, never taller than the section): the left one loops the questions up in
+vertical display type (`TitleColumn`'s `./ name` look, the `marquee-y` loop) beside a
+`ContentRulers`-style ruler whose tape runs down with page scroll; the right one mirrors it, its
+ruler running up and the questions looping down. Ticks face the content. The rails are
+decorative (`aria-hidden`) and hold still under reduced motion.
+
 Write-ups (post and project bodies) render through `MarkdownRenderer`
 (`src/shared/extension/markdown/`), with `@tailwindcss/typography` restyled to the sheet:
 
