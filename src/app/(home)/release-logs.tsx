@@ -1,4 +1,4 @@
-import { getReleases, PACKAGE_GROUPS, type Registry, type Release } from "./packages-data";
+import { getReleases, LISTINGS, type Registry, type Release } from "./packages-data";
 import { LogDrum } from "./log-drum";
 import { RegistryLogo } from "./packages";
 
@@ -41,13 +41,13 @@ function Log({ entries, reverse }: { entries: Entry[]; reverse: boolean }) {
 
 /**
  * The packages' real release history, newest first, as two logs turning opposite ways in the
- * margins beside the author sheet; only where those margins fit a line. Decorative: the sheet
- * lists every package with its latest release. Goes in a `relative` full-width section.
+ * margins beside the parts list; only where those margins fit a line. Decorative: the list
+ * shows every package with its latest release. Goes in a `relative` full-width section.
  */
 export async function ReleaseLogs() {
     const releases = await getReleases();
-    const entries = PACKAGE_GROUPS
-        .flatMap(({ registry, packages }) => packages.flatMap(({ name, href }) => (releases.get(href) ?? []).map((release): Entry => ({ ...release, name, registry }))))
+    const entries = LISTINGS
+        .flatMap(({ registry, id, href }) => (releases.get(href) ?? []).map((release): Entry => ({ ...release, name: id, registry })))
         .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
         .slice(0, ENTRIES);
     if (entries.length < 2) return null;

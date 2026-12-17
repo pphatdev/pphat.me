@@ -3,17 +3,18 @@ import { OG_IMAGES, openGraphBase, SITE_DESCRIPTION, SITE_TITLE, twitterBase } f
 import { homeStructuredData, JsonLd } from "@/shared/seo/structured-data";
 import { ContentRulers } from "@/shared/components/tech/ContentRulers";
 import { HeroSection } from "./hero";
-import { SectionAbout } from "./about";
+import { SectionPackages } from "./packages";
 import { SectionServices } from "./services";
 import { SectionWorkflow } from "./workflow";
 import { SectionStack } from "./stack";
-import { groupByTopic, SectionTopics } from "./topics";
+import { SectionTopics } from "./topics";
 import { SectionProjects } from "./projects";
 import { SectionExperience } from "./experience";
 import { experiencesData } from "./experience-data";
 import { getSkill } from "@/shared/libs/brands";
 import type { StackItem } from "@/shared/components/tech/StackMarquee";
 import { getFeaturedProjects, getLatestPosts } from "./latest-post";
+import { currentRole } from "./profile";
 
 /**
  * Render on request, not at build: Workers Builds has no API key, so a build-time render bakes
@@ -25,12 +26,8 @@ export const dynamic = "force-dynamic";
 /** Home is the author's profile sheet (after skills.pphat.me's `/authors/[login]`). */
 export default async function Home() {
     const [posts, projects] = await Promise.all([getLatestPosts(24), getFeaturedProjects(9)]);
-    const groups = groupByTopic(posts.items);
 
-    // Current role: the newest "… - Present" entry in the work log.
-    const role = experiencesData
-        .flatMap((company) => company.works.filter((work) => /present/i.test(work.date)).map((work) => ({ title: work.title, company: company.title, since: work.date.split(" - ")[0] })))
-        .sort((a, b) => Date.parse(b.since) - Date.parse(a.since))[0];
+    const role = currentRole();
 
     // The stack for the hero's scrolling rows: every skill in the work log once, office apps left out.
     const stackItems = [
@@ -67,7 +64,7 @@ export default async function Home() {
                 <HeroSection posts={posts.items} totalPosts={posts.total} role={role} agents={agents} stack={stackItems} />
                 <SectionWorkflow agents={agents} />
                 <SectionStack agents={agents} />
-                <SectionAbout totalPosts={posts.total} topics={groups.map(([topic]) => topic)} role={role} />
+                <SectionPackages />
                 <SectionServices />
                 <article className="relative mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
                     <ContentRulers />
