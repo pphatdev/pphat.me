@@ -104,7 +104,7 @@ Server-safe building blocks in `src/shared/components/ui/tech.tsx` and `componen
 | `Readouts` | Lettered title block (A, B, C…) with a value and a note. `size`: `lg` (display face, the default), `md` (compact mono, for a hero's side panel), `sm` (sans). |
 | `Tag` | Small bordered mono tag. |
 | `LABEL` | The label class string. |
-| `SideRulers` | Numbered rulers on a section's edges (tick every 24px, labelled major every 96px): static, `scroll` (drifting tape; with `flip` the tape turns around while the page scrolls down), or `follow` (tied to page scroll, or to a scroll box's with `target`, the labels reading the scroll position in px; left/right edges move up and top/bottom edges slide left as the page scrolls down). |
+| `SideRulers` | Numbered rulers on a section's edges (tick every 24px, labelled major every 96px): static, `scroll` (drifting tape; with `flip` the tape turns around while the page scrolls down), or `follow` (tied to page scroll, the labels reading the scroll position in px; left/right edges move up and top/bottom edges slide left as the page scrolls down). |
 | `ContentRulers` | Sticky rulers either side of the 7xl content column, driven by scroll (`2xl` only, where the margin clears the rails). |
 | `TechField` | Hero backdrop: blueprint grid, pointer crosshair and readout, flashing cells, rulers. |
 | `StackMarquee` | Scrolling rows of logo chips (the hero's stack rows); pause on hover. |
@@ -137,15 +137,15 @@ Index-page parts, shared by `/projects` and `/posts` (`src/shared/components/ui/
 | `CoverBackdrop` | Index-hero backdrop: the covers in two full-bleed rows drifting opposite ways (~16s a cover; a short list repeats to 8 a row so it loops clean), grayscale at 12% (16% dark), fading out top and bottom, an accent glow, and a `SideRulers` tape along the top. Render it first in a `relative isolate` wrapper; the hero sheet on it stays solid. Decorative (`aria-hidden`). |
 | `GutterRuler` | `src/app/projects/`: a numbered ruler in the left gutter from the first (featured) tile's top to the foot of the index, pagination included; measured on the client, from `2xl` (where the margin beside the 7xl column clears the rail). |
 
-The `/about` FAQ (`src/app/about/faq.tsx`) is one sheet with a dashed title strip. From `md` the
-`<details>` answers scroll inside a fixed-height box (`FaqScroller`, client) set between two
-`SideRulers follow target={box}` rulers whose numbers read the box's scroll position (not the
-page's), with edges that fade only where there is more to scroll and a dashed foot strip:
-`scroll 0240 / 0812 px`, a 1px accent gauge, `03 / 08` and ↑ ↓ steps. From `lg` a `// index` of
-the questions sits on the left (a row opens its answer and scrolls the box to it; the question
-being read is marked in the accent), closed by a hatched filler. Each row has a zero-padded
-index box, an accent edge bar while open and a huge faint numeral. Below `md` the rows flow
-with the page.
+The `/about` FAQ (`src/app/about/faq.tsx`) is one sheet with a dashed title strip over a
+`bg-dot-grid` stage. From `md` the questions split in two (`<ol>` 01–04 left, `<ol start>` 05–08
+right, so the DOM and narrow screens read in order) and `FaqColumns` (client) ties a transform to
+the page scroll: as the section crosses the screen the left column slides up and the right one
+down (±72px), each carrying a static `SideRulers` on its outer edge, so the two tapes run opposite
+ways about a dashed seam. The stage fades at top and bottom, and a dashed foot strip reads both
+offsets (`↑ left −032 px … right +032 px ↓`). Each question is a framed `<details>` card: a
+zero-padded index box, an accent edge while open, a huge faint numeral. Below `md` and under
+reduced motion the columns stack and hold still.
 
 Write-ups (post and project bodies) render through `MarkdownRenderer`
 (`src/shared/extension/markdown/`), with `@tailwindcss/typography` restyled to the sheet:

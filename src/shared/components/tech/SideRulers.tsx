@@ -31,7 +31,6 @@ const LABEL = "hidden md:block absolute font-mono text-[9px] leading-none text-m
  * It holds still under reduced motion.
  * `follow` ties the ruler to the page instead, its labels reading the page's scroll position
  * in px: a left/right ruler moves up as the page scrolls down, a top/bottom one moves left.
- * With `target` (a scroll box), `follow` reads that box's scroll position instead of the page's.
  */
 export function SideRulers({
     edges = "sides",
@@ -39,16 +38,14 @@ export function SideRulers({
     reverse = false,
     follow = false,
     flip = false,
-    target,
 }: {
     edges?: "sides" | "ends" | "top" | "bottom" | "left" | "right";
     scroll?: boolean;
     reverse?: boolean;
     follow?: boolean;
     flip?: boolean;
-    target?: React.RefObject<HTMLElement | null>;
 }) {
-    if (follow && edges !== "sides" && edges !== "ends") return <PageRuler side={edges} target={target} />;
+    if (follow && edges !== "sides" && edges !== "ends") return <PageRuler side={edges} />;
     if (scroll && edges === "right") return <ScrollingRuler reverse={reverse} flip={flip} />;
     if (scroll && edges === "top") return <ScrollingRuler horizontal reverse={reverse} flip={flip} />;
     return <StaticRulers edges={edges} />;
@@ -60,7 +57,7 @@ export function SideRulers({
  * left. Only the tape moves (a transform per frame); the labels re-render once per major
  * tick passed.
  */
-function PageRuler({ side, target }: { side: "left" | "right" | "top" | "bottom"; target?: React.RefObject<HTMLElement | null> }) {
+function PageRuler({ side }: { side: "left" | "right" | "top" | "bottom" }) {
     const horizontal = side === "top" || side === "bottom";
     const ref = useRef<HTMLDivElement>(null);
     const tape = useRef<HTMLDivElement>(null);
@@ -72,12 +69,10 @@ function PageRuler({ side, target }: { side: "left" | "right" | "top" | "bottom"
         if (!el) return;
         const ro = new ResizeObserver(() => setLength(horizontal ? el.offsetWidth : el.offsetHeight));
         ro.observe(el);
-        const box = target?.current ?? null;
-        const source: HTMLElement | Window = box ?? window;
         let frame = 0;
         const update = () => {
             frame = 0;
-            const y = box ? (horizontal ? box.scrollLeft : box.scrollTop) : window.scrollY;
+            const y = window.scrollY;
             const b = Math.floor(y / MAJOR) * MAJOR;
             setBase(b);
             if (tape.current) tape.current.style.transform = `${horizontal ? "translateX" : "translateY"}(${-(y - b)}px)`;
@@ -93,14 +88,14 @@ function PageRuler({ side, target }: { side: "left" | "right" | "top" | "bottom"
             onScroll();
         });
         io.observe(el);
-        source.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("scroll", onScroll, { passive: true });
         return () => {
             cancelAnimationFrame(frame);
             ro.disconnect();
             io.disconnect();
-            source.removeEventListener("scroll", onScroll);
+            window.removeEventListener("scroll", onScroll);
         };
-    }, [horizontal, target]);
+    }, [horizontal]);
 
     // the tape is one major longer than the edge, so it never runs out as it slides
     const marks: number[] = [];
