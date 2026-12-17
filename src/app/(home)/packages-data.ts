@@ -1,11 +1,5 @@
 import { cache } from 'react';
 
-export interface Package {
-    name: string;
-    description: string;
-    href: string;
-}
-
 export type Registry = 'npm' | 'github' | 'docker' | 'action' | 'jsr';
 
 export interface Release {
@@ -16,83 +10,95 @@ export interface Release {
     verified: boolean;
 }
 
-const npm = (name: string, description: string): Package => ({ name, description, href: `https://www.npmjs.com/package/${name}` });
-const jsr = (name: string, description: string): Package => ({ name, description, href: `https://jsr.io/${name}` });
-const container = (name: string, description: string): Package => ({
-    name,
-    description,
-    href: `https://github.com/pphatdev/${name}/pkgs/container/${name}`,
-});
-
-const GITHUB_STATS = 'Dynamic SVG cards of GitHub user statistics for README files.';
-const FORMAT_DATETIME = 'Formats dates and times into localized strings, with custom patterns and Khmer numerals.';
-
-export interface PackageGroup {
+/** One registry's page for a package. */
+export interface Listing {
     registry: Registry;
-    label: string;
-    /** Stands in for a version when there is none to read. */
-    kind: string;
-    packages: Package[];
+    /** The package's name on that registry. */
+    id: string;
+    href: string;
 }
 
-/** The published packages by registry, in display order. Versions come live from npm, Docker Hub and JSR. */
-export const PACKAGE_GROUPS: PackageGroup[] = [
+export interface Package {
+    /** Its short name, the same on every registry. */
+    name: string;
+    description: string;
+    listings: Listing[];
+}
+
+const npm = (id: string): Listing => ({ registry: 'npm', id, href: `https://www.npmjs.com/package/${id}` });
+const jsr = (id: string): Listing => ({ registry: 'jsr', id, href: `https://jsr.io/${id}` });
+const container = (id: string): Listing => ({ registry: 'github', id, href: `https://github.com/pphatdev/${id}/pkgs/container/${id}` });
+const docker = (id: string): Listing => ({ registry: 'docker', id, href: `https://hub.docker.com/r/${id}` });
+const action = (id: string): Listing => ({ registry: 'action', id, href: `https://github.com/marketplace/actions/${id}` });
+
+/** Each registry's name, and what a release there is called when there is no version to show. */
+export const REGISTRIES: Record<Registry, { label: string; kind: string }> = {
+    npm: { label: 'npm', kind: 'npm package' },
+    jsr: { label: 'jsr', kind: 'jsr package' },
+    github: { label: 'github packages', kind: 'container' },
+    docker: { label: 'docker hub', kind: 'docker image' },
+    action: { label: 'github actions', kind: 'action' },
+};
+
+/** The published packages, in display order, each once. Versions come live from npm, Docker Hub and JSR. */
+export const PACKAGES: Package[] = [
     {
-        registry: 'npm',
-        label: 'npm',
-        kind: 'npm package',
-        packages: [
-            npm('@pphatdev/registry', 'CLI to download and manage custom UI components and icons in front-end projects.'),
-            npm('@pphatdev/format-datetime', FORMAT_DATETIME),
-            npm('@sophat/sessions', 'TypeScript helpers to set, get, update and clear browser session storage.'),
-            npm('@sophat/cookies', 'Utility functions to set, get, update and remove browser cookies.'),
-            npm('@sophat/sidebar', 'Sidebar UI built for Tailwind CSS.'),
-        ],
+        name: 'registry',
+        description: 'CLI to download and manage custom UI components and icons in front-end projects.',
+        listings: [npm('@pphatdev/registry')],
     },
     {
-        registry: 'github',
-        label: 'github packages',
-        kind: 'container image',
-        packages: [
-            container('github-stats', GITHUB_STATS),
-            container('opengeo-cambodia', 'Open API for Cambodia geography: provinces, districts, communes and villages.'),
-        ],
+        name: 'format-datetime',
+        description: 'Formats dates and times into localized strings, with custom patterns and Khmer numerals.',
+        listings: [npm('@pphatdev/format-datetime'), jsr('@pphatdev/format-datetime')],
     },
     {
-        registry: 'docker',
-        label: 'docker hub',
-        kind: 'docker image',
-        packages: [
-            {
-                name: 'pphatdev/github-stats',
-                description: GITHUB_STATS,
-                href: 'https://hub.docker.com/r/pphatdev/github-stats',
-            },
-        ],
+        name: 'github-stats',
+        description: 'Dynamic SVG cards of GitHub user statistics for README files.',
+        listings: [container('github-stats'), docker('pphatdev/github-stats')],
     },
     {
-        registry: 'action',
-        label: 'github actions',
-        kind: 'marketplace action',
-        packages: [
-            {
-                name: 'telegram-bot-alert-action',
-                description: 'Sends build, deploy, release and CI status alerts to Telegram.',
-                href: 'https://github.com/marketplace/actions/telegram-bot-alert-action',
-            },
-        ],
+        name: 'opengeo-cambodia',
+        description: 'Open API for Cambodia geography: provinces, districts, communes and villages.',
+        listings: [container('opengeo-cambodia')],
     },
     {
-        registry: 'jsr',
-        label: 'jsr',
-        kind: 'jsr package',
-        packages: [
-            jsr('@pphatdev/format-datetime', FORMAT_DATETIME),
-            jsr('@pphatdev/currency-format', 'Formats numbers as currency with precision, thousands separator and symbol options.'),
-            jsr('@pphatdev/user-form-protection', 'Input validation and formatting for web forms: English, Khmer, numbers and Cambodian phone numbers.'),
-        ],
+        name: 'telegram-bot-alert-action',
+        description: 'Sends build, deploy, release and CI status alerts to Telegram.',
+        listings: [action('telegram-bot-alert-action')],
+    },
+    {
+        name: 'currency-format',
+        description: 'Formats numbers as currency with precision, thousands separator and symbol options.',
+        listings: [jsr('@pphatdev/currency-format')],
+    },
+    {
+        name: 'user-form-protection',
+        description: 'Input validation and formatting for web forms: English, Khmer, numbers and Cambodian phone numbers.',
+        listings: [jsr('@pphatdev/user-form-protection')],
+    },
+    {
+        name: 'sessions',
+        description: 'TypeScript helpers to set, get, update and clear browser session storage.',
+        listings: [npm('@sophat/sessions')],
+    },
+    {
+        name: 'cookies',
+        description: 'Utility functions to set, get, update and remove browser cookies.',
+        listings: [npm('@sophat/cookies')],
+    },
+    {
+        name: 'sidebar',
+        description: 'Sidebar UI built for Tailwind CSS.',
+        listings: [npm('@sophat/sidebar')],
     },
 ];
+
+/** Every registry page, in display order. */
+export const LISTINGS = PACKAGES.flatMap(({ listings }) => listings);
+
+/** The registries in use, in the order they first appear. */
+export const REGISTRIES_USED = [...new Set(LISTINGS.map(({ registry }) => registry))];
 
 /** Releases are rare: refresh twice a day, and give up on a registry that stalls. */
 const REVALIDATE = 43200;
@@ -171,13 +177,13 @@ const READERS: Partial<Record<Registry, (name: string) => Promise<Release[]>>> =
  */
 export const getReleases = cache(async (): Promise<Map<string, Release[]>> => {
     const releases = new Map<string, Release[]>();
-    await Promise.all(PACKAGE_GROUPS.flatMap(({ registry, packages }) => packages.map(async ({ name, href }) => {
+    await Promise.all(LISTINGS.map(async ({ registry, id, href }) => {
         try {
-            const history = await READERS[registry]?.(name);
+            const history = await READERS[registry]?.(id);
             if (history?.length) releases.set(href, history);
         } catch (error) {
-            console.error(`Failed to load the ${registry} releases of ${name}:`, error);
+            console.error(`Failed to load the ${registry} releases of ${id}:`, error);
         }
-    })));
+    }));
     return releases;
 });
