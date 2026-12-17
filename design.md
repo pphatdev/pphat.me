@@ -137,15 +137,12 @@ Index-page parts, shared by `/projects` and `/posts` (`src/shared/components/ui/
 | `CoverBackdrop` | Index-hero backdrop: the covers in two full-bleed rows drifting opposite ways (~16s a cover; a short list repeats to 8 a row so it loops clean), grayscale at 12% (16% dark), fading out top and bottom, an accent glow, and a `SideRulers` tape along the top. Render it first in a `relative isolate` wrapper; the hero sheet on it stays solid. Decorative (`aria-hidden`). |
 | `GutterRuler` | `src/app/projects/`: a numbered ruler in the left gutter from the first (featured) tile's top to the foot of the index, pagination included; measured on the client, from `2xl` (where the margin beside the 7xl column clears the rail). |
 
-The `/about` FAQ (`src/app/about/faq.tsx`) is one sheet with a dashed title strip over a
-`bg-dot-grid` stage. From `md` the questions split in two (`<ol>` 01–04 left, `<ol start>` 05–08
-right, so the DOM and narrow screens read in order) and `FaqColumns` (client) ties a transform to
-the page scroll: as the section crosses the screen the left column slides up and the right one
-down (±72px), each carrying a static `SideRulers` on its outer edge, so the two tapes run opposite
-ways about a dashed seam. The stage fades at top and bottom, and a dashed foot strip reads both
-offsets (`↑ left −032 px … right +032 px ↓`). Each question is a framed `<details>` card: a
-zero-padded index box, an accent edge while open, a huge faint numeral. Below `md` and under
-reduced motion the columns stack and hold still.
+The `/about` FAQ (`src/app/about/faq.tsx`) keeps its framed list of `<details>` rows. From `lg`,
+`FaqRails` (client) sets a rail either side of the list, each sticky (up to a screen tall) and
+driven by page scroll: the left rail runs the questions up in vertical display type (`TitleColumn`'s
+`./ name` look) beside a ruler whose tape runs down; the right rail mirrors it, its ruler running
+up and the questions down. The rulers are `ContentRulers`' tape, ticks facing the list. The rails
+are decorative (`aria-hidden`) and hold still under reduced motion.
 
 Write-ups (post and project bodies) render through `MarkdownRenderer`
 (`src/shared/extension/markdown/`), with `@tailwindcss/typography` restyled to the sheet:
