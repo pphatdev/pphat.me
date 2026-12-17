@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { SideRulers } from "@/shared/components/tech/SideRulers";
 
 const GAP = 24; // minor tick every 24px, as in SideRulers / ContentRulers
 const MAJOR = GAP * 4; // major tick + label every 96px
@@ -22,7 +23,8 @@ const LABEL = "absolute -translate-y-1/2 font-mono text-[9px] leading-none text-
 const MASK = "[mask-image:linear-gradient(to_bottom,transparent,black_64px,black_calc(100%-64px),transparent)]";
 
 /**
- * The FAQ section from `lg`: its heading and list (`children`) centred between two rails on the
+ * The FAQ section, under a drifting ruler across its top (`scroll flip`). From `lg`: its heading
+ * and list (`children`) centred between two rails on the
  * page's left and right edges, each held in view (sticky, up to a screen tall, never taller than
  * the section). The left rail loops the questions up in vertical display type (`TitleColumn`'s
  * look) beside a ruler whose tape runs down with page scroll; the right rail mirrors it, its
@@ -101,6 +103,11 @@ export function FaqRails({ names, children }: { names: string[]; children: React
             ref={root}
             className="lg:mx-[calc(50%-50vw)] lg:grid lg:grid-cols-[6rem_minmax(0,1fr)_6rem] lg:dock:mx-[calc(50%-50vw+4.5rem)]"
         >
+            {/* top: a ruler across the whole width, its tape drifting on its own and turning around while the page scrolls down */}
+            <div aria-hidden="true" className="relative mb-6 h-8 lg:col-span-3">
+                <SideRulers edges="top" scroll flip />
+            </div>
+
             {/* left: questions looping up | ruler running down, ticks on its inner (right) edge */}
             <div aria-hidden="true" className={`${rail} pointer-events-none select-none`}>
                 <div className={box}>
