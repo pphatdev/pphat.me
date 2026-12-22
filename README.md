@@ -88,6 +88,7 @@ The site is a Cloudflare Worker (`next` in [`wrangler.jsonc`](wrangler.jsonc)), 
 - Build command: `pnpm run cf:build` (not `pnpm run build`: that only runs `next build`, and the deploy then fails with "Could not find compiled Open Next config")
 - Deploy command: `node scripts/check-deploy-env.mjs && pnpm exec opennextjs-cloudflare deploy` (production, from `master`)
 - Preview command for other branches: `node scripts/check-deploy-env.mjs && pnpm exec opennextjs-cloudflare upload`
+- Build variable `NEXT_PUBLIC_APP_API_PREVIEW` (optional, default `https://blog-api.pphatdev.workers.dev`): the API base for preview builds (any branch but `master`, detected from `WORKERS_CI_BRANCH`). Production builds keep `NEXT_PUBLIC_APP_API`. Set both under Settings → Build → Variables; `NEXT_PUBLIC_*` values are inlined at build time, so Worker `vars` do not change them.
 - Runtime secrets such as `NEXT_PPHAT_API_KEY` are not available to the build. Anything listing posts or projects (the home page, feeds, sitemaps) is therefore rendered on request, never at build time.
 
 A route can belong to only one Worker. If a deploy fails with `code: 10020` ("A route with the same pattern already exists"), remove that route from the other Worker (Settings → Domains & Routes) and retry.
