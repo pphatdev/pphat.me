@@ -244,9 +244,13 @@ export default function BrandPage() {
                             <p className={cn(SPEAKABLE.summary, "max-w-2xl text-base leading-relaxed text-foreground/80 sm:text-[17px]")}>
                                 Every brand mark of <b className="font-semibold text-foreground">{SITE_NAME}</b> (known online as{" "}
                                 <b className="font-semibold text-foreground">PPhat</b>) and{" "}
-                                <b className="font-semibold text-foreground">{ORG_NAME}</b>: built around the Khmer{" "}
-                                <span lang="km" className="font-semibold text-foreground">ល+ស</span> (<i>Lo Sor</i>) monogram from{" "}
-                                <i>Leat Sophat</i>, drawn as a continuous ribbon, a 16×12 dot-matrix glyph, and seasonal editions for
+                                <b className="font-semibold text-foreground">{ORG_NAME}</b> is built around the Khmer{" "}
+                                <span lang="km" className="font-semibold text-foreground">ល+ស</span> (<i>Lo Sor</i>) monogram:{" "}
+                                <span lang="km" className="font-semibold text-foreground">ល</span> (<i>Lo</i>) stands for{" "}
+                                <span lang="km" className="font-semibold text-foreground">លាត</span> (<i>LEAT</i>, last name) and{" "}
+                                <span lang="km" className="font-semibold text-foreground">ស</span> (<i>Sor</i>) stands for{" "}
+                                <span lang="km" className="font-semibold text-foreground">សុផាត</span> (<i>Sophat</i>, first name),
+                                interlocked into one continuous ribbon, a 16×12 dot-matrix glyph, and seasonal editions for
                                 Cambodia&apos;s annual festivals.
                             </p>
                         </div>
@@ -270,6 +274,55 @@ export default function BrandPage() {
                             </a>
                         </div>
                     </div>
+
+                    {/* monogram meaning: ល = លាត (LEAT, last name) + ស = សុផាត (Sophat, first name) */}
+                    <dl
+                        aria-label="Meaning of the ល+ស monogram"
+                        className="grid grid-cols-1 gap-px border-t border-border bg-border sm:grid-cols-2"
+                    >
+                        <div className="flex items-start gap-4 bg-background/90 p-5 sm:px-7 sm:py-6">
+                            <span
+                                lang="km"
+                                aria-hidden="true"
+                                className="flex size-12 shrink-0 items-center justify-center border border-border bg-card text-2xl font-bold leading-normal text-primary"
+                            >
+                                ល
+                            </span>
+                            <div className="flex min-w-0 flex-col gap-1">
+                                <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                                    <span className="text-primary">{"//"}</span> last name · khmer lo (<span lang="km">ល</span>)
+                                </dt>
+                                <dd className="text-sm font-bold text-foreground sm:text-base">
+                                    <span lang="km" className="leading-normal">ល</span> stands for{" "}
+                                    <span lang="km" className="leading-normal">លាត</span> (LEAT), last name
+                                </dd>
+                                <dd className="text-xs leading-relaxed text-muted-foreground">
+                                    Drawn as the upper-left accent hook of the monogram.
+                                </dd>
+                            </div>
+                        </div>
+                        <div className="flex items-start gap-4 bg-background/90 p-5 sm:px-7 sm:py-6">
+                            <span
+                                lang="km"
+                                aria-hidden="true"
+                                className="flex size-12 shrink-0 items-center justify-center border border-border bg-card text-2xl font-bold leading-normal text-foreground"
+                            >
+                                ស
+                            </span>
+                            <div className="flex min-w-0 flex-col gap-1">
+                                <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                                    <span className="text-primary">{"//"}</span> first name · khmer sor (<span lang="km">ស</span>)
+                                </dt>
+                                <dd className="text-sm font-bold text-foreground sm:text-base">
+                                    <span lang="km" className="leading-normal">ស</span> stands for{" "}
+                                    <span lang="km" className="leading-normal">សុផាត</span> (Sophat), first name
+                                </dd>
+                                <dd className="text-xs leading-relaxed text-muted-foreground">
+                                    Drawn as the continuous main ribbon body of the monogram.
+                                </dd>
+                            </div>
+                        </div>
+                    </dl>
 
                     {/* section index along the hero sheet's foot */}
                     <ul aria-label="Brand sections" className="grid grid-cols-1 gap-px border-t border-border bg-border md:grid-cols-3">
