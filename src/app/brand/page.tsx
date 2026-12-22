@@ -22,7 +22,7 @@ import { brandPageStructuredData, JsonLd, SPEAKABLE } from "@/shared/seo/structu
 
 const pageTitle = `Brand & Logos — ${SITE_NAME} (PPhat)`;
 const description =
-    "Official brand marks, Khmer ស (Sor) vector SVGs, 512×512 transparent PNGs, dot-matrix glyph, and seasonal Cambodia festival logos (Khmer New Year, Pchum Ben, Bon Om Touk, and Christmas) of LEAT Sophat (PPhat / PPhat Labs).";
+    "Official brand marks, Khmer Lo Sor (ល+ស) vector SVGs, 512×512 transparent PNGs, dot-matrix glyph, and seasonal Cambodia festival logos (Khmer New Year, Pchum Ben, Bon Om Touk, and Christmas) of LEAT Sophat (PPhat / PPhat Labs).";
 
 export const metadata: Metadata = {
     title: "Brand & Logos",
@@ -63,7 +63,7 @@ const SECTIONS = [
     {
         id: "primary-marks",
         title: "Primary marks",
-        pitch: "Vector SVGs, 512×512 transparent PNGs & dot-matrix ស glyph.",
+        pitch: "Vector SVGs, 512×512 transparent PNGs & dot-matrix ល+ស glyph.",
     },
     {
         id: "seasonal-logos",
@@ -92,7 +92,7 @@ const USAGE_RULES: readonly [title: string, body: string][] = [
     ],
     [
         "Integrity & non-endorsement",
-        "Do not skew, recolour, or redraw the Khmer ស ligature, and do not use any mark to imply official sponsorship or endorsement without written permission.",
+        "Do not skew, recolour, or redraw the Khmer Lo Sor (ល+ស) ligature, and do not use any mark to imply official sponsorship or endorsement without written permission.",
     ],
 ];
 
@@ -245,8 +245,8 @@ export default function BrandPage() {
                                 Every brand mark of <b className="font-semibold text-foreground">{SITE_NAME}</b> (known online as{" "}
                                 <b className="font-semibold text-foreground">PPhat</b>) and{" "}
                                 <b className="font-semibold text-foreground">{ORG_NAME}</b>: built around the Khmer{" "}
-                                <span lang="km" className="font-semibold text-foreground">ស</span> (<i>Sor</i>) initial from{" "}
-                                <i>Sophat</i>, drawn as a continuous ribbon, a 16×12 dot-matrix glyph, and seasonal editions for
+                                <span lang="km" className="font-semibold text-foreground">ល+ស</span> (<i>Lo Sor</i>) monogram from{" "}
+                                <i>Leat Sophat</i>, drawn as a continuous ribbon, a 16×12 dot-matrix glyph, and seasonal editions for
                                 Cambodia&apos;s annual festivals.
                             </p>
                         </div>
@@ -258,7 +258,7 @@ export default function BrandPage() {
                                     { label: "marks", value: pad2(BRAND_LOGOS.length), note: "svg & png" },
                                     { label: "editions", value: pad2(LOGO_EVENTS.length), note: "asia/phnom_penh" },
                                     { label: "canvas", value: "512px", note: "1:1 & 160×120" },
-                                    { label: "glyph", value: <span lang="km" className="leading-normal text-primary">ស</span>, note: "khmer sor" },
+                                    { label: "glyph", value: <span lang="km" className="leading-normal text-primary">ល+ស</span>, note: "khmer lo sor" },
                                 ]}
                             />
                             <a
@@ -313,7 +313,7 @@ export default function BrandPage() {
                             <div className="flex flex-col gap-3">
                                 <GroupHeading id="primary-marks-h" label="primary marks" count={PRIMARY_LOGOS.length} className="reveal reveal-wipe mb-0" />
                                 <p className={`reveal reveal-wipe ${HEADLINE}`} style={at(1)}>
-                                    The <span lang="km" className="leading-normal">ស</span> mark,{" "}
+                                    The <span lang="km" className="leading-normal">ល+ស</span> mark,{" "}
                                     <span className="text-primary">vector &amp; raster.</span>
                                 </p>
                                 <p className="reveal max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base" style={at(2)}>
@@ -458,7 +458,7 @@ export default function BrandPage() {
                                 </div>
                                 <p className="flex flex-wrap justify-between gap-4 border-b border-dashed border-border px-5 py-2.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground sm:px-6">
                                     <span>fig. {pad2(BRAND_LOGOS.length + 1)} · wordmark specimen</span>
-                                    <span>dot-matrix ស glyph + ./PPHAT in bitcount grid double</span>
+                                    <span>dot-matrix ល+ស glyph + ./PPHAT in bitcount grid double</span>
                                 </p>
 
                                 {/* 4 usage rules */}

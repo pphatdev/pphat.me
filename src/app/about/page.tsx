@@ -98,7 +98,7 @@ export default function About() {
                             <span className="text-primary">{"//"}</span> brand &amp; logos · {pad2(BRAND_LOGOS.length)} assets
                         </span>
                         <span className="text-sm font-bold text-foreground sm:text-base">
-                            Official PPhat <span lang="km">ស</span> marks &amp; Cambodia seasonal event logos
+                            Official PPhat <span lang="km">ល+ស</span> marks &amp; Cambodia seasonal event logos
                         </span>
                     </div>
                     <div className="flex items-center justify-between gap-4 sm:justify-end">
