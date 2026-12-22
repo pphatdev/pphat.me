@@ -52,19 +52,22 @@ export function useActiveLogoEvent(explicitEvent?: LogoEvent): LogoEvent {
 /** Pure themed SVG pair rendered via `dark:hidden` / `hidden dark:block` (zero theme flash). */
 export function EventLogoMark({
     event,
+    alt,
     className = "size-8",
 }: {
     event: LogoEvent;
+    alt?: string;
     className?: string;
 }) {
     const meta = getEventLogo(event);
     const imgClass = `${className} shrink-0 select-none object-contain`;
+    const resolvedAlt = alt ?? meta.alt;
 
     return (
         <span data-logo-event={meta.event} className="inline-flex items-center justify-center">
             <Image
                 src={meta.lightSrc}
-                alt=""
+                alt={resolvedAlt}
                 width={512}
                 height={512}
                 unoptimized
@@ -74,7 +77,7 @@ export function EventLogoMark({
             />
             <Image
                 src={meta.darkSrc}
-                alt=""
+                alt={resolvedAlt}
                 width={512}
                 height={512}
                 unoptimized

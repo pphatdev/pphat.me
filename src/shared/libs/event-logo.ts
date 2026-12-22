@@ -14,6 +14,7 @@ export type LogoEvent =
 export interface EventLogoMeta {
     event: LogoEvent;
     label: string;
+    alt: string;
     greeting?: string;
     lightSrc: string;
     darkSrc: string;
@@ -31,12 +32,14 @@ export const EVENT_LOGOS: Record<LogoEvent, EventLogoMeta> = {
     default: {
         event: "default",
         label: "PPhat — Home",
+        alt: "PPhat (LEAT Sophat) ស brand logo",
         lightSrc: "/logo/default/light.svg",
         darkSrc: "/logo/default/dark.svg",
     },
     "khmer-new-year": {
         event: "khmer-new-year",
         label: "Happy Khmer New Year (សួស្តីឆ្នាំថ្មី)",
+        alt: "PPhat Khmer New Year seasonal logo (សួស្តីឆ្នាំថ្មី)",
         greeting: "សួស្តីឆ្នាំថ្មី",
         lightSrc: "/logo/khmer-new-year/light.svg",
         darkSrc: "/logo/khmer-new-year/dark.svg",
@@ -44,6 +47,7 @@ export const EVENT_LOGOS: Record<LogoEvent, EventLogoMeta> = {
     "pchum-ben": {
         event: "pchum-ben",
         label: "Pchum Ben Festival (បុណ្យភ្ជុំបិណ្ឌ)",
+        alt: "PPhat Pchum Ben Festival seasonal logo (បុណ្យភ្ជុំបិណ្ឌ)",
         greeting: "បុណ្យភ្ជុំបិណ្ឌ",
         lightSrc: "/logo/pchum-ben/light.svg",
         darkSrc: "/logo/pchum-ben/dark.svg",
@@ -51,6 +55,7 @@ export const EVENT_LOGOS: Record<LogoEvent, EventLogoMeta> = {
     "om-touk": {
         event: "om-touk",
         label: "Bon Om Touk Water Festival (បុណ្យអុំទូក)",
+        alt: "PPhat Bon Om Touk Water Festival seasonal logo (បុណ្យអុំទូក)",
         greeting: "បុណ្យអុំទូក",
         lightSrc: "/logo/om-touk/light.svg",
         darkSrc: "/logo/om-touk/dark.svg",
@@ -58,6 +63,7 @@ export const EVENT_LOGOS: Record<LogoEvent, EventLogoMeta> = {
     christmas: {
         event: "christmas",
         label: "Merry Christmas",
+        alt: "PPhat Merry Christmas seasonal logo",
         greeting: "Merry Christmas",
         lightSrc: "/logo/christmas/light.svg",
         darkSrc: "/logo/christmas/dark.svg",

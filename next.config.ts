@@ -27,7 +27,7 @@ const nextConfig: NextConfig = {
     // a page's Markdown twin, at the page's address plus .md (llmstxt.org)
     async rewrites() {
         return [
-            { source: '/:page(about|contact|services).md', destination: '/:page/llms.txt' },
+            { source: '/:page(about|contact|services|brand).md', destination: '/:page/llms.txt' },
             { source: '/:section(posts|projects)/:slug.md', destination: '/:section/:slug/llms.txt' },
         ];
     },
@@ -55,6 +55,11 @@ const nextConfig: NextConfig = {
             {
                 source: '/atom.xml',
                 destination: '/blogs/atom.xml',
+                permanent: true,
+            },
+            {
+                source: '/logos',
+                destination: '/brand',
                 permanent: true,
             },
             {

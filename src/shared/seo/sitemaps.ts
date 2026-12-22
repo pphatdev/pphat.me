@@ -1,13 +1,14 @@
 /**
  * The sitemaps: /sitemap-index.xml (in robots.txt) lists /sitemap.xml (every page),
- * /blogs/sitemap.xml and /projects/sitemap.xml. Built on request from the API, not at deploy:
- * the build has no API key, so files written there list no posts or projects.
+ * /brand/sitemap.xml, /blogs/sitemap.xml and /projects/sitemap.xml. Built on request from
+ * the API, not at deploy: the build has no API key, so files written there list no posts or projects.
  */
 import { connection } from 'next/server';
 import { upstream } from '@/app/api/lib/client';
 import type { IArticle } from '@/shared/interfaces/articles';
 import type { Project } from '@/shared/interfaces/projects';
 import { parseApiDate } from './content';
+import { BRAND_LOGO_PATHS, CORE_LOGO_PATHS } from './logos';
 import { OG_IMAGES, SITE_URL } from './site';
 import { absoluteUrl } from './structured-data';
 
@@ -16,6 +17,7 @@ interface Entry {
     /** Left out when unknown: a made-up date teaches crawlers to ignore them all. */
     updated?: Date | null;
     image?: string | null;
+    images?: readonly (string | null | undefined)[];
 }
 
 /** The API's largest page. */
@@ -25,7 +27,8 @@ const MAX_PAGES = 50;
 /** Pages whose content is in the code. A new page goes here too. */
 const PAGES: Entry[] = [
     { path: '/services' },
-    { path: '/about', image: OG_IMAGES.about.url },
+    { path: '/brand', images: BRAND_LOGO_PATHS },
+    { path: '/about', image: OG_IMAGES.about.url, images: CORE_LOGO_PATHS },
     { path: '/contact', image: OG_IMAGES.contact.url },
 ];
 
@@ -81,28 +84,43 @@ async function projectEntries(): Promise<Entry[]> {
     return [{ path: '/projects', updated: newest(projects), image: OG_IMAGES.projects.url }, ...projects];
 }
 
+/** The brand & logos sheet and every official primary + seasonal logo URL. */
+async function brandEntries(): Promise<Entry[]> {
+    return [{ path: '/brand', images: BRAND_LOGO_PATHS }];
+}
+
 async function allEntries(): Promise<Entry[]> {
     const [posts, projects] = await Promise.all([postEntries(), projectEntries()]);
     const listed = [...posts, ...projects];
     // the home page shows the latest of both
-    return [{ path: '/', updated: newest(listed), image: OG_IMAGES.home.url }, ...PAGES, ...listed];
+    return [{ path: '/', updated: newest(listed), image: OG_IMAGES.home.url, images: CORE_LOGO_PATHS }, ...PAGES, ...listed];
 }
 
 /** Every sitemap but the index, by its path. */
 const SITEMAPS = {
     '/sitemap.xml': allEntries,
+    '/brand/sitemap.xml': brandEntries,
     '/blogs/sitemap.xml': postEntries,
     '/projects/sitemap.xml': projectEntries,
 };
 
 function urlset(entries: Entry[]): string {
-    const url = ({ path, updated, image }: Entry) => [
-        '  <url>',
-        `    <loc>${xml(`${SITE_URL}${path}`)}</loc>`,
-        updated ? `    <lastmod>${updated.toISOString()}</lastmod>` : '',
-        image?.trim() ? `    <image:image><image:loc>${xml(absoluteUrl(image.trim()))}</image:loc></image:image>` : '',
-        '  </url>',
-    ].filter(Boolean).join('\n');
+    const url = ({ path, updated, image, images }: Entry) => {
+        const allImages = [
+            ...new Set(
+                [image, ...(images ?? [])]
+                    .map((item) => item?.trim())
+                    .filter((item): item is string => Boolean(item)),
+            ),
+        ];
+        return [
+            '  <url>',
+            `    <loc>${xml(`${SITE_URL}${path}`)}</loc>`,
+            updated ? `    <lastmod>${updated.toISOString()}</lastmod>` : '',
+            ...allImages.map((img) => `    <image:image><image:loc>${xml(absoluteUrl(img))}</image:loc></image:image>`),
+            '  </url>',
+        ].filter(Boolean).join('\n');
+    };
 
     return [
         '<?xml version="1.0" encoding="UTF-8"?>',
