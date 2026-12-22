@@ -22,7 +22,7 @@ import { brandPageStructuredData, JsonLd, SPEAKABLE } from "@/shared/seo/structu
 
 const pageTitle = `Brand & Logos — ${SITE_NAME} (PPhat)`;
 const description =
-    "Official brand marks, Khmer ស (Sor) vector SVGs, 512×512 transparent PNGs, dot-matrix glyph, and seasonal Cambodia festival logos (Khmer New Year, Pchum Ben, Bon Om Touk, and Christmas) of LEAT Sophat (PPhat / PPhat Labs).";
+    "Official brand marks, Khmer Lo Sor (ល+ស) vector SVGs, 512×512 transparent PNGs, dot-matrix glyph, and seasonal Cambodia festival logos (Khmer New Year, Pchum Ben, Bon Om Touk, and Christmas) of LEAT Sophat (PPhat / PPhat Labs).";
 
 export const metadata: Metadata = {
     title: "Brand & Logos",
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
         description,
         url: "/brand",
         images: [
-            OG_IMAGES.home,
+            OG_IMAGES.brand,
             {
                 url: ORG_LOGO.url,
                 width: ORG_LOGO.width,
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
         ...twitterBase,
         title: pageTitle,
         description,
-        images: [{ url: OG_IMAGES.home.url, alt: OG_IMAGES.home.alt }],
+        images: [{ url: OG_IMAGES.brand.url, alt: OG_IMAGES.brand.alt }],
     },
 };
 
@@ -63,7 +63,7 @@ const SECTIONS = [
     {
         id: "primary-marks",
         title: "Primary marks",
-        pitch: "Vector SVGs, 512×512 transparent PNGs & dot-matrix ស glyph.",
+        pitch: "Vector SVGs, 512×512 transparent PNGs & dot-matrix ល+ស glyph.",
     },
     {
         id: "seasonal-logos",
@@ -92,7 +92,7 @@ const USAGE_RULES: readonly [title: string, body: string][] = [
     ],
     [
         "Integrity & non-endorsement",
-        "Do not skew, recolour, or redraw the Khmer ស ligature, and do not use any mark to imply official sponsorship or endorsement without written permission.",
+        "Do not skew, recolour, or redraw the Khmer Lo Sor (ល+ស) ligature, and do not use any mark to imply official sponsorship or endorsement without written permission.",
     ],
 ];
 
@@ -244,9 +244,13 @@ export default function BrandPage() {
                             <p className={cn(SPEAKABLE.summary, "max-w-2xl text-base leading-relaxed text-foreground/80 sm:text-[17px]")}>
                                 Every brand mark of <b className="font-semibold text-foreground">{SITE_NAME}</b> (known online as{" "}
                                 <b className="font-semibold text-foreground">PPhat</b>) and{" "}
-                                <b className="font-semibold text-foreground">{ORG_NAME}</b>: built around the Khmer{" "}
-                                <span lang="km" className="font-semibold text-foreground">ស</span> (<i>Sor</i>) initial from{" "}
-                                <i>Sophat</i>, drawn as a continuous ribbon, a 16×12 dot-matrix glyph, and seasonal editions for
+                                <b className="font-semibold text-foreground">{ORG_NAME}</b> is built around the Khmer{" "}
+                                <span lang="km" className="font-semibold text-foreground">ល+ស</span> (<i>Lo Sor</i>) monogram:{" "}
+                                <span lang="km" className="font-semibold text-foreground">ល</span> (<i>Lo</i>) stands for{" "}
+                                <span lang="km" className="font-semibold text-foreground">លាត</span> (<i>LEAT</i>, last name) and{" "}
+                                <span lang="km" className="font-semibold text-foreground">ស</span> (<i>Sor</i>) stands for{" "}
+                                <span lang="km" className="font-semibold text-foreground">សុផាត</span> (<i>Sophat</i>, first name),
+                                interlocked into one continuous ribbon, a 16×12 dot-matrix glyph, and seasonal editions for
                                 Cambodia&apos;s annual festivals.
                             </p>
                         </div>
@@ -258,7 +262,7 @@ export default function BrandPage() {
                                     { label: "marks", value: pad2(BRAND_LOGOS.length), note: "svg & png" },
                                     { label: "editions", value: pad2(LOGO_EVENTS.length), note: "asia/phnom_penh" },
                                     { label: "canvas", value: "512px", note: "1:1 & 160×120" },
-                                    { label: "glyph", value: <span lang="km" className="leading-normal text-primary">ស</span>, note: "khmer sor" },
+                                    { label: "glyph", value: <span lang="km" className="leading-normal text-primary">ល+ស</span>, note: "khmer lo sor" },
                                 ]}
                             />
                             <a
@@ -270,6 +274,55 @@ export default function BrandPage() {
                             </a>
                         </div>
                     </div>
+
+                    {/* monogram meaning: ល = លាត (LEAT, last name) + ស = សុផាត (Sophat, first name) */}
+                    <dl
+                        aria-label="Meaning of the ល+ស monogram"
+                        className="grid grid-cols-1 gap-px border-t border-border bg-border sm:grid-cols-2"
+                    >
+                        <div className="flex items-start gap-4 bg-background/90 p-5 sm:px-7 sm:py-6">
+                            <span
+                                lang="km"
+                                aria-hidden="true"
+                                className="flex size-12 shrink-0 items-center justify-center border border-border bg-card text-2xl font-bold leading-normal text-primary"
+                            >
+                                ល
+                            </span>
+                            <div className="flex min-w-0 flex-col gap-1">
+                                <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                                    <span className="text-primary">{"//"}</span> last name · khmer lo (<span lang="km">ល</span>)
+                                </dt>
+                                <dd className="text-sm font-bold text-foreground sm:text-base">
+                                    <span lang="km" className="leading-normal">ល</span> stands for{" "}
+                                    <span lang="km" className="leading-normal">លាត</span> (LEAT), last name
+                                </dd>
+                                <dd className="text-xs leading-relaxed text-muted-foreground">
+                                    Drawn as the upper-left accent hook of the monogram.
+                                </dd>
+                            </div>
+                        </div>
+                        <div className="flex items-start gap-4 bg-background/90 p-5 sm:px-7 sm:py-6">
+                            <span
+                                lang="km"
+                                aria-hidden="true"
+                                className="flex size-12 shrink-0 items-center justify-center border border-border bg-card text-2xl font-bold leading-normal text-foreground"
+                            >
+                                ស
+                            </span>
+                            <div className="flex min-w-0 flex-col gap-1">
+                                <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                                    <span className="text-primary">{"//"}</span> first name · khmer sor (<span lang="km">ស</span>)
+                                </dt>
+                                <dd className="text-sm font-bold text-foreground sm:text-base">
+                                    <span lang="km" className="leading-normal">ស</span> stands for{" "}
+                                    <span lang="km" className="leading-normal">សុផាត</span> (Sophat), first name
+                                </dd>
+                                <dd className="text-xs leading-relaxed text-muted-foreground">
+                                    Drawn as the continuous main ribbon body of the monogram.
+                                </dd>
+                            </div>
+                        </div>
+                    </dl>
 
                     {/* section index along the hero sheet's foot */}
                     <ul aria-label="Brand sections" className="grid grid-cols-1 gap-px border-t border-border bg-border md:grid-cols-3">
@@ -313,7 +366,7 @@ export default function BrandPage() {
                             <div className="flex flex-col gap-3">
                                 <GroupHeading id="primary-marks-h" label="primary marks" count={PRIMARY_LOGOS.length} className="reveal reveal-wipe mb-0" />
                                 <p className={`reveal reveal-wipe ${HEADLINE}`} style={at(1)}>
-                                    The <span lang="km" className="leading-normal">ស</span> mark,{" "}
+                                    The <span lang="km" className="leading-normal">ល+ស</span> mark,{" "}
                                     <span className="text-primary">vector &amp; raster.</span>
                                 </p>
                                 <p className="reveal max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base" style={at(2)}>
@@ -458,7 +511,7 @@ export default function BrandPage() {
                                 </div>
                                 <p className="flex flex-wrap justify-between gap-4 border-b border-dashed border-border px-5 py-2.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground sm:px-6">
                                     <span>fig. {pad2(BRAND_LOGOS.length + 1)} · wordmark specimen</span>
-                                    <span>dot-matrix ស glyph + ./PPHAT in bitcount grid double</span>
+                                    <span>dot-matrix ល+ស glyph + ./PPHAT in bitcount grid double</span>
                                 </p>
 
                                 {/* 4 usage rules */}

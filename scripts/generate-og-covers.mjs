@@ -6,13 +6,14 @@
  * Usage: node scripts/generate-og-covers.mjs
  */
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const COVER_DIR = join(process.cwd(), "public/assets/cover");
 const PLACEHOLDER_DIR = join(process.cwd(), "public/assets/placeholder");
 const AVATAR_WEBP = join(process.cwd(), "public/assets/gallery/WEBP/IMG_1915.webp");
+const LOGO_DIR = join(process.cwd(), "public/logo");
 
 mkdirSync(COVER_DIR, { recursive: true });
 mkdirSync(PLACEHOLDER_DIR, { recursive: true });
@@ -40,8 +41,8 @@ const PALETTE = {
     sky: "#38bdf8",
 };
 
-const FONT_MONO = "'JetBrains Mono', 'DejaVu Sans Mono', monospace";
-const FONT_SANS = "'Adwaita Sans', 'DejaVu Sans', sans-serif";
+const FONT_MONO = "'JetBrains Mono', 'Kantumruy Pro', 'DejaVu Sans Mono', monospace";
+const FONT_SANS = "'Plus Jakarta Sans', 'Adwaita Sans', 'Kantumruy Pro', 'DejaVu Sans', sans-serif";
 
 function esc(s) {
     return String(s)
@@ -480,6 +481,166 @@ function contactRightPanel() {
       </g>`;
 }
 
+function svgFileDataUri(relPath) {
+    const raw = readFileSync(join(LOGO_DIR, relPath), "utf8");
+    return `data:image/svg+xml;base64,${Buffer.from(raw, "utf8").toString("base64")}`;
+}
+
+function dotMatrixGlyph(x, y, width) {
+    const grid = [
+        ".HHHHHHH.....xxx",
+        "HHHHHHHH....xxxx",
+        "HHHHHHHH....xxxx",
+        ".HHxxxx.....xxxx",
+        ".xxxxxxxx...xxxx",
+        "xxxxxxxxx....xxx",
+        "xxxx..xxxx...xxx",
+        "xxx...xxxx...xxx",
+        "xxxx..xxxx..xxxx",
+        "xxxxx.xxxxx.xxxx",
+        "xxxxx..xxxxxxxx.",
+        "xxxx....xxxxxx..",
+    ];
+    const scale = width / 160;
+    const circles = [];
+    for (let ry = 0; ry < grid.length; ry++) {
+        for (let rx = 0; rx < grid[ry].length; rx++) {
+            const ch = grid[ry][rx];
+            if (ch === ".") continue;
+            const fill = ch === "H" ? PALETTE.primary : PALETTE.fg;
+            circles.push(`<circle cx="${rx * 10 + 5}" cy="${ry * 10 + 5}" r="4.5" fill="${fill}" />`);
+        }
+    }
+    return `<g transform="translate(${x}, ${y}) scale(${scale})">${circles.join("")}</g>`;
+}
+
+function cornerTicks(x, y, w, h, color, size = 6, inset = 7) {
+    return `
+      <g stroke="${color}" stroke-width="1" fill="none">
+        <path d="M${x + inset} ${y + inset + size}V${y + inset}H${x + inset + size}" />
+        <path d="M${x + w - inset - size} ${y + inset}H${x + w - inset}V${y + inset + size}" />
+        <path d="M${x + inset} ${y + h - inset - size}V${y + h - inset}H${x + inset + size}" />
+        <path d="M${x + w - inset - size} ${y + h - inset}H${x + w - inset}V${y + h - inset - size}" />
+      </g>`;
+}
+
+function brandRightPanel() {
+    const x = 646;
+    const y = 114;
+    const w = 454;
+    const h = 398;
+
+    const lightUri = svgFileDataUri("default/light.svg");
+    const darkUri = svgFileDataUri("default/dark.svg");
+    const seasonal = [
+        { code: "KNY", tag: "APR", uri: svgFileDataUri("khmer-new-year/dark.svg") },
+        { code: "PCHUM", tag: "OCT", uri: svgFileDataUri("pchum-ben/dark.svg") },
+        { code: "OM TOUK", tag: "NOV", uri: svgFileDataUri("om-touk/dark.svg") },
+        { code: "XMAS", tag: "DEC", uri: svgFileDataUri("christmas/dark.svg") },
+    ];
+
+    // Row 1: 3 primary plates (3 * 134 + 2 * 10 = 422px)
+    const r1Y = y + 50; // 164
+    const r1W = 134;
+    const r1StageH = 112;
+    const r1FootH = 26;
+    const r1H = r1StageH + r1FootH; // 138
+
+    const primaryTiles = [
+        {
+            num: "01",
+            label: "LIGHT INK",
+            bg: "#fafdfc",
+            tick: "rgba(12,16,20,0.22)",
+            stroke: PALETTE.borderStrong,
+            art: (tx) => `<image href="${lightUri}" x="${tx + 27}" y="${r1Y + 16}" width="80" height="80" />`,
+        },
+        {
+            num: "02",
+            label: "DARK INK",
+            bg: PALETTE.bg,
+            tick: "rgba(52,211,153,0.38)",
+            stroke: PALETTE.primary,
+            art: (tx) => `<image href="${darkUri}" x="${tx + 27}" y="${r1Y + 16}" width="80" height="80" />`,
+        },
+        {
+            num: "03",
+            label: "DOT MATRIX",
+            bg: PALETTE.bg,
+            tick: "rgba(243,246,248,0.2)",
+            stroke: PALETTE.borderStrong,
+            art: (tx) => dotMatrixGlyph(tx + 29, r1Y + 28, 76),
+        },
+    ]
+        .map((t, i) => {
+            const tx = x + 16 + i * (r1W + 10);
+            return `
+              <g>
+                <rect x="${tx}" y="${r1Y}" width="${r1W}" height="${r1StageH}" fill="${t.bg}" />
+                ${t.bg === PALETTE.bg ? `<rect x="${tx}" y="${r1Y}" width="${r1W}" height="${r1StageH}" fill="url(#dotgrid)" />` : ""}
+                ${cornerTicks(tx, r1Y, r1W, r1StageH, t.tick)}
+                ${t.art(tx)}
+                <rect x="${tx}" y="${r1Y + r1StageH}" width="${r1W}" height="${r1FootH}" fill="${PALETTE.muted}" />
+                <line x1="${tx}" y1="${r1Y + r1StageH}" x2="${tx + r1W}" y2="${r1Y + r1StageH}" stroke="${PALETTE.border}" stroke-width="1" />
+                <rect x="${tx}" y="${r1Y}" width="${r1W}" height="${r1H}" fill="none" stroke="${t.stroke}" stroke-width="1" />
+                <text x="${tx + 10}" y="${r1Y + r1StageH + 17}" font-family="${FONT_MONO}" font-size="9.5" letter-spacing="1">
+                  <tspan fill="${PALETTE.primary}" font-weight="700">${t.num}</tspan>
+                  <tspan dx="5" fill="${PALETTE.fg}">${t.label}</tspan>
+                </text>
+              </g>`;
+        })
+        .join("\n");
+
+    // Row 2: 4 seasonal event plates (4 * 98 + 3 * 10 = 422px)
+    const r2Y = r1Y + r1H + 12; // 314
+    const r2W = 98;
+    const r2StageH = 126;
+    const r2FootH = 26;
+    const r2H = r2StageH + r2FootH; // 152
+
+    const seasonalTiles = seasonal
+        .map((s, i) => {
+            const tx = x + 16 + i * (r2W + 10);
+            return `
+              <g>
+                <rect x="${tx}" y="${r2Y}" width="${r2W}" height="${r2StageH}" fill="${PALETTE.bg}" />
+                <rect x="${tx}" y="${r2Y}" width="${r2W}" height="${r2StageH}" fill="url(#dotgrid)" />
+                ${cornerTicks(tx, r2Y, r2W, r2StageH, "rgba(243,246,248,0.16)", 5, 6)}
+                <image href="${s.uri}" x="${tx + 7}" y="${r2Y + 21}" width="84" height="84" />
+                <rect x="${tx}" y="${r2Y + r2StageH}" width="${r2W}" height="${r2FootH}" fill="${PALETTE.muted}" />
+                <line x1="${tx}" y1="${r2Y + r2StageH}" x2="${tx + r2W}" y2="${r2Y + r2StageH}" stroke="${PALETTE.border}" stroke-width="1" />
+                <rect x="${tx}" y="${r2Y}" width="${r2W}" height="${r2H}" fill="none" stroke="${PALETTE.borderStrong}" stroke-width="1" />
+                <text x="${tx + 8}" y="${r2Y + r2StageH + 17}" font-family="${FONT_MONO}" font-size="9" font-weight="700" letter-spacing="0.6" fill="${PALETTE.fg}">${s.code}</text>
+                <text x="${tx + r2W - 8}" y="${r2Y + r2StageH + 17}" text-anchor="end" font-family="${FONT_MONO}" font-size="8.5" fill="${PALETTE.primary}">${s.tag}</text>
+              </g>`;
+        })
+        .join("\n");
+
+    return `
+      <g>
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${PALETTE.card}" stroke="${PALETTE.borderStrong}" stroke-width="1.2" />
+        ${brackets(x - 1, y - 1, w + 2, h + 2, 10, PALETTE.primary, 1.8)}
+        <!-- Header bar -->
+        <rect x="${x}" y="${y}" width="${w}" height="36" fill="${PALETTE.muted}" />
+        <line x1="${x}" y1="${y + 36}" x2="${x + w}" y2="${y + 36}" stroke="${PALETTE.border}" stroke-width="1" />
+        <text x="${x + 16}" y="${y + 23}" font-family="${FONT_MONO}" font-size="11" letter-spacing="1.6">
+          <tspan fill="${PALETTE.primary}">//</tspan><tspan dx="6" fill="${PALETTE.fg}">LOGO SPECIMENS</tspan><tspan dx="8" fill="${PALETTE.fgDim}">· 07 PLATES</tspan>
+        </text>
+        <text x="${x + w - 16}" y="${y + 23}" text-anchor="end" font-family="${FONT_MONO}" font-size="10.5" fill="${PALETTE.primary}">15 FILES</text>
+
+        ${primaryTiles}
+        ${seasonalTiles}
+
+        <!-- Bottom bar -->
+        <rect x="${x}" y="${y + h - 30}" width="${w}" height="30" fill="${PALETTE.muted}" />
+        <line x1="${x}" y1="${y + h - 30}" x2="${x + w}" y2="${y + h - 30}" stroke="${PALETTE.border}" stroke-width="1" />
+        <text x="${x + 16}" y="${y + h - 11}" font-family="${FONT_MONO}" font-size="10" fill="${PALETTE.fgMuted}">
+          <tspan fill="${PALETTE.primary}" font-weight="700">ល</tspan> = លាត (LEAT)   ·   <tspan fill="${PALETTE.fg}" font-weight="700">ស</tspan> = សុផាត (SOPHAT)
+        </text>
+        <text x="${x + w - 16}" y="${y + h - 11}" text-anchor="end" font-family="${FONT_MONO}" font-size="10" fill="${PALETTE.primary}">SVG · PNG →</text>
+      </g>`;
+}
+
 /** Crisp blueprint fallback placeholder SVG (dark-surface friendly, 1200×630) */
 function blueprintPlaceholderSvg() {
     return `<?xml version="1.0" encoding="UTF-8"?>
@@ -515,17 +676,86 @@ function blueprintPlaceholderSvg() {
 </svg>`;
 }
 
-function renderSvgToPng(svgContent, outPath) {
-    const tmpSvg = join(tmpdir(), `pphat-og-${Date.now()}-${Math.random().toString(36).slice(2)}.svg`);
+function hasCommand(cmd) {
     try {
-        writeFileSync(tmpSvg, svgContent, "utf8");
-        execFileSync("rsvg-convert", ["-w", String(W), "-h", String(H), "-o", outPath, tmpSvg]);
+        execFileSync("which", [cmd], { stdio: "ignore" });
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+const USE_RSVG = hasCommand("rsvg-convert");
+const USE_MAGICK = hasCommand("magick");
+
+function embeddedNextFontCss() {
+    const chunksDir = join(process.cwd(), ".next/static/chunks");
+    const mediaDir = join(process.cwd(), ".next/static/media");
+    if (!existsSync(chunksDir) || !existsSync(mediaDir)) return "";
+    const cssFiles = readdirSync(chunksDir).filter((f) => f.endsWith(".css"));
+    for (const file of cssFiles) {
+        const css = readFileSync(join(chunksDir, file), "utf8");
+        if (!css.includes("JetBrains Mono")) continue;
+        const blocks = css.match(/@font-face\{[^}]+\}/g) ?? [];
+        return blocks
+            .filter((b) => /font-family:(JetBrains Mono|Plus Jakarta Sans|Kantumruy Pro)\b/.test(b))
+            .map((b) =>
+                b.replace(/url\(\.\.\/media\/([^)]+)\)/g, (m, mediaFile) => {
+                    const p = join(mediaDir, mediaFile);
+                    if (!existsSync(p)) return m;
+                    return `url(data:font/woff2;base64,${readFileSync(p).toString("base64")})`;
+                }),
+            )
+            .join("\n");
+    }
+    return "";
+}
+
+const EMBEDDED_FONT_CSS = embeddedNextFontCss();
+
+function renderSvgToPng(svgContent, outPath) {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    if (USE_RSVG) {
+        const tmpSvg = join(tmpdir(), `pphat-og-${id}.svg`);
+        try {
+            writeFileSync(tmpSvg, svgContent, "utf8");
+            execFileSync("rsvg-convert", ["-w", String(W), "-h", String(H), "-o", outPath, tmpSvg]);
+            return;
+        } finally {
+            try { unlinkSync(tmpSvg); } catch {}
+        }
+    }
+
+    const tmpHtml = join(tmpdir(), `pphat-og-${id}.html`);
+    try {
+        writeFileSync(
+            tmpHtml,
+            `<!doctype html><html><head><meta charset="utf-8"><style>${EMBEDDED_FONT_CSS}\n*{margin:0;padding:0;box-sizing:border-box}html,body{width:${W}px;height:${H}px;overflow:hidden;background:${PALETTE.bg}}svg{display:block;width:${W}px;height:${H}px}</style></head><body>${svgContent}</body></html>`,
+            "utf8",
+        );
+        execFileSync(
+            "google-chrome",
+            [
+                "--headless",
+                "--disable-gpu",
+                "--no-sandbox",
+                "--hide-scrollbars",
+                "--force-device-scale-factor=1",
+                `--window-size=${W},${H}`,
+                `--screenshot=${outPath}`,
+                `file://${tmpHtml}`,
+            ],
+            { stdio: "ignore" },
+        );
     } finally {
-        try { unlinkSync(tmpSvg); } catch {}
+        try { unlinkSync(tmpHtml); } catch {}
     }
 }
 
 function webpToBase64Png(inputPath) {
+    if (!USE_MAGICK) {
+        return `data:image/webp;base64,${readFileSync(inputPath).toString("base64")}`;
+    }
     const tmpPng = join(tmpdir(), `pphat-portrait-${Date.now()}.png`);
     try {
         execFileSync("magick", [inputPath, "-resize", "600x600>", tmpPng]);
@@ -536,7 +766,8 @@ function webpToBase64Png(inputPath) {
     }
 }
 
-const portraitUri = webpToBase64Png(AVATAR_WEBP);
+const onlyArg = process.argv.find((a) => a.startsWith("--only="))?.slice("--only=".length);
+const portraitUri = !onlyArg || onlyArg === "og-about.png" ? webpToBase64Png(AVATAR_WEBP) : "";
 
 const cards = [
     {
@@ -645,20 +876,44 @@ const cards = [
             rightPanel: contactRightPanel(),
         }),
     },
+    {
+        file: "og-brand.png",
+        svg: renderBlueprintCard({
+            dwg: "BRD-001",
+            title: "BRAND & LOGOS",
+            metaRight: "PHNOM PENH · KH",
+            status: "OFFICIAL",
+            route: "/brand",
+            eyebrow: "IDENTITY · KHMER LO SOR (ល+ស)",
+            headlineLines: [
+                [{ text: "BRAND", accent: false }],
+                [{ text: "&", accent: false }, { text: "LOGOS.", accent: true }],
+            ],
+            subtitle: [
+                "ល for លាត (LEAT) + ស for សុផាត (Sophat),",
+                "dot-matrix glyph & seasonal event logos.",
+            ],
+            chips: ["SVG · PNG", "Light & Dark", "5 Editions"],
+            rightPanel: brandRightPanel(),
+        }),
+    },
 ];
 
 for (const card of cards) {
+    if (onlyArg && card.file !== onlyArg) continue;
     const out = join(COVER_DIR, card.file);
     renderSvgToPng(card.svg, out);
     console.log(`✓ generated ${out}`);
 }
 
-// Keep public/assets/cover/home.png refreshed to the new v2.0 cover for any external links
-copyFileSync(join(COVER_DIR, "og-home.png"), join(COVER_DIR, "home.png"));
-console.log(`✓ updated ${join(COVER_DIR, "home.png")}`);
+if (!onlyArg) {
+    // Keep public/assets/cover/home.png refreshed to the new v2.0 cover for any external links
+    copyFileSync(join(COVER_DIR, "og-home.png"), join(COVER_DIR, "home.png"));
+    console.log(`✓ updated ${join(COVER_DIR, "home.png")}`);
 
-// Generate crisp blueprint cover placeholders (SVG + 1200×630 PNG)
-const placeholderSvg = blueprintPlaceholderSvg();
-writeFileSync(join(PLACEHOLDER_DIR, "placeholder.svg"), placeholderSvg, "utf8");
-renderSvgToPng(placeholderSvg, join(PLACEHOLDER_DIR, "rectangle.png"));
-console.log(`✓ updated ${join(PLACEHOLDER_DIR, "placeholder.svg")} & rectangle.png`);
+    // Generate crisp blueprint cover placeholders (SVG + 1200×630 PNG)
+    const placeholderSvg = blueprintPlaceholderSvg();
+    writeFileSync(join(PLACEHOLDER_DIR, "placeholder.svg"), placeholderSvg, "utf8");
+    renderSvgToPng(placeholderSvg, join(PLACEHOLDER_DIR, "rectangle.png"));
+    console.log(`✓ updated ${join(PLACEHOLDER_DIR, "placeholder.svg")} & rectangle.png`);
+}

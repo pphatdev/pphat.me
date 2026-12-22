@@ -27,7 +27,7 @@ const MAX_PAGES = 50;
 /** Pages whose content is in the code. A new page goes here too. */
 const PAGES: Entry[] = [
     { path: '/services' },
-    { path: '/brand', images: BRAND_LOGO_PATHS },
+    { path: '/brand', image: OG_IMAGES.brand.url, images: BRAND_LOGO_PATHS },
     { path: '/about', image: OG_IMAGES.about.url, images: CORE_LOGO_PATHS },
     { path: '/contact', image: OG_IMAGES.contact.url },
 ];
@@ -86,7 +86,7 @@ async function projectEntries(): Promise<Entry[]> {
 
 /** The brand & logos sheet and every official primary + seasonal logo URL. */
 async function brandEntries(): Promise<Entry[]> {
-    return [{ path: '/brand', images: BRAND_LOGO_PATHS }];
+    return [{ path: '/brand', image: OG_IMAGES.brand.url, images: BRAND_LOGO_PATHS }];
 }
 
 async function allEntries(): Promise<Entry[]> {

@@ -32,7 +32,7 @@ export const EVENT_LOGOS: Record<LogoEvent, EventLogoMeta> = {
     default: {
         event: "default",
         label: "PPhat — Home",
-        alt: "PPhat (LEAT Sophat) ស brand logo",
+        alt: "PPhat (LEAT Sophat) Khmer Lo Sor (ល+ស) brand logo",
         lightSrc: "/logo/default/light.svg",
         darkSrc: "/logo/default/dark.svg",
     },
