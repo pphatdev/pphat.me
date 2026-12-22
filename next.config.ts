@@ -4,7 +4,15 @@ import { securityHeaders } from "./security-headers.mjs";
 
 const isDev = process.env.NODE_ENV !== 'production';
 
+// Preview builds (Workers Builds on any branch but master) read the API from
+// NEXT_PUBLIC_APP_API_PREVIEW when it is set. NEXT_PUBLIC_* values are inlined
+// at build time, so this has to be a build variable, not a wrangler `vars` entry.
+const ciBranch = process.env.WORKERS_CI_BRANCH;
+const isPreviewBuild = Boolean(ciBranch) && ciBranch !== 'master';
+const previewApi = process.env.NEXT_PUBLIC_APP_API_PREVIEW || 'https://blog-api.pphatdev.workers.dev';
+
 const nextConfig: NextConfig = {
+    ...(isPreviewBuild && previewApi ? { env: { NEXT_PUBLIC_APP_API: previewApi } } : {}),
     allowedDevOrigins: ['127.0.0.1', '172.26.17.136'],
     poweredByHeader: false,
     // dev only: the nav rail now sits in the bottom-left corner, so keep Next's indicator out of its way
