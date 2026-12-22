@@ -38,7 +38,7 @@ export const metadata: Metadata = {
         description,
         url: "/brand",
         images: [
-            OG_IMAGES.home,
+            OG_IMAGES.brand,
             {
                 url: ORG_LOGO.url,
                 width: ORG_LOGO.width,
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
         ...twitterBase,
         title: pageTitle,
         description,
-        images: [{ url: OG_IMAGES.home.url, alt: OG_IMAGES.home.alt }],
+        images: [{ url: OG_IMAGES.brand.url, alt: OG_IMAGES.brand.alt }],
     },
 };
 

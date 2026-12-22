@@ -506,6 +506,7 @@ export function brandPageStructuredData(description: string) {
                 about: [{ '@id': OWNER['@id'] }, { '@id': ORG['@id'] }],
                 creator: OWNER,
                 publisher: { '@id': ORG['@id'] },
+                image: `${SITE_URL}${OG_IMAGES.brand.url}`,
                 primaryImageOfPage: { '@id': `${url}#logo-transparent-light-png` },
                 speakable: speakable([`.${SPEAKABLE.headline}`, `.${SPEAKABLE.summary}`]),
                 associatedMedia: media,

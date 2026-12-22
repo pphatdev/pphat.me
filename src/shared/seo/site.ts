@@ -73,6 +73,13 @@ export const OG_IMAGES = {
         type: 'image/png',
         alt: `About ${appName} (PPhat) — Front-end Developer & UI/UX Designer in Phnom Penh`,
     },
+    brand: {
+        url: '/assets/cover/og-brand.png',
+        width: 1200,
+        height: 630,
+        type: 'image/png',
+        alt: `Brand & Logos by ${appName} (PPhat) — Khmer Lo Sor (ល+ស) marks & Cambodia seasonal event logos`,
+    },
     contact: {
         url: '/assets/cover/og-contact.png',
         width: 1200,
