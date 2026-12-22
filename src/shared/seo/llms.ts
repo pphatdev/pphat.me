@@ -25,7 +25,7 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, SOCIAL_PROFILES } from './site';
 const API_ORIGIN = new URL(process.env.NEXT_PUBLIC_APP_API || 'https://api.pphat.me').origin;
 
 /** A page's llms.txt on this site, whose `.md` address is linked instead. */
-const PAGE_FILE = new RegExp(`${SITE_URL.replace(/[.]/g, '\\.')}/((?:posts|projects)/[^/\\s)]+|about|contact|services)/llms\\.txt`, 'g');
+const PAGE_FILE = new RegExp(`${SITE_URL.replace(/[.]/g, '\\.')}/((?:posts|projects)/[^/\\s)]+|about|contact|services|brand)/llms\\.txt`, 'g');
 
 function toSiteLinks(text: string): string {
     return text
@@ -62,6 +62,7 @@ Every link ending in .md is the full page in plain Markdown.
 
 - [Services](${SITE_URL}/services.md): Website building and SEO, what each covers and how a job goes
 - [About](${SITE_URL}/about.md): Background and FAQ
+- [Brand & Logos](${SITE_URL}/brand.md): Official PPhat brand marks, seasonal event logos and usage guidelines
 - [Contact](${SITE_URL}/contact.md): How to get in touch
 `;
 
@@ -148,10 +149,10 @@ function withoutRelated(markdown: string): string {
 }
 
 /**
- * /llms-full.txt: the services page (its text is the site's own), About, Contact, then every post and
+ * /llms-full.txt: local pages (Services, Brand & Logos), About, Contact, then every post and
  * project the API lists. All or nothing: a page that fails gives a 503, not a file that looks complete.
  */
-export async function llmsFull(services: string): Promise<Response> {
+export async function llmsFull(...localPages: string[]): Promise<Response> {
     const unavailable = () => textResponse('# Temporarily unavailable\n\n> Please try again later.\n', 503);
 
     const list = await proxyLlms('/llms.txt', ['articles', 'posts', 'projects']);
@@ -172,5 +173,5 @@ export async function llmsFull(services: string): Promise<Response> {
 
     const intro = INDEX_HEAD.slice(0, INDEX_HEAD.indexOf('\n## Pages'))
         .replace('Every link ending in .md is the full page in plain Markdown.', `The full text of every page listed in ${SITE_URL}/llms.txt, separated by rules.`);
-    return textResponse([intro, services, ...texts].map(withoutRelated).join('\n\n---\n\n') + '\n', 200);
+    return textResponse([intro, ...localPages, ...texts].map(withoutRelated).join('\n\n---\n\n') + '\n', 200);
 }

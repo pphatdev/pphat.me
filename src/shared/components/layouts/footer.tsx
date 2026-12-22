@@ -11,7 +11,10 @@ type FooterLink = { label: string; href: string; external?: boolean; note?: stri
 const COLUMNS: { title: string; links: FooterLink[] }[] = [
     {
         title: "site",
-        links: navbarMenu.map((item) => ({ label: item.name, href: item.link })),
+        links: [
+            ...navbarMenu.map((item) => ({ label: item.name, href: item.link })),
+            { label: "Brand & Logos", href: "/brand", note: "/brand" },
+        ],
     },
     {
         title: "elsewhere",

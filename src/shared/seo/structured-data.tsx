@@ -15,6 +15,7 @@ import {
 import { isoDate, publishedAt } from './content';
 import { coverImages } from './covers';
 import { authorHref, canonicalAuthor, isSiteOwner, postAuthors, type AuthorLike } from '@/shared/libs/author';
+import { BRAND_LOGOS, type BrandLogoAsset } from './logos';
 
 /**
  * The site's owner, named and linked wherever they are referenced: Google reads an author's name and
@@ -34,8 +35,13 @@ const ORG = {
     logo: {
         '@type': 'ImageObject',
         url: `${SITE_URL}${ORG_LOGO.url}`,
+        contentUrl: `${SITE_URL}${ORG_LOGO.url}`,
+        caption: `${ORG_NAME} (${appName}) official logo`,
         width: ORG_LOGO.width,
         height: ORG_LOGO.height,
+        creator: OWNER,
+        creditText: `${appName} (PPhat)`,
+        copyrightNotice: `© ${appName} (${ORG_NAME})`,
     },
 };
 
@@ -452,6 +458,72 @@ export function contactPageStructuredData(description: string) {
             breadcrumbs([
                 { name: 'Home', url: SITE_URL },
                 { name: 'Contact', url },
+            ]),
+        ],
+    };
+}
+
+/** ImageObject node with Google Image metadata (creator, credit, license) for a brand or seasonal logo. */
+function brandLogoImageObject(logo: BrandLogoAsset) {
+    const fileUrl = `${SITE_URL}${logo.src}`;
+    return {
+        '@type': 'ImageObject',
+        '@id': `${SITE_URL}/brand#${logo.id}`,
+        name: logo.name,
+        caption: logo.alt,
+        description: logo.description,
+        url: fileUrl,
+        contentUrl: fileUrl,
+        encodingFormat: logo.mimeType,
+        width: logo.width,
+        height: logo.height,
+        inLanguage: logo.event && logo.event !== 'default' && logo.event !== 'christmas' ? ['en', 'km'] : 'en',
+        creator: OWNER,
+        creditText: `${appName} (PPhat)`,
+        copyrightNotice: `© ${appName} (${ORG_NAME})`,
+        license: `${SITE_URL}/brand#usage`,
+        acquireLicensePage: `${SITE_URL}/contact`,
+        ...(logo.representative ? { representativeOfPage: true } : {}),
+    };
+}
+
+/** ImageGallery + ImageObject nodes + BreadcrumbList for /brand so every logo is indexed by Google Images. */
+export function brandPageStructuredData(description: string) {
+    const url = `${SITE_URL}/brand`;
+    const media = BRAND_LOGOS.map(brandLogoImageObject);
+
+    return {
+        '@context': 'https://schema.org',
+        '@graph': [
+            {
+                '@type': 'ImageGallery',
+                '@id': `${url}#page`,
+                url,
+                name: `Brand & Logos — ${appName} (PPhat)`,
+                description,
+                inLanguage: ['en', 'km'],
+                isPartOf: { '@id': `${SITE_URL}/#website` },
+                about: [{ '@id': OWNER['@id'] }, { '@id': ORG['@id'] }],
+                creator: OWNER,
+                publisher: { '@id': ORG['@id'] },
+                primaryImageOfPage: { '@id': `${url}#logo-transparent-light-png` },
+                speakable: speakable([`.${SPEAKABLE.headline}`, `.${SPEAKABLE.summary}`]),
+                associatedMedia: media,
+                mainEntity: {
+                    '@type': 'ItemList',
+                    numberOfItems: BRAND_LOGOS.length,
+                    itemListElement: BRAND_LOGOS.map((logo, i) => ({
+                        '@type': 'ListItem',
+                        position: i + 1,
+                        name: logo.name,
+                        url: `${SITE_URL}${logo.src}`,
+                        item: { '@id': `${url}#${logo.id}` },
+                    })),
+                },
+            },
+            breadcrumbs([
+                { name: 'Home', url: SITE_URL },
+                { name: 'Brand & Logos', url },
             ]),
         ],
     };

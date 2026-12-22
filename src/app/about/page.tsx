@@ -4,7 +4,11 @@ import { Metadata } from "next";
 import { SectionExperience } from "@/app/(home)/experience";
 import { experiencesData } from "@/app/(home)/experience-data";
 import { careerStart, currentRole } from "@/app/(home)/profile";
+import { EventLogoMark } from "@/shared/components/tech/EventLogo";
+import { Brackets } from "@/shared/components/ui/tech";
 import { faqData } from "@/shared/data";
+import { LOGO_EVENTS } from "@/shared/libs/event-logo";
+import { BRAND_LOGOS } from "@/shared/seo/logos";
 import { OG_IMAGES, openGraphBase, twitterBase } from "@/shared/seo/site";
 import { JsonLd, profilePageStructuredData } from "@/shared/seo/structured-data";
 import { SectionFaq } from "./faq";
@@ -80,6 +84,40 @@ export default function About() {
                     ))}
                 </ul>
             </AboutProfile>
+
+            {/* compact blueprint bridge to /brand showcasing all 5 primary & seasonal marks */}
+            <section aria-labelledby="about-brand-h" className="relative mt-6 border border-border bg-background">
+                <Brackets size={8} inset={-1} />
+                <Link
+                    href="/brand"
+                    aria-label="Official PPhat brand marks and Cambodia seasonal event logos — inspect brand sheet"
+                    className="group flex flex-col justify-between gap-4 p-5 transition-colors hover:bg-muted/25 sm:flex-row sm:items-center sm:px-6"
+                >
+                    <div className="flex flex-col gap-1">
+                        <span id="about-brand-h" className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                            <span className="text-primary">{"//"}</span> brand &amp; logos · {pad2(BRAND_LOGOS.length)} assets
+                        </span>
+                        <span className="text-sm font-bold text-foreground sm:text-base">
+                            Official PPhat <span lang="km">ស</span> marks &amp; Cambodia seasonal event logos
+                        </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-4 sm:justify-end">
+                        <span className="flex items-center gap-2">
+                            {LOGO_EVENTS.map((event) => (
+                                <span
+                                    key={event}
+                                    className="flex size-9 items-center justify-center border border-border bg-card p-1.5 transition-colors group-hover:border-primary/40"
+                                >
+                                    <EventLogoMark event={event} className="size-6" />
+                                </span>
+                            ))}
+                        </span>
+                        <span className="font-mono text-xs uppercase tracking-widest text-primary transition-transform group-hover:translate-x-0.5">
+                            inspect sheet <span aria-hidden="true">→</span>
+                        </span>
+                    </div>
+                </Link>
+            </section>
 
             <SectionExperience experiences={experiencesData} />
             <SectionFaq items={faqs} />
