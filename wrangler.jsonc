@@ -17,6 +17,14 @@
   // Wrangler turns both off when they are not set here.
   "workers_dev": true,
   "preview_urls": true,
+  // Runtime vars for preview (non-production) uploads. NEXT_PUBLIC_* values the
+  // code reads are inlined at build time (see next.config.ts), so this only
+  // covers code that reads the Worker env at runtime.
+  "previews": {
+    "vars": {
+      "NEXT_PUBLIC_APP_API": "https://blog-api.pphatdev.workers.dev"
+    }
+  },
   "assets": {
     // Static files (public/ and /_next/static) are served straight from here;
     // anything that doesn't match a file runs the worker.
