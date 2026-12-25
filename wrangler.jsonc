@@ -20,9 +20,23 @@
   // Runtime vars for preview (non-production) uploads. NEXT_PUBLIC_* values the
   // code reads are inlined at build time (see next.config.ts), so this only
   // covers code that reads the Worker env at runtime.
+  // Previews inherit no bindings from the top level, so repeat the ones they need.
+  // WORKER_SELF_REFERENCE is left out on purpose: a service binding always calls
+  // the production worker, so a preview would revalidate production's pages.
   "previews": {
     "vars": {
       "NEXT_PUBLIC_APP_API": "https://blog-api.pphatdev.workers.dev"
+    },
+    // Same bucket as production: OpenNext keys every entry by build ID, so a
+    // preview never reads or overwrites production's cache.
+    "r2_buckets": [
+      {
+        "binding": "NEXT_INC_CACHE_R2_BUCKET",
+        "bucket_name": "pphat-me-opennext-cache"
+      }
+    ],
+    "images": {
+      "binding": "IMAGES"
     }
   },
   "assets": {
