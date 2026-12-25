@@ -9,6 +9,9 @@ import { appName } from '@/shared/data';
  */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://pphat.me').replace(/\/$/, '');
 
+/** The brand & logos site (its own project, brand.pphat.dev). /brand redirects there. */
+export const BRAND_URL = 'https://brand.pphat.dev';
+
 export const SITE_NAME = appName;
 
 export const SITE_EMAIL = 'info.sophat@gmail.com';
@@ -72,13 +75,6 @@ export const OG_IMAGES = {
         height: 630,
         type: 'image/png',
         alt: `About ${appName} (PPhat) — Front-end Developer & UI/UX Designer in Phnom Penh`,
-    },
-    brand: {
-        url: '/assets/cover/og-brand.png',
-        width: 1200,
-        height: 630,
-        type: 'image/png',
-        alt: `Brand & Logos by ${appName} (PPhat) — Khmer Lo Sor (ល+ស) marks & Cambodia seasonal event logos`,
     },
     contact: {
         url: '/assets/cover/og-contact.png',

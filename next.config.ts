@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
     // a page's Markdown twin, at the page's address plus .md (llmstxt.org)
     async rewrites() {
         return [
-            { source: '/:page(about|contact|services|brand).md', destination: '/:page/llms.txt' },
+            { source: '/:page(about|contact|services).md', destination: '/:page/llms.txt' },
             { source: '/:section(posts|projects)/:slug.md', destination: '/:section/:slug/llms.txt' },
         ];
     },
@@ -67,7 +67,33 @@ const nextConfig: NextConfig = {
             },
             {
                 source: '/logos',
-                destination: '/brand',
+                destination: 'https://brand.pphat.dev',
+                permanent: true,
+            },
+            {
+                // The brand & logos sheet moved to its own site (the browser keeps any #anchor).
+                source: '/brand',
+                destination: 'https://brand.pphat.dev',
+                permanent: true,
+            },
+            {
+                source: '/brand/sitemap.xml',
+                destination: 'https://brand.pphat.dev/sitemap.xml',
+                permanent: true,
+            },
+            {
+                source: '/brand.md',
+                destination: 'https://brand.pphat.dev/llms.txt',
+                permanent: true,
+            },
+            {
+                source: '/brand/llms.txt',
+                destination: 'https://brand.pphat.dev/llms.txt',
+                permanent: true,
+            },
+            {
+                source: '/assets/cover/og-brand.png',
+                destination: 'https://brand.pphat.dev/assets/cover/og-brand.png',
                 permanent: true,
             },
             {

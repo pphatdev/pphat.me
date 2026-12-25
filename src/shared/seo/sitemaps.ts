@@ -1,6 +1,6 @@
 /**
  * The sitemaps: /sitemap-index.xml (in robots.txt) lists /sitemap.xml (every page),
- * /brand/sitemap.xml, /blogs/sitemap.xml and /projects/sitemap.xml. Built on request from
+ * /blogs/sitemap.xml and /projects/sitemap.xml. Built on request from
  * the API, not at deploy: the build has no API key, so files written there list no posts or projects.
  */
 import { connection } from 'next/server';
@@ -8,8 +8,7 @@ import { upstream } from '@/app/api/lib/client';
 import type { IArticle } from '@/shared/interfaces/articles';
 import type { Project } from '@/shared/interfaces/projects';
 import { parseApiDate } from './content';
-import { BRAND_LOGO_PATHS, CORE_LOGO_PATHS } from './logos';
-import { OG_IMAGES, SITE_URL } from './site';
+import { OG_IMAGES, ORG_LOGO, SITE_URL } from './site';
 import { absoluteUrl } from './structured-data';
 
 interface Entry {
@@ -24,10 +23,18 @@ interface Entry {
 const PAGE_SIZE = 100;
 const MAX_PAGES = 50;
 
+/** The default brand logos this site serves, listed for Google Images. The full set is on brand.pphat.dev. */
+const CORE_LOGO_PATHS: readonly string[] = [
+    ORG_LOGO.url,
+    '/assets/logo/logo-transparent-dark-mode.png',
+    '/logo/default/light.svg',
+    '/logo/default/dark.svg',
+    '/logo/logo.svg',
+];
+
 /** Pages whose content is in the code. A new page goes here too. */
 const PAGES: Entry[] = [
     { path: '/services' },
-    { path: '/brand', image: OG_IMAGES.brand.url, images: BRAND_LOGO_PATHS },
     { path: '/about', image: OG_IMAGES.about.url, images: CORE_LOGO_PATHS },
     { path: '/contact', image: OG_IMAGES.contact.url },
 ];
@@ -84,11 +91,6 @@ async function projectEntries(): Promise<Entry[]> {
     return [{ path: '/projects', updated: newest(projects), image: OG_IMAGES.projects.url }, ...projects];
 }
 
-/** The brand & logos sheet and every official primary + seasonal logo URL. */
-async function brandEntries(): Promise<Entry[]> {
-    return [{ path: '/brand', image: OG_IMAGES.brand.url, images: BRAND_LOGO_PATHS }];
-}
-
 async function allEntries(): Promise<Entry[]> {
     const [posts, projects] = await Promise.all([postEntries(), projectEntries()]);
     const listed = [...posts, ...projects];
@@ -99,7 +101,6 @@ async function allEntries(): Promise<Entry[]> {
 /** Every sitemap but the index, by its path. */
 const SITEMAPS = {
     '/sitemap.xml': allEntries,
-    '/brand/sitemap.xml': brandEntries,
     '/blogs/sitemap.xml': postEntries,
     '/projects/sitemap.xml': projectEntries,
 };
