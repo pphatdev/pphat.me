@@ -23,6 +23,15 @@ import { BRAND_LOGOS, type BrandLogoAsset } from './logos';
  */
 const OWNER = { '@type': 'Person', '@id': `${SITE_URL}/#person`, name: appName, url: `${SITE_URL}/about` };
 
+/** Google image-license metadata shared by every logo ImageObject; Search Console warns when any field is missing. */
+const LOGO_RIGHTS = {
+    creator: OWNER,
+    creditText: `${appName} (PPhat)`,
+    copyrightNotice: `© ${appName} (${ORG_NAME})`,
+    license: `${SITE_URL}/brand#usage`,
+    acquireLicensePage: `${SITE_URL}/contact`,
+};
+
 /**
  * The publishing organization, named and given its logo wherever it is referenced as publisher.
  * The `@id` ties it to the full Organization on the home page (per Google's Organization guide).
@@ -39,9 +48,7 @@ const ORG = {
         caption: `${ORG_NAME} (${appName}) official logo`,
         width: ORG_LOGO.width,
         height: ORG_LOGO.height,
-        creator: OWNER,
-        creditText: `${appName} (PPhat)`,
-        copyrightNotice: `© ${appName} (${ORG_NAME})`,
+        ...LOGO_RIGHTS,
     },
 };
 
@@ -478,11 +485,7 @@ function brandLogoImageObject(logo: BrandLogoAsset) {
         width: logo.width,
         height: logo.height,
         inLanguage: logo.event && logo.event !== 'default' && logo.event !== 'christmas' ? ['en', 'km'] : 'en',
-        creator: OWNER,
-        creditText: `${appName} (PPhat)`,
-        copyrightNotice: `© ${appName} (${ORG_NAME})`,
-        license: `${SITE_URL}/brand#usage`,
-        acquireLicensePage: `${SITE_URL}/contact`,
+        ...LOGO_RIGHTS,
         ...(logo.representative ? { representativeOfPage: true } : {}),
     };
 }
