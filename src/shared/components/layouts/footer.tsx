@@ -5,6 +5,7 @@ import { BrandWordmark } from "@/shared/components/tech/BrandMark";
 import { SideRulers } from "@/shared/components/tech/SideRulers";
 import { GithubIcon } from "@/shared/components/tech/github-icon";
 import { appName, navbarMenu } from "@/shared/data";
+import { BRAND_URL } from "@/shared/seo/site";
 
 type FooterLink = { label: string; href: string; external?: boolean; note?: string };
 
@@ -13,7 +14,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
         title: "site",
         links: [
             ...navbarMenu.map((item) => ({ label: item.name, href: item.link })),
-            { label: "Brand & Logos", href: "/brand", note: "/brand" },
+            { label: "Brand & Logos", href: BRAND_URL, external: true, note: "brand.pphat.dev" },
         ],
     },
     {

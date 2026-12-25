@@ -42,7 +42,7 @@ async function slugs(url: string, base: string): Promise<string[]> {
 let candidates: Promise<string[]> | null = null;
 function loadCandidates(): Promise<string[]> {
     candidates ??= Promise.allSettled([slugs('/api/projects?limit=100', '/projects'), slugs('/api/articles?limit=100', '/posts')]).then(
-        (results) => [...menu.navbar.map((page) => page.link), '/brand', ...results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []))],
+        (results) => [...menu.navbar.map((page) => page.link), ...results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []))],
     );
     return candidates;
 }

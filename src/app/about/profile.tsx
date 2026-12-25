@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { IconBrandFacebook, IconBrandGithub, IconBrandLinkedin, IconBrandX, IconMail, type Icon } from "@tabler/icons-react";
 import { appName, contactData } from "@/shared/data";
 import { Brackets, LABEL, TitleStrip } from "@/shared/components/ui/tech";
+import { BRAND_URL } from "@/shared/seo/site";
 import { SPEAKABLE } from "@/shared/seo/structured-data";
 import { ParticlePortrait } from "@/app/(home)/particle-portrait";
 import { OffscreenPause } from "@/app/(home)/offscreen-pause";
@@ -143,14 +144,14 @@ export function AboutProfile({ role, since, children }: {
                             <span className="relative">journal</span>
                             <span aria-hidden="true" className="relative transition-transform duration-300 group-hover:translate-x-0.5">→</span>
                         </Link>
-                        <Link
-                            href="/brand"
+                        <a
+                            href={BRAND_URL}
                             className="group relative inline-flex h-9 items-center gap-2 overflow-hidden border border-border px-4 uppercase tracking-widest text-muted-foreground transition-colors duration-300 hover:border-foreground hover:text-background focus-visible:border-foreground focus-visible:text-background"
                         >
                             <span aria-hidden="true" className="absolute inset-0 origin-left scale-x-0 bg-foreground transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none" />
                             <span className="relative">brand &amp; logos</span>
                             <span aria-hidden="true" className="relative transition-transform duration-300 group-hover:translate-x-0.5">→</span>
-                        </Link>
+                        </a>
                     </div>
                 </div>
             </div>

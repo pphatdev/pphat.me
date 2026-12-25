@@ -8,8 +8,7 @@ import { EventLogoMark } from "@/shared/components/tech/EventLogo";
 import { Brackets } from "@/shared/components/ui/tech";
 import { faqData } from "@/shared/data";
 import { LOGO_EVENTS } from "@/shared/libs/event-logo";
-import { BRAND_LOGOS } from "@/shared/seo/logos";
-import { OG_IMAGES, openGraphBase, twitterBase } from "@/shared/seo/site";
+import { BRAND_URL, OG_IMAGES, openGraphBase, twitterBase } from "@/shared/seo/site";
 import { JsonLd, profilePageStructuredData } from "@/shared/seo/structured-data";
 import { SectionFaq } from "./faq";
 import { AboutProfile } from "./profile";
@@ -85,17 +84,17 @@ export default function About() {
                 </ul>
             </AboutProfile>
 
-            {/* compact blueprint bridge to /brand showcasing all 5 primary & seasonal marks */}
+            {/* compact blueprint bridge to brand.pphat.dev showcasing all 5 primary & seasonal marks */}
             <section aria-labelledby="about-brand-h" className="relative mt-6 border border-border bg-background">
                 <Brackets size={8} inset={-1} />
-                <Link
-                    href="/brand"
+                <a
+                    href={BRAND_URL}
                     aria-label="Official PPhat brand marks and Cambodia seasonal event logos — inspect brand sheet"
                     className="group flex flex-col justify-between gap-4 p-5 transition-colors hover:bg-muted/25 sm:flex-row sm:items-center sm:px-6"
                 >
                     <div className="flex flex-col gap-1">
                         <span id="about-brand-h" className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                            <span className="text-primary">{"//"}</span> brand &amp; logos · {pad2(BRAND_LOGOS.length)} assets
+                            <span className="text-primary">{"//"}</span> brand &amp; logos · brand.pphat.dev
                         </span>
                         <span className="text-sm font-bold text-foreground sm:text-base">
                             Official PPhat <span lang="km">ល+ស</span> marks &amp; Cambodia seasonal event logos
@@ -116,7 +115,7 @@ export default function About() {
                             inspect sheet <span aria-hidden="true">→</span>
                         </span>
                     </div>
-                </Link>
+                </a>
             </section>
 
             <SectionExperience experiences={experiencesData} />
